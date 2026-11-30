@@ -215,9 +215,6 @@
     "ruflin/elastica": {
         "version": "6.1.1"
     },
-    "setasign/fpdi": {
-        "version": "v2.3.6"
-    },
     "symfony/asset": {
         "version": "v4.3.2"
     },
