@@ -67,7 +67,7 @@
                         <span class="year-chart-bar is-previous" style="height: {{ month.previousHeight }}%"></span>
                     </span>
                     <span class="year-chart-label" aria-hidden="true">{{ month.month }}</span>
-                    <span class="sr-only">{{ text }}</span>
+                    <span class="visually-hidden">{{ text }}</span>
                 </li>
             {% endfor %}
         </ol>
@@ -163,7 +163,7 @@
                                         <th scope="col" class="is-count">Main</th>
                                         <th scope="col" class="is-count">Backports</th>
                                         <th scope="col" class="is-count is-total">All</th>
-                                        <th scope="col" class="year-bar-cell"><span class="sr-only">Share</span></th>
+                                        <th scope="col" class="year-bar-cell"><span class="visually-hidden">Share</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -189,7 +189,7 @@
                                     <tr>
                                         <th scope="col">Branch</th>
                                         <th scope="col" class="is-count">Merged</th>
-                                        <th scope="col" class="year-bar-cell"><span class="sr-only">Share</span></th>
+                                        <th scope="col" class="year-bar-cell"><span class="visually-hidden">Share</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -226,7 +226,7 @@
                                         <th scope="col">Tracker</th>
                                         <th scope="col" class="is-count">{{ year }}</th>
                                         <th scope="col" class="is-count">{{ year - 1 }}</th>
-                                        <th scope="col" class="year-bar-cell"><span class="sr-only">Share</span></th>
+                                        <th scope="col" class="year-bar-cell"><span class="visually-hidden">Share</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -281,7 +281,7 @@
                                             <th scope="col">Person</th>
                                             <th scope="col" class="is-count">Events</th>
                                             <th scope="col" class="year-bar-cell">
-                                                <span class="sr-only">Share</span>
+                                                <span class="visually-hidden">Share</span>
                                             </th>
                                             {% for label, figure in columns %}
                                                 <th scope="col" class="is-count" title="{{ figure.description }}">
@@ -332,14 +332,13 @@
                             </p>
                         {% endif %}
                         <div class="year-heatmap">
-                            <table class="stream-heatmap">
-                                <caption class="sr-only">Events per weekday and hour</caption>
+                            <table class="stream-heatmap" aria-label="Events per weekday and hour">
                                 <thead>
                                     <tr>
                                         <td></td>
                                         {% for hour in 0..23 %}
                                             <th scope="col">
-                                                <span class="{{ hour is divisible by(6) ? '' : 'sr-only' }}">
+                                                <span class="{{ hour is divisible by(6) ? '' : 'visually-hidden' }}">
                                                     {{- hour -}}
                                                 </span>
                                             </th>
@@ -356,7 +355,7 @@
                                                 {%- set level = weekHours.level(count) -%}
                                                 {%- set title = name ~ ' ' ~ hours ~ ': ' ~ count|number_format %}
                                                 <td class="stream-heat-{{ level }}" title="{{ title }}">
-                                                    <span class="sr-only">{{ count }}</span>
+                                                    <span class="visually-hidden">{{ count }}</span>
                                                 </td>
                                             {% endfor %}
                                         </tr>
@@ -556,7 +555,7 @@
                                                         style="left: {{ release.positionInYear }}%">
                                                         <a href="{{ release.notesUrl }}" title="{{ text }}"
                                                            rel="noopener" target="_blank">
-                                                            <span class="sr-only">{{ text }}</span>
+                                                            <span class="visually-hidden">{{ text }}</span>
                                                         </a>
                                                     </li>
                                                 {% endfor %}

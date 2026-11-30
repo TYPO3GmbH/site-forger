@@ -30,7 +30,7 @@
                     data-rename-trigger
                     title="Rename the board"
                 >
-                    {{- icon('actions-open') }}<span class="sr-only">Rename the board</span>
+                    {{- icon('actions-open') }}<span class="visually-hidden">Rename the board</span>
                 </button>
             {% else %}
                 {{- title -}}
@@ -72,7 +72,7 @@
         {% if sort is defined %}
             <form class="sprint-board-sort" action="{{ sort.action }}" method="get">
                 {% if sort.view ?? null %}<input type="hidden" name="view" value="{{ sort.view }}">{% endif %}
-                <label class="sr-only" for="sprint-board-sort">Order of the cards</label>
+                <label class="visually-hidden" for="sprint-board-sort">Order of the cards</label>
                 <select
                     id="sprint-board-sort"
                     name="sort"
@@ -98,7 +98,7 @@
                 title="Full screen"
                 hidden
             >
-                {{- icon('actions-fullscreen') }}<span class="sr-only" data-fullscreen-label>Full screen</span>
+                {{- icon('actions-fullscreen') }}<span class="visually-hidden" data-fullscreen-label>Full screen</span>
             </button>
             {% for tool in tools ?? [] %}
                 <a
@@ -113,7 +113,7 @@
                         data-confirm-token="{{ tool.confirm.token }}"
                     {%- endif %}
                 >
-                    {{- icon(tool.icon) }}<span class="sr-only">{{ tool.title }}</span>
+                    {{- icon(tool.icon) }}<span class="visually-hidden">{{ tool.title }}</span>
                 </a>
             {% endfor %}
         </div>

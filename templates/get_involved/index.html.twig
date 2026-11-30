@@ -47,7 +47,7 @@
                                 <li class="hero-face hero-face-{{ loop.index }}">
                                     <a href="{{ change_path(mergePerson.change.id) }}" title="{{ mergePerson.deed }}">
                                         {{- user_avatar(mergePerson.person, 128) -}}
-                                        <span class="sr-only">{{ mergePerson.deed }}</span>
+                                        <span class="visually-hidden">{{ mergePerson.deed }}</span>
                                     </a>
                                 </li>
                             {% endfor %}

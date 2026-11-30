@@ -7,7 +7,7 @@
     Parameters: id (unique on the page), filter (the key in "filters[...]"), url, label
 #}
 <div class="person-search js-person-search" data-filter="{{ filter }}" data-url="{{ url }}">
-    <label class="sr-only" for="{{ id }}">{{ label }}</label>
+    <label class="visually-hidden" for="{{ id }}">{{ label }}</label>
     <div class="person-search-field">
         <span class="person-search-icon" aria-hidden="true">{{ icon('actions-search') }}</span>
         <input type="search" id="{{ id }}" class="form-control form-control-sm person-search-input" placeholder="{{ label }}" autocomplete="off" spellcheck="false"

@@ -68,7 +68,7 @@
                     <span class="system-version-key is-{{ row.state }}"></span>
                     {% if row.version == 0 %}Not written yet{% else %}{{ noun }} {{ row.version }}{% endif %}:
                     <span class="runs-numeric">{{ row.documents|number_format(0, '.', ',') }}</span>
-                    {{- '' }}<span class="sr-only">, {{ states[row.state] }}</span>
+                    {{- '' }}<span class="visually-hidden">, {{ states[row.state] }}</span>
                 </span>
             {% endfor %}
         </span>

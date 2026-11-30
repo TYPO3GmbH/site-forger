@@ -105,7 +105,7 @@
     {% for mark in issue.marks|filter(mark => mark.name|lower not in except) %}
         {% set title = (iconOnly ? mark.label ~ ': ') ~ mark.description %}
         <span class="status-pill status-pill-icon status-pill-{{ mark.severity }}" title="{{ title }}">
-            {{- icon(mark.icon) }}{% if iconOnly %}<span class="sr-only">{{ mark.label }}</span>{% else %}{{ mark.label }}{% endif -%}
+            {{- icon(mark.icon) }}{% if iconOnly %}<span class="visually-hidden">{{ mark.label }}</span>{% else %}{{ mark.label }}{% endif -%}
         </span>
     {% endfor %}
 {% endmacro %}

@@ -33,7 +33,7 @@
                             <span class="user">{{ owner.key }}</span>
                         {% endif %}
                         <button type="button" class="board-members-remove" data-board-members-remove title="Remove">
-                            {{- icon('actions-close') }}<span class="sr-only">Remove</span>
+                            {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
                         </button>
                     </li>
                 {% endfor %}
@@ -43,7 +43,7 @@
             {{ form_help(filter.owners) }}
             <template data-board-members-remove-template>
                 <button type="button" class="board-members-remove" data-board-members-remove title="Remove">
-                    {{- icon('actions-close') }}<span class="sr-only">Remove</span>
+                    {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
                 </button>
             </template>
             <forger-person-search

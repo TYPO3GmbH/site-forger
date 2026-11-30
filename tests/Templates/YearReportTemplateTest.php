@@ -79,7 +79,7 @@ final class YearReportTemplateTest extends KernelTestCase
         self::assertStringContainsString('Most active on Tue from 10:00 to 11:00. 20 % of the activity is on', $text);
         self::assertMatchesRegularExpression('/class="stream-heat-7"\s+title="Tue 10:00–11:00: 40"/u', $html);
         self::assertMatchesRegularExpression('/class="stream-heat-2"\s+title="Sat 14:00–15:00: 10"/u', $html);
-        self::assertStringContainsString('<span class="sr-only">Jan: 0 in 2026, 0 in 2025</span>', $html);
+        self::assertStringContainsString('<span class="visually-hidden">Jan: 0 in 2026, 0 in 2025</span>', $html);
     }
 
     /**
