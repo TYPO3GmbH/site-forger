@@ -147,13 +147,13 @@
 
 .year-timeline-row {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: .75rem;
     align-items: center;
     min-height: 2rem;
 }
 
-.year-timeline-branch {
+.year-timeline-version {
     color: #374151;
     font-size: .8125rem;
     font-weight: 600;
@@ -216,8 +216,18 @@
         background: var(--stream-year-1);
     }
 
+    // An ELTS release: hollow, its version has left the support of the community
+    &.is-elts a::before {
+        background: #fff;
+        box-shadow: inset 0 0 0 2px var(--stream-year-1), 0 0 0 2px #fff;
+    }
+
     &.is-security a::before {
         box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--stream-forge);
+    }
+
+    &.is-elts.is-security a::before {
+        box-shadow: inset 0 0 0 2px var(--stream-year-1), 0 0 0 2px #fff, 0 0 0 4px var(--stream-forge);
     }
 
     a:hover,
@@ -243,13 +253,32 @@
         background: var(--stream-year-1);
     }
 
+    &.is-elts {
+        background: #fff;
+        box-shadow: inset 0 0 0 2px var(--stream-year-1);
+    }
+
     &.is-security {
-        width: .5rem;
-        height: .5rem;
         margin: 0 .125rem;
-        background: var(--stream-year-1);
         box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--stream-forge);
     }
+}
+
+.year-timeline-lts {
+    margin-left: .25rem;
+    color: var(--overview-muted);
+    font-size: .6875rem;
+    font-weight: 600;
+}
+
+// Where the releases come from, when it is not the last answer of get.typo3.org
+.year-report-source {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    margin: 0;
+    color: #374151;
+    font-size: .875rem;
 }
 
 // The heatmap of the weekdays and hours, as on the statistics: it scrolls within itself on a phone

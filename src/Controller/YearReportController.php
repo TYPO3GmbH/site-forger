@@ -75,6 +75,7 @@ class YearReportController extends AbstractController
         return $this->render('management/year.html.twig', [
             'year' => $year,
             'report' => $report,
+            'releasesOutdated' => $report->areReleasesOutdated($now),
             'previous' => $previous,
             'tiles' => (new YearTiles($report, $previous))->all(),
             'years' => self::years($year, $currentYear),

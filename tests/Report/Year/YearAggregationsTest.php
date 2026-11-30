@@ -35,29 +35,11 @@ final class YearAggregationsTest extends TestCase
         self::assertSame(['14.2.0', '14.3.0', '13.4.30'], array_column($releases, 'version'));
         self::assertSame(
             [ReleaseTypeEnum::SPRINT, ReleaseTypeEnum::SPRINT, ReleaseTypeEnum::PATCH],
-            array_column($releases, 'type'),
+            array_map(static fn (Release $release): ReleaseTypeEnum => $release->type(), $releases),
         );
-        self::assertSame(3, $releases[2]->change);
-    }
-
-    public function testLtsIsTheStateOfTheMinorVersionNotAType(): void
-    {
-        $releases = YearAggregations::releases(
-            [
-                self::change(1, '[RELEASE] Release of TYPO3 14.2.0', 'main', '2026/03/31 08:00:00'),
-                self::change(2, '[RELEASE] Release of TYPO3 14.3.0', 'main', '2026/04/21 08:00:00'),
-                self::change(3, '[RELEASE] Release of TYPO3 14.3.5', '14.3', '2026/07/14 08:00:00'),
-                self::change(4, '[RELEASE] Release of TYPO3 13.4.30', '13.4', '2026/05/12 08:00:00'),
-            ],
-            [],
-            new \DateTimeZone('UTC'),
-        );
-
-        self::assertSame(
-            [false, true, true, true],
-            array_map(static fn (Release $release): bool => $release->isLts(), $releases),
-        );
-        self::assertSame('14.3', $releases[2]->minorVersion());
+        // Gerrit knows no LTS and no ELTS
+        self::assertSame([false, false, false], array_column($releases, 'lts'));
+        self::assertSame('https://get.typo3.org/release-notes/13.4.30', $releases[2]->notesUrl());
     }
 
     public function testAReleaseHasSecurityFixesWithASecurityChangeOfItsBranchOnTheSameDay(): void

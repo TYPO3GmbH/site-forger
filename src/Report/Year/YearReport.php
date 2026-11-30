@@ -32,16 +32,23 @@ final readonly class YearReport
     public const string BREAKING_TAG = '!!!';
 
     /**
-     * @param list<Release>          $releases       the oldest first
-     * @param list<SecurityAdvisory> $advisories     the oldest first
-     * @param array<string, int>     $branches       the changes merged by branch, see YearAggregations::byBranch()
-     * @param array<string, int>     $types          the changes merged by the tags of their subject
-     * @param array<string, int>     $typesOnMain    the same of the changes merged into main
-     * @param array<string, int>     $trackers       the issues created by the name of their tracker, the most first
-     * @param array<string, int>     $figures        the key figures of the activity by the value of StreamFigureEnum
-     * @param list<StreamCrew>       $crews          in the order of StreamCrewEnum
-     * @param list<int>              $changesByMonth the changes merged in each month, January first
-     * @param list<int>              $issuesByMonth  the issues created in each month, January first
+     * The job asks get.typo3.org every hour: an answer older than this says that it did not answer since.
+     */
+    private const string RELEASES_OUTDATED_AFTER = '-3 hours';
+
+    /**
+     * @param list<Release>           $releases          the oldest first
+     * @param list<SecurityAdvisory>  $advisories        the oldest first
+     * @param array<string, int>      $branches          the changes merged by branch, see YearAggregations::byBranch()
+     * @param array<string, int>      $types             the changes merged by the tags of their subject
+     * @param array<string, int>      $typesOnMain       the same of the changes merged into main
+     * @param array<string, int>      $trackers          the issues created by their tracker, the most first
+     * @param array<string, int>      $figures           the key figures by the value of StreamFigureEnum
+     * @param list<StreamCrew>        $crews             in the order of StreamCrewEnum
+     * @param list<int>               $changesByMonth    the changes merged in each month, January first
+     * @param list<int>               $issuesByMonth     the issues created in each month, January first
+     * @param \DateTimeImmutable|null $releasesCheckedOn when get.typo3.org last answered, null when it never did:
+     *                                                   then the releases are those of the release changes in Gerrit
      */
     public function __construct(
         public StreamWindow $window,
@@ -66,6 +73,7 @@ final readonly class YearReport
         public StreamNewcomers $newcomers,
         public array $changesByMonth = [],
         public array $issuesByMonth = [],
+        public ?\DateTimeImmutable $releasesCheckedOn = null,
     ) {
     }
 
@@ -78,43 +86,76 @@ final readonly class YearReport
     }
 
     /**
-     * The releases by their branch, the oldest first, see YearAggregations::sortedBranches().
+     * Whether get.typo3.org has not answered for some hours: the releases are those of its last answer.
+     */
+    public function areReleasesOutdated(\DateTimeImmutable $now): bool
+    {
+        return null !== $this->releasesCheckedOn
+            && $this->releasesCheckedOn < $now->modify(self::RELEASES_OUTDATED_AFTER);
+    }
+
+    /**
+     * The releases by their minor version, the newest version first, each the oldest release first.
      *
      * @return array<string, list<Release>>
      */
-    public function releasesByBranch(): array
+    public function releasesByVersion(): array
     {
-        $byBranch = [];
+        $byVersion = [];
         foreach ($this->releases as $release) {
-            $byBranch[$release->branch][] = $release;
+            $byVersion[$release->minorVersion()][] = $release;
         }
-        $sorted = [];
-        foreach (YearAggregations::sortedBranches(array_map('strval', array_keys($byBranch))) as $branch) {
-            $sorted[$branch] = $byBranch[$branch];
+        uksort($byVersion, static fn (int|string $a, int|string $b): int => version_compare((string) $b, (string) $a));
+
+        return $byVersion;
+    }
+
+    /**
+     * Whether the minor version has long-term support, by its releases.
+     */
+    public function isLtsVersion(string $minorVersion): bool
+    {
+        foreach ($this->releases as $release) {
+            if ($release->lts && $release->minorVersion() === $minorVersion) {
+                return true;
+            }
         }
 
-        return $sorted;
+        return false;
     }
 
     public function releaseCount(?ReleaseTypeEnum $type = null): int
     {
-        return count(array_filter(
-            $this->releases,
-            static fn (Release $release): bool => null === $type || $release->type === $type,
-        ));
+        return $this->countReleases(static fn (Release $release): bool => null === $type || $release->type() === $type);
     }
 
     /**
-     * The releases of minor versions with long-term support.
+     * The releases of minor versions with long-term support of the community: those of the ELTS count apart.
      */
     public function ltsReleaseCount(): int
     {
-        return count(array_filter($this->releases, static fn (Release $release): bool => $release->isLts()));
+        return $this->countReleases(static fn (Release $release): bool => $release->lts && !$release->elts);
+    }
+
+    /**
+     * The releases of the extended support, ELTS.
+     */
+    public function eltsReleaseCount(): int
+    {
+        return $this->countReleases(static fn (Release $release): bool => $release->elts);
     }
 
     public function securityReleaseCount(): int
     {
-        return count(array_filter($this->releases, static fn (Release $release): bool => $release->security));
+        return $this->countReleases(static fn (Release $release): bool => $release->security);
+    }
+
+    /**
+     * @param \Closure(Release): bool $matches
+     */
+    private function countReleases(\Closure $matches): int
+    {
+        return count(array_filter($this->releases, $matches));
     }
 
     /**

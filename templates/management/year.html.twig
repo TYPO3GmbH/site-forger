@@ -8,9 +8,10 @@
  # Expects: year, report and previous (App\Report\Year\YearReport), tiles (lists of App\Report\Year\YearTile by
  #          the part of the page, see App\Report\Year\YearTiles), years (see YearReportController::years()),
  #          crews (StreamCrewEnum), milestones (StreamMilestoneEnum), changeMonths and issueMonths
- #          (App\Report\Year\MonthBars), weekHours (App\Stream\StreamHeatmap), mostActive (the top 20 of
- #          the leaderboard of the year, App\Stream\LeaderboardRow) with mostActiveCards (key, name, username and
- #          avatar of each, see App\People\UserDirectory::card())
+ #          (App\Report\Year\MonthBars), releasesOutdated (see YearReport::areReleasesOutdated()), weekHours
+ #          (App\Stream\StreamHeatmap), mostActive (the top 20 of the leaderboard of the year,
+ #          App\Stream\LeaderboardRow) with mostActiveCards (key, name, username and avatar of each, see
+ #          App\People\UserDirectory::card())
  # The charts take the colors of the statistics: the years in the blues of "Closed per year", the changes in the
  # color of Gerrit, the issues in the color of Forge. Each mark tells its numbers on hover and to screen readers.
  #}
@@ -471,41 +472,63 @@
                 {{ section.heading(
                     'Releases',
                     'year-releases',
-                    'The releases of the TYPO3 Core, by their release changes in Gerrit.',
+                    'The releases of the TYPO3 Core with their release notes on get.typo3.org.',
                 ) }}
                 <div class="stream-dashboard">
                     {{ year_report.tiles(tiles.releases, compared) }}
+                    {% if report.releasesCheckedOn is null %}
+                        <p class="stream-widget is-full year-report-source">
+                            {{ icon('actions-info-circle') }}
+                            get.typo3.org has not answered yet: the releases are those of the release changes in
+                            Gerrit, without LTS and ELTS. The job "Update releases" asks get.typo3.org every hour.
+                        </p>
+                    {% elseif releasesOutdated %}
+                        <p class="stream-widget is-full year-report-source">
+                            {{ icon('actions-exclamation-triangle') }}
+                            get.typo3.org last answered on {{ report.releasesCheckedOn|date('M j, Y, H:i', false) }}.
+                            The releases are those of that answer.
+                        </p>
+                    {% endif %}
                     {% if report.releases is not empty %}
                         <section class="stream-chart stream-widget is-full" aria-labelledby="year-release-timeline">
                             <h3 class="stream-chart-title" id="year-release-timeline">Over the year</h3>
                             <ul class="stream-legend">
                                 <li><span class="year-timeline-key is-sprint"></span>Sprint</li>
                                 <li><span class="year-timeline-key is-patch"></span>Patch</li>
-                                <li><span class="year-timeline-key is-security"></span>With security fixes</li>
+                                <li><span class="year-timeline-key is-patch is-elts"></span>ELTS</li>
+                                <li><span class="year-timeline-key is-patch is-security"></span>With security fixes</li>
                             </ul>
                             <div class="year-timeline-frame">
                                 <div class="year-timeline">
                                     <div class="year-timeline-row year-timeline-months" aria-hidden="true">
-                                        <span class="year-timeline-branch"></span>
+                                        <span class="year-timeline-version"></span>
                                         <span class="year-timeline-track">
                                             {% for month in changeMonths.months %}
                                                 <span>{{ month.month }}</span>
                                             {% endfor %}
                                         </span>
                                     </div>
-                                    {% for branch, releases in report.releasesByBranch %}
+                                    {% for version, releases in report.releasesByVersion %}
                                         <div class="year-timeline-row">
-                                            <span class="year-timeline-branch">{{ branch }}</span>
+                                            <span class="year-timeline-version">
+                                                {{- version -}}
+                                                {% if report.isLtsVersion(version) %}
+                                                    <small class="year-timeline-lts">LTS</small>
+                                                {% endif %}
+                                            </span>
                                             <ol class="year-timeline-track">
                                                 {% for release in releases %}
                                                     {% set text = release.version ~ ', ' ~ release.type.label
                                                         ~ (release.lts ? ', LTS' : '')
+                                                        ~ (release.elts ? ', ELTS' : '')
                                                         ~ ', ' ~ release.date|date('M j, Y', false)
                                                         ~ (release.security ? ', with security fixes' : '') %}
                                                     <li class="year-timeline-release is-{{ release.type.name|lower }}
+                                                        {{- release.elts ? ' is-elts' -}}
                                                         {{- release.security ? ' is-security' }}"
                                                         style="left: {{ release.positionInYear }}%">
-                                                        <a href="{{ change_path(release.change) }}" title="{{ text }}">
+                                                        <a href="{{ release.notesUrl }}" title="{{ text }}"
+                                                           rel="noopener" target="_blank">
                                                             <span class="sr-only">{{ text }}</span>
                                                         </a>
                                                     </li>
@@ -528,8 +551,7 @@
                                         <tr>
                                             <th scope="col">Version</th>
                                             <th scope="col">Type</th>
-                                            <th scope="col">LTS</th>
-                                            <th scope="col">Branch</th>
+                                            <th scope="col">Support</th>
                                             <th scope="col">Date</th>
                                             <th scope="col">Security fixes</th>
                                         </tr>
@@ -538,7 +560,7 @@
                                         {% for release in report.releases|reverse %}
                                             <tr>
                                                 <th scope="row">
-                                                    <a href="{{ change_path(release.change) }}">
+                                                    <a href="{{ release.notesUrl }}" rel="noopener" target="_blank">
                                                         {{- release.version -}}
                                                     </a>
                                                 </th>
@@ -546,13 +568,14 @@
                                                     {{- release.type.label -}}
                                                 </td>
                                                 <td>
-                                                    {%- if release.lts -%}
-                                                        {{ release.minorVersion }}
+                                                    {%- if release.elts -%}
+                                                        ELTS
+                                                    {%- elseif release.lts -%}
+                                                        LTS
                                                     {%- else -%}
-                                                        <span class="count-table-none" aria-label="no">–</span>
+                                                        <span class="count-table-none" aria-label="none">–</span>
                                                     {%- endif -%}
                                                 </td>
-                                                <td>{{ release.branch }}</td>
                                                 <td>{{ release.date|date('M j, Y', false) }}</td>
                                                 <td>
                                                     {%- if release.security -%}
