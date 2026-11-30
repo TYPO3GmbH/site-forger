@@ -63,7 +63,10 @@ class LeaderboardController extends AbstractController
 
         return $this->render('management/leaderboard.html.twig', [
             'rows' => $rows,
-            'people' => array_map($this->person(...), $rows),
+            'people' => array_map(
+                fn (LeaderboardRow $row): array => $this->users->card($row->person, self::AVATAR_SIZE),
+                $rows,
+            ),
             'range' => $range,
             'ranges' => StreamRangeEnum::cases(),
             'window' => $window,
@@ -92,23 +95,5 @@ class LeaderboardController extends AbstractController
         }
 
         return StreamWindow::between($first, $last, $now);
-    }
-
-    /**
-     * The person as every page shows it, see UserDirectory::shown(): the key, the TYPO3 username where the index
-     * of the users knows it, the name and the avatar.
-     *
-     * @return array{key: string, name: string, username: ?string, avatar: ?string}
-     */
-    private function person(LeaderboardRow $row): array
-    {
-        $person = $this->users->shown($row->person) ?? $row->person;
-
-        return [
-            'key' => $this->users->keyOfPerson($person),
-            'name' => $person->name,
-            'username' => $person->username,
-            'avatar' => $this->users->avatarOfPerson($person, self::AVATAR_SIZE),
-        ];
     }
 }

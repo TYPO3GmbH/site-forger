@@ -150,6 +150,24 @@ class UserDirectory
     }
 
     /**
+     * The person as a list of people shows it, see shown(): the key, the TYPO3 username where the index of the
+     * users knows it, the name and the avatar.
+     *
+     * @return array{key: string, name: string, username: ?string, avatar: ?string}
+     */
+    public function card(Person $person, int $avatarSize): array
+    {
+        $person = $this->shown($person) ?? $person;
+
+        return [
+            'key' => $this->keyOfPerson($person),
+            'name' => $person->name,
+            'username' => $person->username,
+            'avatar' => $this->avatarOfPerson($person, $avatarSize),
+        ];
+    }
+
+    /**
      * The person of a key of the filters of people, see keyOf().
      * A key "forge:<number>" without a document gives the number alone. A key that is no person's is a name, as
      * the links had them before: then it is null.

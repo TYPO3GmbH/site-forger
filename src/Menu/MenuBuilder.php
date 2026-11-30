@@ -195,6 +195,13 @@ class MenuBuilder extends \T3G\Bundle\TemplateBundle\Menu\MenuBuilder
             $this->addHeader($admin, 'Community');
             $this->addLink($admin, 'management-leaderboard', 'Leaderboard', 'management_leaderboard', 'actions-users');
             $this->addLink($admin, 'management-people', 'People', 'management_people', 'actions-user');
+            $this->addHeader($admin, 'Reports');
+            // Active on the report of every year, not only on the current one
+            $admin->addChild('management-year', [
+                'label' => 'Year in review',
+                'route' => 'management_year',
+                'extras' => ['icon' => 'actions-calendar', 'routes' => ['management_year']],
+            ]);
         }
         $user = $this->tokenStorage->getToken()?->getUser();
         if ($user instanceof KeyCloakUser && $this->authorizationChecker->isGranted('IS_AUTHENTICATED_FULLY')) {
