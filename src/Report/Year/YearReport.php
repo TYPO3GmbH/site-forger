@@ -95,33 +95,23 @@ final readonly class YearReport
     }
 
     /**
-     * The releases by their minor version, the newest version first, each the oldest release first.
+     * The releases by their TYPO3 version, the newest version first.
      *
-     * @return array<string, list<Release>>
+     * @return list<ReleaseMajor>
      */
-    public function releasesByVersion(): array
+    public function releaseMajors(): array
     {
-        $byVersion = [];
+        $byMajor = [];
         foreach ($this->releases as $release) {
-            $byVersion[$release->minorVersion()][] = $release;
+            $byMajor[$release->majorVersion()][] = $release;
         }
-        uksort($byVersion, static fn (int|string $a, int|string $b): int => version_compare((string) $b, (string) $a));
-
-        return $byVersion;
-    }
-
-    /**
-     * Whether the minor version has long-term support, by its releases.
-     */
-    public function isLtsVersion(string $minorVersion): bool
-    {
-        foreach ($this->releases as $release) {
-            if ($release->lts && $release->minorVersion() === $minorVersion) {
-                return true;
-            }
+        krsort($byMajor, SORT_NUMERIC);
+        $majors = [];
+        foreach ($byMajor as $major => $releases) {
+            $majors[] = new ReleaseMajor((string) $major, $releases);
         }
 
-        return false;
+        return $majors;
     }
 
     public function releaseCount(?ReleaseTypeEnum $type = null): int

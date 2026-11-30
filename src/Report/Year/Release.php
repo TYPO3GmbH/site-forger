@@ -65,6 +65,14 @@ final readonly class Release
     }
 
     /**
+     * The major version of the release, like "14".
+     */
+    public function majorVersion(): string
+    {
+        return explode('.', $this->version)[0];
+    }
+
+    /**
      * The minor version of the release, like "14.3".
      */
     public function minorVersion(): string

@@ -57,8 +57,12 @@ final class YearReportTemplateTest extends KernelTestCase
         self::assertStringContainsString('TYPO3 in 2026', $text);
         self::assertStringContainsString('The arrows compare with Jan 1 to Nov 30, 2025', $text);
         self::assertStringContainsString('href="https://get.typo3.org/release-notes/14.3.0"', $html);
-        self::assertStringContainsString('14.3.0 Sprint LTS Apr 21, 2026', $text);
-        self::assertStringContainsString('12.4.46 Patch ELTS May 12, 2026 Yes', $text);
+        // A card per TYPO3 version, the newest first
+        self::assertMatchesRegularExpression(
+            '/TYPO3 14 LTS 14\.3 Releases 1 Security 0 ELTS 0 .*TYPO3 12 ELTS Releases 1 Security 1 ELTS 1/s',
+            $text,
+        );
+        self::assertStringContainsString('Latest: 12.4.46 on May 12', $text);
         // The ELTS release counts apart from the LTS
         self::assertMatchesRegularExpression('/LTS 1 \+1 Releases of a minor version with long-term support/', $text);
         self::assertStringContainsString('12.4.46, Patch, LTS, ELTS, May 12, 2026, with security fixes', $text);
