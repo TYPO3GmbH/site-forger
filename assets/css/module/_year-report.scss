@@ -1,0 +1,266 @@
+// The report of a year, see templates/management/year.html.twig: the parts of the statistics one below the other,
+// each with its heading, its key figures and its tables.
+
+// The years to pick, as the leaderboard picks its source
+.year-report-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.year-report {
+    // A part starts below the one before with room between them
+    .stream-dashboard + .section-heading {
+        margin-top: 2.5rem;
+    }
+
+    .stream-dashboard {
+        margin-bottom: 1rem;
+    }
+
+    // Without a sparkline: a line about the figure takes its row
+    .stream-figure {
+        grid-template-rows: auto auto auto;
+    }
+}
+
+.year-report-hint {
+    color: var(--overview-muted);
+    font-size: .75rem;
+    line-height: 1.35;
+}
+
+// A table in a card: it scrolls within itself on a phone
+.year-report-table {
+    overflow-x: auto;
+    margin: 0 -.5rem;
+
+    .count-table {
+        th,
+        td {
+            padding: .5rem;
+        }
+
+        // The title of an advisory takes the room it needs, in several lines
+        .year-report-title {
+            min-width: 16rem;
+            white-space: normal;
+        }
+    }
+}
+
+// A bar of a count beside the others of its table, in the color of its channel
+.year-report-table .count-table .year-bar-cell {
+    width: 35%;
+    min-width: 6rem;
+    padding-right: .75rem;
+}
+
+.year-bar {
+    display: block;
+    min-width: 2px;
+    height: .5rem;
+    border-radius: 0 4px 4px 0;
+
+    &.is-gerrit {
+        background: var(--stream-gerrit);
+    }
+
+    &.is-forge {
+        background: var(--stream-forge);
+    }
+}
+
+// The twelve months beside the year before: a pair of thin bars per month, rounded at their ends, on the line of
+// the base. The highest count stands at the top left, the line there marks it.
+.year-chart-frame {
+    position: relative;
+    padding-top: 1.25rem;
+}
+
+.year-chart-max {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--overview-muted);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.year-chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-top: 1px dashed #e5e7eb;
+    list-style: none;
+}
+
+.year-chart-month {
+    display: flex;
+    flex-direction: column;
+    border-radius: .375rem;
+
+    &:hover {
+        background: #f3f4f6;
+    }
+}
+
+.year-chart-bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    justify-content: center;
+    height: 9rem;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.year-chart-bar {
+    width: min(.75rem, 35%);
+    border-radius: 4px 4px 0 0;
+    background: var(--stream-year-0);
+
+    &.is-previous {
+        background: var(--stream-year-2);
+    }
+}
+
+.year-chart-label {
+    padding-top: .25rem;
+    color: var(--overview-muted);
+    font-size: .6875rem;
+    text-align: center;
+}
+
+// The releases over the year: a row per branch, a dot per release where its day stands in the year. A sprint
+// release is a larger dot than a patch release, one with security fixes has a ring. A ring of the surface keeps
+// dots of the same days apart.
+.year-timeline-frame {
+    overflow-x: auto;
+}
+
+.year-timeline {
+    min-width: 36rem;
+}
+
+.year-timeline-row {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: .75rem;
+    align-items: center;
+    min-height: 2rem;
+}
+
+.year-timeline-branch {
+    color: #374151;
+    font-size: .8125rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.year-timeline-track {
+    position: relative;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #eef0f2;
+    background-image: linear-gradient(to right, #eef0f2 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+    list-style: none;
+}
+
+.year-timeline-months .year-timeline-track {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    height: auto;
+    border-bottom: 0;
+    background: none;
+    color: var(--overview-muted);
+    font-size: .6875rem;
+
+    span {
+        padding-left: .25rem;
+    }
+}
+
+.year-timeline-release {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    // The whole dot and some room around it is the link
+    a {
+        display: block;
+        padding: .25rem;
+        border-radius: 50%;
+    }
+
+    a::before {
+        display: block;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px #fff;
+        content: "";
+    }
+
+    &.is-sprint a::before {
+        width: .875rem;
+        height: .875rem;
+        background: var(--stream-year-0);
+    }
+
+    &.is-patch a::before {
+        width: .5rem;
+        height: .5rem;
+        background: var(--stream-year-1);
+    }
+
+    &.is-security a::before {
+        box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--stream-forge);
+    }
+
+    a:hover,
+    a:focus-visible {
+        background: rgb(0 0 0 / 8%);
+    }
+}
+
+// The keys of the legend look like the dots
+.year-timeline-key {
+    display: inline-block;
+    border-radius: 50%;
+
+    &.is-sprint {
+        width: .875rem;
+        height: .875rem;
+        background: var(--stream-year-0);
+    }
+
+    &.is-patch {
+        width: .5rem;
+        height: .5rem;
+        background: var(--stream-year-1);
+    }
+
+    &.is-security {
+        width: .5rem;
+        height: .5rem;
+        margin: 0 .125rem;
+        background: var(--stream-year-1);
+        box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--stream-forge);
+    }
+}
+
+// The heatmap of the weekdays and hours, as on the statistics: it scrolls within itself on a phone
+.year-heatmap {
+    position: relative;
+    overflow-x: auto;
+}
+
+// The most active people: the bar of their events takes less room than the figures beside it
+.year-people-table {
+    .count-table .year-bar-cell {
+        width: 20%;
+    }
+}

@@ -46,8 +46,67 @@ final readonly class StreamHeatmap
         return new self($counts);
     }
 
+    /**
+     * The steps of the ramp above "none": "--stream-heat-1" to "--stream-heat-7" of assets/css/module/_stream.scss,
+     * as assets/ts/activity/heatmap.ts takes them.
+     */
+    public const int LEVELS = 7;
+
     public function count(int $weekday, int $hour): int
     {
         return $this->counts[$weekday][$hour] ?? 0;
+    }
+
+    public function maximum(): int
+    {
+        return max([0, ...array_merge(...array_values($this->counts))]);
+    }
+
+    /**
+     * The step of the ramp of a count, 0 for none, see LEVELS.
+     */
+    public function level(int $count): int
+    {
+        $maximum = $this->maximum();
+        if (0 === $count || 0 === $maximum) {
+            return 0;
+        }
+
+        return max(1, min(self::LEVELS, (int) ceil($count / $maximum * self::LEVELS)));
+    }
+
+    /**
+     * The weekday and the hour with the most events, null without any.
+     *
+     * @return array{weekday: string, hour: int}|null
+     */
+    public function busiest(): ?array
+    {
+        $busiest = null;
+        $most = 0;
+        foreach ($this->counts as $weekday => $hours) {
+            foreach ($hours as $hour => $count) {
+                if ($count > $most) {
+                    $most = $count;
+                    $busiest = ['weekday' => self::WEEKDAYS[$weekday] ?? '', 'hour' => $hour];
+                }
+            }
+        }
+
+        return $busiest;
+    }
+
+    /**
+     * The part of the events on Saturday and Sunday, in percent.
+     */
+    public function weekendShare(): int
+    {
+        $total = array_sum(array_map(array_sum(...), $this->counts));
+        if (0 === $total) {
+            return 0;
+        }
+        $weekend = array_sum($this->counts[6] ?? []) + array_sum($this->counts[7] ?? []);
+
+        return (int) round($weekend / $total * 100);
     }
 }
