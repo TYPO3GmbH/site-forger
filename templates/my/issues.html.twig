@@ -12,7 +12,7 @@
     <section class="mywork-section" aria-labelledby="issues-title">
         <header class="mywork-section-header">
             {# The tab names the list #}
-            <h2 id="issues-title" class="sr-only">Issues</h2>
+            <h2 id="issues-title" class="visually-hidden">Issues</h2>
             {{ my.search('my_issues', query, baseParams, 'Subject, number or description', includeClosed, 'Also resolved, closed and rejected issues') }}
             {{ sorting.select(path('my_issues'), sort, sortOptions, filterParams, 'my-issues-sort') }}
             {% if statusCounts is not empty %}

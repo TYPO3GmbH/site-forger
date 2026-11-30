@@ -32,13 +32,12 @@ export class ActivityHeatmap extends LightElement {
 
         return html`
             <div class="stream-table-scroll">
-                <table class="stream-heatmap">
-                    <caption class="sr-only">Events per weekday and hour in ${this.timeZone}</caption>
+                <table class="stream-heatmap" aria-label="Events per weekday and hour in ${this.timeZone}">
                     <thead>
                         <tr>
                             <td></td>
                             ${HOURS.map(hour => html`
-                                <th scope="col"><span class=${hour % 6 === 0 ? '' : 'sr-only'}>${hour}</span></th>
+                                <th scope="col"><span class=${hour % 6 === 0 ? '' : 'visually-hidden'}>${hour}</span></th>
                             `)}
                         </tr>
                     </thead>
@@ -52,7 +51,7 @@ export class ActivityHeatmap extends LightElement {
                                         <td
                                             class="stream-heat-${level(count)}"
                                             data-tip="${name} ${hour}:00–${hour + 1}:00: ${formatNumber(count)}"
-                                        ><span class="sr-only">${count}</span></td>
+                                        ><span class="visually-hidden">${count}</span></td>
                                     `;
                                 })}
                             </tr>

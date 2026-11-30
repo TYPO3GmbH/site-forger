@@ -13,7 +13,7 @@
     <section class="mywork-section" aria-labelledby="changes-title">
         <header class="mywork-section-header">
             {# The tab names the list #}
-            <h2 id="changes-title" class="sr-only">Reviews</h2>
+            <h2 id="changes-title" class="visually-hidden">Reviews</h2>
             {{ my.search('my_changes', query, baseParams, 'Subject, number, Change-Id or topic', includeClosed, 'Also merged and abandoned reviews') }}
             {{ sorting.select(path('my_changes'), sort, sortOptions, filterParams, 'my-changes-sort') }}
             {% if counts is not empty %}

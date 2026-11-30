@@ -45,7 +45,7 @@
                     </ol>
                     <form class="report-issue-form" action="{{ path('report_issue') }}" method="get">
                         <fieldset class="report-issue-kinds">
-                            <legend class="sr-only">What is it?</legend>
+                            <legend class="visually-hidden">What is it?</legend>
                             {% for value, label in kinds %}
                                 <label class="report-issue-kind">
                                     <input type="radio" name="kind" value="{{ value }}"{{ value == kind ? ' checked' }}>

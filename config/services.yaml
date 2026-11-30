@@ -19,6 +19,7 @@ services:
       App\Http\ApiClient $forge: '@api.forge'
       App\Http\ApiClient $forgePublic: '@api.forge.public'
       App\Http\ApiClient $gerrit: '@api.gerrit'
+      App\Http\ApiClient $getTypo3: '@api.get_typo3'
 
   # makes classes in src/ available to be used as services
   # this creates a service per class whose id is the fully-qualified class name
@@ -115,6 +116,21 @@ services:
       # The same hosting as Forge, where 50 to 100 ms between two requests were asked for, see api.forge. Gerrit
       # sends 25 changes per request, so the pause costs a run little.
       $minPauseMs: 100
+
+  # The releases of the TYPO3 Core, see App\Import\Typo3ReleaseSync. A job asks a few times an hour.
+  api.get_typo3:
+    class: App\Http\ApiClient
+    arguments:
+      $name: 'get.typo3.org'
+      $client: !service
+        class: GuzzleHttp\Client
+        arguments:
+          - base_uri: 'https://get.typo3.org/'
+            connect_timeout: 10
+            timeout: 60
+            headers:
+              User-Agent: 'TYPO3 Forger'
+      $rateLimiter: '@limiter.api'
 
   renderer.redmineTextile:
     class: App\Renderer\RedmineTextileRenderer

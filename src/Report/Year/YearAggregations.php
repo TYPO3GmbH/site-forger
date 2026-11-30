@@ -27,8 +27,8 @@ final class YearAggregations
     private const string DATE_FORMAT = 'Y/m/d H:i:s';
 
     /**
-     * The releases of the release changes, the oldest first. A release has security fixes when a security change
-     * was merged into its branch on the same day, in the time zone.
+     * The releases of the release changes in Gerrit, the oldest first, while get.typo3.org never answered. A release
+     * has security fixes when a security change was merged into its branch on the same day, in the time zone.
      *
      * @param iterable<Change> $releaseChanges
      * @param iterable<Change> $securityChanges
@@ -48,12 +48,7 @@ final class YearAggregations
         $releases = [];
         foreach ($releaseChanges as $change) {
             $date = self::date($change, $zone);
-            $release = null === $date ? null : Release::fromSubject(
-                $change->subject,
-                (string) $change->branch,
-                $date,
-                $change->id,
-            );
+            $release = null === $date ? null : Release::fromSubject($change->subject, $date);
             if (null === $release) {
                 continue;
             }

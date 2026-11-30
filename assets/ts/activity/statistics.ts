@@ -120,7 +120,7 @@ export class ActivityStatisticsElement extends LightElement {
 
         return html`
             <div class="stream-statistics" aria-busy=${this.loader.loading ? 'true' : 'false'}>
-                <h2 class="sr-only">Key figures</h2>
+                <h2 class="visually-hidden">Key figures</h2>
                 <div class="stream-dashboard">
                     ${figures('open')}
                     ${figures('counts')}
@@ -185,7 +185,7 @@ export class ActivityStatisticsElement extends LightElement {
     ): TemplateResult {
         return html`
             <div class="stream-statistics" aria-busy=${this.loader.loading ? 'true' : 'false'}>
-                <h2 class="sr-only">Key figures</h2>
+                <h2 class="visually-hidden">Key figures</h2>
                 <div class="stream-dashboard">
                     ${figures('counts')}
                     <forger-activity-exchange

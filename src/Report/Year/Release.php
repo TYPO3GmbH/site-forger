@@ -12,47 +12,64 @@ declare(strict_types=1);
 namespace App\Report\Year;
 
 use App\Enum\ReleaseTypeEnum;
+use App\Repository\Typo3ReleaseRepository;
 
 /**
- * A release of the TYPO3 Core: the change "[RELEASE] Release of TYPO3 14.3.2" merged in Gerrit. A release has
- * security fixes when a "[SECURITY]" change was merged into its branch on the same day.
+ * A release of the TYPO3 Core. get.typo3.org tells whether it has security fixes, belongs to the LTS of its major
+ * version or to the extended support (ELTS), see App\Import\Typo3ReleaseSync. Without its answer the release
+ * changes in Gerrit stand in, see YearAggregations::releases(): they know no LTS and no ELTS.
+ *
+ * @phpstan-import-type StoredRelease from Typo3ReleaseRepository
  */
 final readonly class Release
 {
-    /**
-     * The minor versions with long-term support. Neither the version number nor the release commit tells it. Add
-     * the LTS of a new major when its roadmap names it.
-     */
-    public const array LTS_VERSIONS = ['4.5', '6.2', '7.6', '8.7', '9.5', '10.4', '11.5', '12.4', '13.4', '14.3'];
-
-    private const string SUBJECT = '/Release of TYPO3 (?:CMS )?v?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)\b/i';
+    private const string SUBJECT = '/Release of TYPO3 (?:CMS )?v?(?<version>\d+\.\d+\.\d+)\b/i';
+    private const string NOTES_URL = 'https://get.typo3.org/release-notes/%s';
 
     public function __construct(
         public string $version,
-        public ReleaseTypeEnum $type,
-        public string $branch,
         public \DateTimeImmutable $date,
-        public int $change,
         public bool $security = false,
+        public bool $lts = false,
+        public bool $elts = false,
     ) {
     }
 
     /**
-     * The release of a change, null when its subject names no version.
+     * A release as App\Repository\Typo3ReleaseRepository keeps it, at its time in the time zone.
+     *
+     * @param StoredRelease $stored
      */
-    public static function fromSubject(
-        string $subject,
-        string $branch,
-        \DateTimeImmutable $date,
-        int $change,
-    ): ?self {
-        if (!preg_match(self::SUBJECT, $subject, $match)) {
-            return null;
-        }
-        $type = ReleaseTypeEnum::of((int) $match['patch']);
-        $version = sprintf('%d.%d.%d', $match['major'], $match['minor'], $match['patch']);
+    public static function fromStored(array $stored, \DateTimeZone $zone): self
+    {
+        return new self(
+            $stored['version'],
+            $stored['date']->setTimezone($zone),
+            $stored['security'],
+            $stored['lts'],
+            $stored['elts'],
+        );
+    }
 
-        return new self($version, $type, $branch, $date, $change);
+    /**
+     * The release of a release change in Gerrit, null when its subject names no version.
+     */
+    public static function fromSubject(string $subject, \DateTimeImmutable $date): ?self
+    {
+        return preg_match(self::SUBJECT, $subject, $match) ? new self($match['version'], $date) : null;
+    }
+
+    public function type(): ReleaseTypeEnum
+    {
+        return ReleaseTypeEnum::of((int) (explode('.', $this->version)[2] ?? 0));
+    }
+
+    /**
+     * The major version of the release, like "14".
+     */
+    public function majorVersion(): string
+    {
+        return explode('.', $this->version)[0];
     }
 
     /**
@@ -61,14 +78,6 @@ final readonly class Release
     public function minorVersion(): string
     {
         return implode('.', array_slice(explode('.', $this->version), 0, 2));
-    }
-
-    /**
-     * Whether the minor version of the release has long-term support: 14.3.0 and 14.3.5 do, 14.2.0 does not.
-     */
-    public function isLts(): bool
-    {
-        return in_array($this->minorVersion(), self::LTS_VERSIONS, true);
     }
 
     /**
@@ -81,8 +90,13 @@ final readonly class Release
         return round((int) $this->date->format('z') / $days * 100, 2);
     }
 
+    public function notesUrl(): string
+    {
+        return sprintf(self::NOTES_URL, $this->version);
+    }
+
     public function withSecurity(): self
     {
-        return new self($this->version, $this->type, $this->branch, $this->date, $this->change, true);
+        return new self($this->version, $this->date, true, $this->lts, $this->elts);
     }
 }

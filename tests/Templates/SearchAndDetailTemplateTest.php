@@ -205,7 +205,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         // No title of its own: the tabs say where the page is
         self::assertFalse($template->hasBlock('page_title'));
         self::assertTrue($this->twig->load('review/generic_review_view.html.twig')->hasBlock('page_title'));
-        self::assertStringContainsString('<h1 class="sr-only">My Work</h1>', $html);
+        self::assertStringContainsString('<h1 class="visually-hidden">My Work</h1>', $html);
         self::assertStringContainsString('class="view-tab is-changes is-active"', $html);
         // Named as the tabs of the search
         self::assertStringContainsString('<span>Reviews</span>', $html);
@@ -492,7 +492,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         // The search field instead of a title, the tab names the list
         self::assertStringContainsString('<input type="search" id="mywork-search" name="query" value="cache"', $html);
-        self::assertStringContainsString('<h2 id="changes-title" class="sr-only">Reviews</h2>', $html);
+        self::assertStringContainsString('<h2 id="changes-title" class="visually-hidden">Reviews</h2>', $html);
         self::assertStringNotContainsString('Gerrit changes <span', $html);
         // New words keep the filter and the order, not the old words
         self::assertMatchesRegularExpression('~<form class="search-field search-field-small"[^>]*>.*name="review" value="wip".*name="sort" value="smallest"~s', $html);
@@ -699,7 +699,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             '<forger-path-filter name="filters[file][path]" paths="typo3/sysext/core" input-id="facet-changes-file-value" placeholder="A path, or a folder">',
             $html,
         );
-        self::assertStringContainsString('<label class="sr-only" for="facet-changes-file-value">Add to File</label>', $html);
+        self::assertStringContainsString('<label class="visually-hidden" for="facet-changes-file-value">Add to File</label>', $html);
         self::assertStringContainsString('id="facet-changes-file" class="collapse show"', $html);
         // After the filters to tick, before the dates
         self::assertGreaterThan(strpos($html, 'facet-changes-size'), strpos($html, 'facet-changes-file'));

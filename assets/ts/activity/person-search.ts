@@ -79,7 +79,7 @@ export class PersonSearch extends LightElement {
 
         return html`
             <div class="person-search${this.loading ? ' is-loading' : ''}">
-                <label class="sr-only" for="${this.listId}-input">${this.label}</label>
+                <label class="visually-hidden" for="${this.listId}-input">${this.label}</label>
                 <span class="person-search-field">
                     <span class="person-search-icon" aria-hidden="true">${icon('actions-search')}</span>
                     <input

@@ -56,7 +56,7 @@
                                                 title="Move the category {{ category.name }} {{ direction }}"
                                             >
                                                 {{- icon('actions-arrow-' ~ direction) -}}
-                                                <span class="sr-only">Move the category {{ direction }}</span>
+                                                <span class="visually-hidden">Move the category {{ direction }}</span>
                                             </button>
                                         </form>
                                     {% endfor %}
@@ -65,7 +65,7 @@
                                         href="{{ path('sprintcategory_edit', {'categoryId': category.id}) }}"
                                         title="Edit the category {{ category.name }}"
                                     >
-                                        {{- icon('actions-open') }}<span class="sr-only">Edit the category</span>
+                                        {{- icon('actions-open') }}<span class="visually-hidden">Edit the category</span>
                                     </a>
                                     {% if item.boards is empty %}
                                         <form
@@ -86,7 +86,7 @@
                                                 title="Delete the category {{ category.name }}"
                                             >
                                                 {{- icon('actions-delete') -}}
-                                                <span class="sr-only">Delete the category</span>
+                                                <span class="visually-hidden">Delete the category</span>
                                             </button>
                                         </form>
                                     {% endif %}

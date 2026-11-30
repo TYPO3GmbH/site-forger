@@ -19,7 +19,7 @@
         {% for name, value in options.hidden ?? {} %}
             {{ sorting.hidden(name, value) }}
         {% endfor %}
-        <label class="sr-only" for="{{ id }}">{{ options.label ?? 'Search words' }}</label>
+        <label class="visually-hidden" for="{{ id }}">{{ options.label ?? 'Search words' }}</label>
         <div class="input-group{{ small ? ' input-group-sm' }}">
             <input type="search" id="{{ id }}" name="query" value="{{ query ?? '' }}" class="form-control" placeholder="{{ options.placeholder ?? 'Issue or change number, or search words' }}">
             {% if closed %}

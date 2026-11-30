@@ -117,6 +117,7 @@ final class SchedulerTest extends TestCase
             'users' => ['every 5 minutes', ['app:import:users']],
             'backfill' => ['every 5 minutes', ['app:import:backfill']],
             'backports' => ['every 5 minutes', ['app:backports']],
+            'releases' => ['every 60 minutes', ['app:import:releases']],
             StartQueuedJobs::class => 'every 1 minute',
         ], $jobs);
         self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
@@ -135,6 +136,7 @@ final class SchedulerTest extends TestCase
                 'app:import:users',
                 'app:import:backfill',
                 'app:backports',
+                'app:import:releases',
             ],
             array_keys($triggers),
         );
@@ -149,6 +151,7 @@ final class SchedulerTest extends TestCase
             'app:import:users' => 'Update users',
             'app:import:backfill' => 'Lift stored documents and write the activity stream',
             'app:backports' => 'Find missing backports',
+            'app:import:releases' => 'Update releases',
         ], (new ScheduledJobs(new JobSchedule(new ArrayAdapter(), new LockFactory(new InMemoryStore()))))->labels());
     }
 

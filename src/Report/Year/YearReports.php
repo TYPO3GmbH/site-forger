@@ -12,10 +12,12 @@ declare(strict_types=1);
 namespace App\Report\Year;
 
 use App\Charts\TimeSeries;
+use App\Document\Change;
 use App\Elastic\Bucket;
 use App\Repository\ChangeRepository;
 use App\Repository\IssueRepository;
 use App\Repository\StreamRepository;
+use App\Repository\Typo3ReleaseRepository;
 use App\Search\StreamFilter;
 use App\Search\StreamInsightsQuery;
 use App\Search\StreamWindow;
@@ -35,6 +37,7 @@ final readonly class YearReports
         private IssueRepository $issues,
         private StreamRepository $stream,
         private NewcomerFinder $newcomers,
+        private Typo3ReleaseRepository $typo3Releases,
         private StreamCache $cache,
     ) {
     }
@@ -61,14 +64,14 @@ final readonly class YearReports
         $zone = $window->from->getTimezone();
         $merged = $this->changes->search(YearReportQuery::changesRequest($window));
         $main = $merged->aggregation(YearReportQuery::MAIN);
-        $releaseChanges = $this->changes->search(YearReportQuery::releasesRequest($window));
         $securityChanges = $this->changes->search(YearReportQuery::securityRequest($window));
         $issues = $this->issues->search(YearReportQuery::issuesRequest($window));
+        $checkedOn = $this->typo3Releases->lastFetchedOn()?->setTimezone($zone);
         $activity = $this->stream->search(StreamInsightsQuery::countRequest(new StreamFilter(), $window));
 
         return new YearReport(
             window: $window,
-            releases: YearAggregations::releases($releaseChanges, $securityChanges, $zone),
+            releases: $this->releases($window, $securityChanges, $checkedOn),
             advisories: YearAggregations::advisories($securityChanges, $zone),
             securityChanges: $securityChanges->total,
             merged: $merged->total,
@@ -89,6 +92,30 @@ final readonly class YearReports
             newcomers: $this->newcomers->find($window),
             changesByMonth: self::months($merged->aggregation(YearReportQuery::MONTHS), $window),
             issuesByMonth: self::months($issues->aggregation(YearReportQuery::MONTHS), $window),
+            releasesCheckedOn: $checkedOn,
+        );
+    }
+
+    /**
+     * The releases of get.typo3.org, see App\Import\Typo3ReleaseSync. Before its first answer, those of the release
+     * changes in Gerrit.
+     *
+     * @param iterable<Change> $securityChanges
+     *
+     * @return list<Release>
+     */
+    private function releases(StreamWindow $window, iterable $securityChanges, ?\DateTimeImmutable $checkedOn): array
+    {
+        $zone = $window->from->getTimezone();
+        if (null === $checkedOn) {
+            $releaseChanges = $this->changes->search(YearReportQuery::releasesRequest($window));
+
+            return YearAggregations::releases($releaseChanges, $securityChanges, $zone);
+        }
+
+        return array_map(
+            static fn (array $stored): Release => Release::fromStored($stored, $zone),
+            $this->typo3Releases->between($window->from, $window->until),
         );
     }
 

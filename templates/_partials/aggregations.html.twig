@@ -3,7 +3,7 @@
     <span class="aggregations-toggle-icon">{{ icon('actions-filter') }}</span>
     <span class="aggregations-toggle-text">
         <span class="aggregations-toggle-text-inactive">Show</span>
-        <span class="sr-only">/</span>
+        <span class="visually-hidden">/</span>
         <span class="aggregations-toggle-text-active">Hide</span>
         Filter
     </span>
@@ -67,7 +67,7 @@
             </div>
             <div id="{{ panelId }}" class="collapse{{ active ? ' show' }}" role="tabpanel" aria-labelledby="{{ panelId }}-title" data-bs-parent="#aggregations"{% if active %} data-facet-active{% endif %}>
                 <div class="aggregation-body aggregation-range">
-                    <label class="sr-only" for="{{ panelId }}-value">Add to {{ textFilter.title }}</label>
+                    <label class="visually-hidden" for="{{ panelId }}-value">Add to {{ textFilter.title }}</label>
                     <forger-path-filter name="filters[{{ key }}][path]" paths="{{ paths|join(', ') }}" input-id="{{ panelId }}-value" placeholder="{{ textFilter.placeholder ?? '' }}">
                         <template>{{ icon('actions-close') }}</template>
                     </forger-path-filter>

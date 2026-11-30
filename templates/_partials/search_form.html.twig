@@ -6,7 +6,7 @@
  # Expects: route (search_search or search_changes), query; optional searchClosed
  #}
 {% import '_macros/search.html.twig' as search %}
-<h1 class="sr-only">Search</h1>
+<h1 class="visually-hidden">Search</h1>
 {{ search.field(path(route), query ?? '', {
     'id': 'search-form-query',
     'closed': {'checked': searchClosed ?? null, 'title': 'Also merged and abandoned changes, and resolved, closed and rejected issues'},

@@ -31,7 +31,7 @@ final readonly class YearTiles
     public const string PEOPLE = 'people';
     public const string SECURITY = 'security';
 
-    private const string SECURITY_DAY = 'Releases on a day with security changes merged into their branch';
+    private const string SECURITY_RELEASES = 'Releases with security fixes, ELTS included';
 
     public function __construct(
         private YearReport $report,
@@ -73,14 +73,14 @@ final readonly class YearTiles
             );
         }
         $tiles[] = $this->tile(
-            'On LTS versions',
-            'Releases of a minor version with long-term support',
+            'LTS',
+            'Releases of a minor version with long-term support, without the ELTS',
             static fn (YearReport $r): int => $r->ltsReleaseCount(),
         );
         $tiles[] = $this->tile(
-            'With security fixes',
-            self::SECURITY_DAY,
-            static fn (YearReport $r): int => $r->securityReleaseCount(),
+            'ELTS',
+            'Releases of the extended long-term support of TYPO3 GmbH',
+            static fn (YearReport $r): int => $r->eltsReleaseCount(),
         );
 
         return $tiles;
@@ -237,7 +237,7 @@ final readonly class YearTiles
             $this->typeTile('Fixes on main', ReviewTypeEnum::SECURITY->value),
             $this->tile(
                 'Security releases',
-                self::SECURITY_DAY,
+                self::SECURITY_RELEASES,
                 static fn (YearReport $r): int => $r->securityReleaseCount(),
             ),
         ];

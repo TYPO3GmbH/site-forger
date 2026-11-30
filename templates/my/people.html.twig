@@ -22,7 +22,7 @@
         {% else %}
             {% set stop = 'Stop following ' ~ person.name %}
             <button type="submit" class="mywork-following-remove" title="{{ stop }}">
-                {{ icon('actions-close') }}<span class="sr-only">{{ stop }}</span>
+                {{ icon('actions-close') }}<span class="visually-hidden">{{ stop }}</span>
             </button>
         {% endif %}
     </form>

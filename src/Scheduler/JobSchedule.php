@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace App\Scheduler;
 
+use App\Command\ImportReleasesCommand;
 use App\Command\ImportUsersCommand;
 use App\Command\SchemaBackfillCommand;
 use App\Import\Backfill\SchemaBackfill;
@@ -21,6 +22,7 @@ use App\Import\GerritAccountLookup;
 use App\Import\GerritAccountRepair;
 use App\Import\GerritImport;
 use App\Import\GerritNames;
+use App\Import\Typo3ReleaseSync;
 use App\Import\UserForms;
 use App\People\PersonLinkCleanup;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -120,6 +122,14 @@ final readonly class JobSchedule implements ScheduleProviderInterface
             'steps' => [SchemaBackfill::STEP],
         ],
         'backports' => ['label' => 'Find missing backports', 'every' => '5 minutes', 'command' => ['app:backports']],
+        // get.typo3.org lists a release when it is out: an hour later is soon enough for the year in review
+        'releases' => [
+            'label' => 'Update releases',
+            'every' => '60 minutes',
+            'command' => ['app:import:releases'],
+            'lock' => ImportReleasesCommand::LOCK,
+            'steps' => [Typo3ReleaseSync::STEP],
+        ],
     ];
 
     public function __construct(
