@@ -97,34 +97,6 @@
     font-size: .875rem;
 }
 
-// The items of the menu bar take clicks on the whole height of the bar and a little beside their words, not on
-// their words only: the bar is far higher than they are. The padding grows by as much as the margin takes back,
-// so nothing moves. Their dropdowns open right below the words as before, over the lower part of the link.
-@media (min-width: 992px) {
-    .navbar-mainnavigation {
-        --menu-hit-y: 2.5rem;
-        --menu-hit-x: .5rem;
-
-        .navbar-nav > .nav-item > .nav-link {
-            margin: calc(-1 * var(--menu-hit-y)) calc(-1 * var(--menu-hit-x));
-            padding-block: calc(.5rem + var(--menu-hit-y));
-            padding-inline: var(--menu-hit-x);
-        }
-
-        // A little below the words, with room to aim at them
-        .navbar-nav > .nav-item > .dropdown-menu {
-            margin-top: 5px;
-        }
-
-        // The arrow of a dropdown and the strip that bridges the way to it lie above the dropdown, over the link:
-        // a click there goes through to the link. The link itself bridges the way now.
-        .navbar-nav > .nav-item > .dropdown-menu::before,
-        .navbar-nav > .nav-item > .dropdown-menu::after {
-            pointer-events: none;
-        }
-    }
-}
-
 // Asks before something is deleted, on every page, see templates/_partials/confirm_dialog.html.twig. Like the
 // dialog of the jobs, see .runs-confirm in _command-runs.scss.
 .confirm-dialog {
