@@ -1,6 +1,7 @@
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { icon, sources } from './definitions';
+import { chartColor } from './colors';
 import { bucketLabel, bucketTick, formatNumber } from './format';
 import { handledByPage, LightElement } from './light-element';
 import { applyChange, pageParameters, withQuery, type ActivityChange, type ActivityState } from './state';
@@ -33,8 +34,8 @@ const OPEN_TICKS = 6;
 /**
  * The key figures of the statistics: what the people got done, each with its sparkline over the window and the
  * change to the time before, as long as the window. A figure opens the stream of its events. The line takes the
- * color of the channel, "--stream-<key>" of assets/css/module/_stream.scss. The element has no box of its own: its
- * tiles and cards are widgets of the dashboard grid around it, see ".stream-dashboard".
+ * color of the channel, see colors.ts. The element has no box of its own: its
+ * tiles and cards are widgets of the ".widget-grid" around it.
  */
 @customElement('forger-activity-figures')
 export class ActivityFigures extends LightElement {
@@ -67,7 +68,7 @@ export class ActivityFigures extends LightElement {
 
     /**
      * The tiles: the people, then per channel what got done. They have a grid of their own with five columns, see
-     * ".stream-tiles": the people and the four figures of Forge fill a row, the five figures of Gerrit the next.
+     * ".stat-tiles-5": the people and the four figures of Forge fill a row, the five figures of Gerrit the next.
      */
     private counts(): TemplateResult {
         const statistics = this.statistics;
@@ -76,10 +77,12 @@ export class ActivityFigures extends LightElement {
             .map(figure => this.figure(figure));
 
         return html`
-            <div class="stream-tiles stream-widget is-full">
-                ${this.state.own === null ? this.people() : this.activeDays()}
-                ${ofSource('forge')}
-                ${ofSource('gerrit')}
+            <div class="widget is-full">
+                <div class="stat-tiles stat-tiles-5">
+                    ${this.state.own === null ? this.people() : this.activeDays()}
+                    ${ofSource('forge')}
+                    ${ofSource('gerrit')}
+                </div>
             </div>
         `;
     }
@@ -92,10 +95,10 @@ export class ActivityFigures extends LightElement {
         const before = `${formatNumber(trend.previous)} ${comparedWith(this.statistics)}`;
 
         return html`
-            <div class="stream-figure" title="The people with activity">
-                <span class="stream-figure-label">People active</span>
+            <div class="stat-tile has-sparkline" title="The people with activity">
+                <span class="stat-tile-label">People active</span>
                 ${valueLine(formatNumber(trend.count), change(trend, before))}
-                <span class="stream-sparkline" aria-hidden="true"></span>
+                <span class="sparkline" aria-hidden="true"></span>
             </div>
         `;
     }
@@ -108,8 +111,8 @@ export class ActivityFigures extends LightElement {
         const before = `${formatNumber(trend.previous)} ${comparedWith(this.statistics)}`;
 
         return html`
-            <div class="stream-figure" title="The days with activity">
-                <span class="stream-figure-label">Active days</span>
+            <div class="stat-tile has-sparkline" title="The days with activity">
+                <span class="stat-tile-label">Active days</span>
                 ${valueLine(formatNumber(trend.count), change(trend, before))}
                 ${sparkline(trend.values, 'total', { soFar: this.statistics.window.open })}
             </div>
@@ -127,14 +130,14 @@ export class ActivityFigures extends LightElement {
         }
 
         return html`
-            <section class="stream-chart stream-widget is-m" aria-label="Who carries the review">
-                <header class="stream-chart-header">
+            <section class="chart-card widget is-m" aria-label="Who carries the review">
+                <header class="chart-card-header mb-3">
                     <div>
-                        <h3 class="stream-chart-title">Who carries the review</h3>
-                        <p class="stream-chart-note">How many people did half of the work. The more, the better.</p>
+                        <h3 class="chart-card-title">Who carries the review</h3>
+                        <p class="chart-card-note">How many people did half of the work. The more, the better.</p>
                     </div>
                 </header>
-                <dl class="stream-crews">${crews.map(crew => this.crew(crew))}</dl>
+                <dl class="d-grid gap-4 m-0">${crews.map(crew => this.crew(crew))}</dl>
             </section>
         `;
     }
@@ -143,19 +146,19 @@ export class ActivityFigures extends LightElement {
         const work = crew.label.toLowerCase();
         if (crew.carriers === 0) {
             return html`
-                <div class="stream-crew" title=${crew.description}>
-                    <dt class="stream-figure-label">${crew.label}</dt>
-                    <dd class="stream-crew-note">No ${work} in the window</dd>
+                <div class="d-grid gap-2" title=${crew.description}>
+                    <dt class="stat-tile-label">${crew.label}</dt>
+                    <dd class="m-0 chart-card-note">No ${work} in the window</dd>
                 </div>
             `;
         }
 
         return html`
-            <div class="stream-crew" title=${crew.description}>
-                <dt class="stream-figure-label">${crew.label}</dt>
-                <dd>${valueLine(formatNumber(crew.carriers), this.carriersChange(crew))}</dd>
-                <dd>${carrierMeter(crew.carrierShares)}</dd>
-                <dd class="stream-crew-note">
+            <div class="d-grid gap-2" title=${crew.description}>
+                <dt class="stat-tile-label">${crew.label}</dt>
+                <dd class="m-0">${cardFigure(formatNumber(crew.carriers), this.carriersChange(crew))}</dd>
+                <dd class="m-0">${carrierMeter(crew.carrierShares)}</dd>
+                <dd class="m-0 chart-card-note">
                     Half of the ${work} came from ${formatNumber(crew.carriers)} of ${formatNumber(crew.people)}
                     ${crew.people === 1 ? 'person' : 'people'}
                 </dd>
@@ -198,38 +201,37 @@ export class ActivityFigures extends LightElement {
             : `${openCount(values[bucket])}, ${inProgressCount(parts[bucket])}`;
 
         return html`
-            <section class="stream-chart stream-widget is-l" aria-label=${label}>
-                <h3 class="stream-chart-title stream-open-title">
-                    <span class="stream-legend-swatch" style="background: var(--stream-${source})"></span>
+            <section class="chart-card widget is-l" aria-label=${label}>
+                <h3 class="chart-card-title d-flex align-items-center">
+                    <span class="chart-legend-swatch" style="--swatch: ${chartColor(source)}"></span>
                     ${label}
                 </h3>
-                <p class="stream-chart-note">Open at the end of each ${window.interval}</p>
-                <span class="stream-figure-line">
-                    <span class="stream-figure-value">${formatNumber(trend.count)}</span>
-                    <span class="stream-open-change">
+                <p class="chart-card-note">Open at the end of each ${window.interval}</p>
+                <span class="chart-card-figure">
+                    <span class="chart-card-value">${formatNumber(trend.count)}</span>
+                    <span class="chart-card-change">
                         ${badge(text, difference, trend.better, before)} ${since}
                     </span>
                 </span>
                 ${inProgress === undefined ? nothing : html`
-                    <p class="stream-open-part">
-                        <span class="stream-open-part-swatch" style="border-color: var(--stream-${source})"></span>
+                    <p class="line-chart-part" style="--line-color: ${chartColor(source)}">
                         ${inProgressCount(inProgress.count)}
                     </p>
                 `}
-                <div class="stream-axis-frame">
-                    <div class="stream-axis" aria-hidden="true">
+                <div class="line-chart-frame">
+                    <div class="line-chart-axis" aria-hidden="true">
                         <span>${formatNumber(highest)}</span>
                         <span>${formatNumber(lowest)}</span>
                     </div>
-                    <div class="stream-bars stream-line-chart" aria-hidden="true">
+                    <div class="line-chart" aria-hidden="true">
                         ${openLine(values, lowest, highest, source, parts)}
                         ${buckets.map((key, bucket) => html`
                             <span
-                                class="stream-bar stream-line-hit"
+                                class="line-chart-point"
                                 data-tip=${`${bucketLabel(key, window.interval)}: ${tip(bucket)}`}
                             >
                                 ${bucket % step === 0
-                                    ? html`<span class="stream-bar-tick">${bucketTick(key, window.interval)}</span>`
+                                    ? html`<span class="line-chart-tick">${bucketTick(key, window.interval)}</span>`
                                     : nothing}
                             </span>
                         `)}
@@ -256,10 +258,10 @@ export class ActivityFigures extends LightElement {
         const previous = duration.previous === null ? '' : `${formatDuration(duration.previous)} ${compared}`;
 
         return html`
-            <section class="stream-chart stream-widget is-l" aria-label=${duration.label} title=${duration.description}>
-                <h3 class="stream-chart-title">${duration.label}</h3>
-                <p class="stream-chart-note">Median of the ${formatNumber(duration.count)} that ended in the window</p>
-                ${valueLine(median, comparable ? change(trend, previous) : nothing)}
+            <section class="chart-card widget is-l" aria-label=${duration.label} title=${duration.description}>
+                <h3 class="chart-card-title">${duration.label}</h3>
+                <p class="chart-card-note">Median of the ${formatNumber(duration.count)} that ended in the window</p>
+                ${cardFigure(median, comparable ? change(trend, previous) : nothing)}
                 ${waitBands(duration)}
             </section>
         `;
@@ -275,10 +277,10 @@ export class ActivityFigures extends LightElement {
         const bands = queue.map(age => ({ ...age, kinds: [] }));
 
         return html`
-            <section class="stream-chart stream-widget is-l" aria-label="Changes waiting for review">
-                <h3 class="stream-chart-title">Changes waiting for review</h3>
-                <p class="stream-chart-note">Open now, by their last activity, without work in progress</p>
-                ${valueLine(formatNumber(waiting), nothing)}
+            <section class="chart-card widget is-l" aria-label="Changes waiting for review">
+                <h3 class="chart-card-title">Changes waiting for review</h3>
+                <p class="chart-card-note">Open now, by their last activity, without work in progress</p>
+                ${cardFigure(formatNumber(waiting), nothing)}
                 ${bandRows(bands, 'gerrit')}
             </section>
         `;
@@ -290,7 +292,7 @@ export class ActivityFigures extends LightElement {
 
         return html`
             <a
-                class="stream-figure"
+                class="stat-tile has-sparkline"
                 href=${withQuery(this.streamUrl, pageParameters(applyChange(this.state, events)))}
                 title="${figure.description}: show them"
                 @click=${(event: MouseEvent) => handledByPage(event, this, events)}
@@ -313,10 +315,10 @@ function waitBands(duration: ActivityDuration): TemplateResult {
 
     return html`
         ${kinds.length < 2 ? nothing : html`
-            <ul class="stream-legend stream-wait-legend">
+            <ul class="chart-legend mt-3 mb-0">
                 ${kinds.map(kind => html`
                     <li>
-                        <span class="stream-legend-swatch" style="background: ${kindColor(kind.key)}"></span>
+                        <span class="chart-legend-swatch" style="--swatch: ${kindColor(kind.key)}"></span>
                         ${kind.label}
                     </li>
                 `)}
@@ -333,16 +335,16 @@ function bandRows(bands: ActivityWaitBand[], source: Source): TemplateResult {
     const largest = Math.max(1, ...bands.map(band => band.count));
 
     return html`
-        <div class="stream-wait-bands">
+        <div class="bar-bands mt-3">
             ${bands.map(band => {
                 const parts = band.kinds.map(kind => `${kind.label} ${formatNumber(kind.count)}`).join(', ');
                 const tip = `${band.label}: ${formatNumber(band.count)}` + (parts === '' ? '' : ` (${parts})`);
 
                 return html`
-                    <div class="stream-wait-band" data-tip=${tip}>
-                        <span class="stream-wait-band-label">${band.label}</span>
-                        <span class="stream-wait-band-track">${bandBar(band, largest, source)}</span>
-                        <span class="stream-wait-band-count">${formatNumber(band.count)}</span>
+                    <div class="bar-band" data-tip=${tip}>
+                        <span class="bar-band-label">${band.label}</span>
+                        <span class="bar-band-track">${bandBar(band, largest, source)}</span>
+                        <span class="bar-band-count">${formatNumber(band.count)}</span>
                     </div>
                 `;
             })}
@@ -358,16 +360,16 @@ function bandBar(band: ActivityWaitBand, largest: number, source: Source): Templ
         return nothing;
     }
     const parts = band.kinds.length === 0
-        ? [html`<span style="flex-grow: 1; background: var(--stream-${source})"></span>`]
+        ? [html`<span style="flex-grow: 1; --segment-color: ${chartColor(source)}"></span>`]
         : band.kinds.map(kind => html`
-            <span style="flex-grow: ${kind.count}; background: ${kindColor(kind.key)}"></span>
+            <span style="flex-grow: ${kind.count}; --segment-color: ${kindColor(kind.key)}"></span>
         `);
 
-    return html`<span class="stream-wait-band-bar" style="width: ${(band.count / largest) * 100}%">${parts}</span>`;
+    return html`<span class="bar-band-bar" style="width: ${(band.count / largest) * 100}%">${parts}</span>`;
 }
 
 function kindColor(key: string): string {
-    return `var(--stream-kind-${key})`;
+    return chartColor(`kind-${key}`);
 }
 
 /**
@@ -377,10 +379,10 @@ function figureLabel(label: string, source: Source): TemplateResult {
     const channel = sources().find(candidate => candidate.value === source);
 
     return html`
-        <span class="stream-figure-label">
+        <span class="stat-tile-label">
             <span
-                class="stream-legend-swatch"
-                style="background: var(--stream-${source})"
+                class="chart-legend-swatch"
+                style="--swatch: ${chartColor(source)}"
                 title=${channel?.label ?? source}
             ></span>
             ${label}
@@ -417,14 +419,18 @@ function openLine(
     const points = pointsOf(values);
     const first = points[0]?.split(',')[0] ?? '0';
     const last = points[points.length - 1]?.split(',')[0] ?? '100';
-    const style = `var(--stream-${colorKey})`;
 
     return html`
-        <svg class="stream-line" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polygon points="${first},100 ${points.join(' ')} ${last},100" style="fill: ${style}"></polygon>
-            <polyline points=${points.join(' ')} style="stroke: ${style}"></polyline>
+        <svg
+            class="line-chart-line"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            style="--line-color: ${chartColor(colorKey)}"
+        >
+            <polygon points="${first},100 ${points.join(' ')} ${last},100"></polygon>
+            <polyline points=${points.join(' ')}></polyline>
             ${parts.length === 0 ? nothing : svg`
-                <polyline class="is-part" points=${pointsOf(parts).join(' ')} style="stroke: ${style}"></polyline>
+                <polyline class="is-part" points=${pointsOf(parts).join(' ')}></polyline>
             `}
         </svg>
     `;
@@ -444,7 +450,7 @@ interface SparklineOptions {
  */
 export function sparkline(values: (number | null)[], colorKey: string, options: SparklineOptions = {}): TemplateResult {
     if (values.length < 2) {
-        return html`<span class="stream-sparkline" aria-hidden="true"></span>`;
+        return html`<span class="sparkline" aria-hidden="true"></span>`;
     }
     const { soFar = false } = options;
     const numbers = values.filter((value): value is number => value !== null);
@@ -468,19 +474,28 @@ export function sparkline(values: (number | null)[], colorKey: string, options: 
     if (lastBit.length === 2) {
         last.push(lastBit[0] ?? '');
     }
-    const style = `var(--stream-${colorKey})`;
 
     return html`
-        <svg class="stream-sparkline" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+            class="sparkline"
+            viewBox="0 0 100 30"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style="--sparkline-color: ${chartColor(colorKey)}"
+        >
             ${runs.filter(run => run.length > 0).map(run => run.length === 1
-                ? svg`<circle cx=${run[0]?.split(',')[0]} cy=${run[0]?.split(',')[1]} r="1.5"
-                    style="fill: ${style}"></circle>`
+                ? svg`<circle
+                    cx=${run[0]?.split(',')[0]}
+                    cy=${run[0]?.split(',')[1]}
+                    r="1.5"
+                    style="fill: var(--sparkline-color)"
+                ></circle>`
                 : svg`
-                    <polygon points=${area(run)} style="fill: ${style}"></polygon>
-                    <polyline points=${run.join(' ')} style="stroke: ${style}"></polyline>
+                    <polygon points=${area(run)}></polygon>
+                    <polyline points=${run.join(' ')}></polyline>
                 `)}
             ${lastBit.length === 2
-                ? svg`<polyline class="is-so-far" points=${lastBit.join(' ')} style="stroke: ${style}"></polyline>`
+                ? svg`<polyline class="is-so-far" points=${lastBit.join(' ')}></polyline>`
                 : nothing}
         </svg>
     `;
@@ -507,12 +522,24 @@ const BETTER: Record<Better, string> = {
 };
 
 /**
- * The number of a figure and, on its right, its change.
+ * The number of a tile and, on its right, its change.
  */
 export function valueLine(value: string, change: TemplateResult | typeof nothing): TemplateResult {
     return html`
-        <span class="stream-figure-line">
-            <span class="stream-figure-value">${value}</span>
+        <span class="stat-tile-line">
+            <span class="stat-tile-value">${value}</span>
+            ${change}
+        </span>
+    `;
+}
+
+/**
+ * The number of a figure in a chart card and, on its right, its change.
+ */
+export function cardFigure(value: string, change: TemplateResult | typeof nothing): TemplateResult {
+    return html`
+        <span class="chart-card-figure">
+            <span class="chart-card-value">${value}</span>
             ${change}
         </span>
     `;
@@ -526,7 +553,11 @@ function carrierMeter(shares: number[]): TemplateResult {
         <span style="width: ${share}%" title="${formatNumber(Math.round(share))} %"></span>
     `;
 
-    return html`<span class="stream-meter" aria-hidden="true">${shares.map(segment)}</span>`;
+    return html`
+        <span class="share-meter" style="--share-color: ${chartColor('gerrit')}" aria-hidden="true">
+            ${shares.map(segment)}
+        </span>
+    `;
 }
 
 /**
@@ -540,7 +571,7 @@ export function badge(text: string, difference: number, better: Better, title: s
     const tone = neutral ? 'neutral' : improved ? 'better' : 'worse';
 
     return html`
-        <span class="stream-figure-delta is-${tone}" title="${title}. ${BETTER[better]}.">
+        <span class="stat-tile-delta is-${tone}" title="${title}. ${BETTER[better]}.">
             ${icon(direction)} ${text}
         </span>
     `;

@@ -5,26 +5,26 @@
  # Expects: form (the form of the board), members (list of {key, person}, see BoardMembers::shown()), searchUrl
  #}
 {% import '_macros/user.html.twig' as user %}
-<section class="board-form-section board-access" id="access" aria-labelledby="board-form-access">
-    <h2 class="board-form-section-title" id="board-form-access">Access</h2>
+<section class="form-section reveal-group" id="access" aria-labelledby="board-form-access">
+    <h2 class="form-section-title" id="board-form-access">Access</h2>
     {{ form_errors(form.restricted) }}
     {# Two cards to choose from. The radio buttons stay for the keyboard and the form, out of sight #}
-    <div class="board-access-choices" role="radiogroup" aria-labelledby="board-form-access">
+    <div class="choice-cards choice-cards-primary" role="radiogroup" aria-labelledby="board-form-access">
         {% for choice in form.restricted %}
             {% set restricted = choice.vars.value == '1' %}
-            <label class="board-access-choice">
+            <label class="choice-card">
                 <input
                     type="radio"
                     id="{{ choice.vars.id }}"
                     name="{{ choice.vars.full_name }}"
                     value="{{ choice.vars.value }}"
-                    {{- restricted ? ' data-board-access-restricted' }}
+                    {{- restricted ? ' class="reveal-trigger" data-board-access-restricted' }}
                     {{- choice.vars.checked ? ' checked' }}
                 >
-                <span class="board-access-tile" aria-hidden="true">
+                <span class="choice-card-tile" aria-hidden="true">
                     {{- icon(restricted ? 'actions-lock' : 'actions-users') -}}
                 </span>
-                <span class="board-access-text">
+                <span class="choice-card-text">
                     <strong>{{ restricted ? 'Restricted' : 'Everybody' }}</strong>
                     <small>
                         {{ restricted
@@ -32,32 +32,32 @@
                             : 'Anyone who opens Forger, also without a login.' }}
                     </small>
                 </span>
-                <span class="board-access-check" aria-hidden="true">{{ icon('actions-check') }}</span>
+                <span class="choice-card-check" aria-hidden="true">{{ icon('actions-check') }}</span>
             </label>
             {% do choice.setRendered() %}
         {% endfor %}
     </div>
     {% do form.restricted.setRendered() %}
 
-    {# The people matter only for a restricted board: the panel shows with that choice, see _sprint-board.scss #}
-    <div class="board-members" data-board-members>
-        <label class="board-members-title" for="{{ form.members.vars.id }}">Shared with</label>
+    {# The people matter only for a restricted board: the panel shows with that choice #}
+    <div class="person-picker reveal-panel" data-board-members>
+        <label class="person-picked-title" for="{{ form.members.vars.id }}">Shared with</label>
         {{ form_errors(form.members) }}
-        <ul class="board-members-list" data-board-members-list>
+        <ul class="person-picked" data-board-members-list>
             {% for member in members %}
-                <li class="board-members-item" data-key="{{ member.key }}">
+                <li class="person-picked-item" data-key="{{ member.key }}">
                     {% if member.person %}
                         {{ user.inline(member.person, 24) }}
                     {% else %}
                         <span class="user">{{ member.key }}</span>
                     {% endif %}
-                    <button type="button" class="board-members-remove" data-board-members-remove title="Remove">
+                    <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
                         {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
                     </button>
                 </li>
             {% endfor %}
         </ul>
-        <p class="board-members-empty" data-board-members-empty{{ members is not empty ? ' hidden' }}>
+        <p class="person-picked-empty" data-board-members-empty{{ members is not empty ? ' hidden' }}>
             Nobody yet. Only the managers and the admins see the board.
         </p>
         {# The field the form sends; the list above replaces it, see board-members.ts #}
@@ -65,7 +65,7 @@
         {{ form_help(form.members) }}
         {# The button of a person added later, see board-members.ts #}
         <template data-board-members-remove-template>
-            <button type="button" class="board-members-remove" data-board-members-remove title="Remove">
+            <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
                 {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
             </button>
         </template>
@@ -78,7 +78,7 @@
             hidden
             data-board-members-search
         ></forger-person-search>
-        <p class="board-members-hint">They see the board after they log in. They cannot change it.</p>
+        <p class="person-picked-hint">They see the board after they log in. They cannot change it.</p>
     </div>
     {% do form.members.setRendered() %}
 </section>

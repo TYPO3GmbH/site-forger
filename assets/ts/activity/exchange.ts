@@ -1,8 +1,9 @@
 import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { fetchExchange } from './api';
+import { chartColor } from './colors';
 import { icon } from './definitions';
-import { badge, change, formatDuration, sparkline, valueLine } from './figures';
+import { badge, cardFigure, change, formatDuration, sparkline, valueLine } from './figures';
 import { formatNumber } from './format';
 import { LightElement } from './light-element';
 import { Loader } from './loader';
@@ -23,7 +24,7 @@ const BALANCED_HIGH = 1.25;
 /**
  * The reviews between the user and the others, on the board of one user: how long the changes of the user wait,
  * the reviews given and got, and the closest partners. It loads them with the API for the window of the page. The
- * element has no box of its own: its cards are widgets of the dashboard grid around it, see ".stream-dashboard".
+ * element has no box of its own: its cards are widgets of the dashboard grid around it, see ".widget-grid".
  */
 @customElement('forger-activity-exchange')
 export class ActivityExchangeElement extends LightElement {
@@ -57,7 +58,7 @@ export class ActivityExchangeElement extends LightElement {
                 : `Your reviews could not be loaded: ${this.loader.error}`;
 
             return html`
-                <p class="stream-empty stream-widget is-full" aria-busy=${this.loader.error === null}>${text}</p>
+                <p class="empty-state widget is-full" aria-busy=${this.loader.error === null}>${text}</p>
             `;
         }
 
@@ -73,17 +74,17 @@ export class ActivityExchangeElement extends LightElement {
      */
     private waits(exchange: ActivityExchange): TemplateResult {
         return html`
-            <section class="stream-chart stream-widget is-l" aria-label="Your changes">
-                <header class="stream-chart-header">
+            <section class="chart-card widget is-l" aria-label="Your changes">
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">Your changes</h3>
-                        <p class="stream-chart-note">How long they waited, the median beside all changes</p>
+                        <h3 class="chart-card-title">Your changes</h3>
+                        <p class="chart-card-note">How long they waited, the median beside all changes</p>
                     </div>
                     ${this.changesUrl === '' ? nothing : html`
-                        <a class="stream-chart-link" href=${this.changesUrl}>Open changes</a>
+                        <a class="section-action" href=${this.changesUrl}>Open changes</a>
                     `}
                 </header>
-                <dl class="stream-own-waits">${exchange.waits.map(wait => this.wait(wait))}</dl>
+                <dl class="d-grid gap-3 m-0">${exchange.waits.map(wait => this.wait(wait))}</dl>
             </section>
         `;
     }
@@ -92,18 +93,20 @@ export class ActivityExchangeElement extends LightElement {
         const all = wait.allMedian === null ? 'no change' : formatDuration(wait.allMedian);
         if (wait.median === null) {
             return html`
-                <div class="stream-own-wait" title=${wait.description}>
-                    <dt class="stream-figure-label">${wait.label}</dt>
-                    <dd class="stream-own-wait-note">None of your changes in the window · all changes ${all}</dd>
+                <div class="d-grid gap-2" title=${wait.description}>
+                    <dt class="stat-tile-label">${wait.label}</dt>
+                    <dd class="m-0 chart-card-note">None of your changes in the window · all changes ${all}</dd>
                 </div>
             `;
         }
 
         return html`
-            <div class="stream-own-wait" title=${wait.description}>
-                <dt class="stream-figure-label">${wait.label}</dt>
-                <dd>${valueLine(formatDuration(wait.median), comparison(wait.median, wait.allMedian))}</dd>
-                <dd class="stream-own-wait-note">
+            <div class="d-grid gap-2" title=${wait.description}>
+                <dt class="stat-tile-label">${wait.label}</dt>
+                <dd class="m-0">
+                    ${cardFigure(formatDuration(wait.median), comparison(wait.median, wait.allMedian))}
+                </dd>
+                <dd class="m-0 chart-card-note">
                     Median of ${formatNumber(wait.count)} ${wait.count === 1 ? 'change' : 'changes'} · all changes
                     ${all}
                 </dd>
@@ -119,14 +122,14 @@ export class ActivityExchangeElement extends LightElement {
         const { given, received } = exchange;
 
         return html`
-            <section class="stream-chart stream-widget is-l" aria-label="Give and take">
-                <header class="stream-chart-header">
+            <section class="chart-card widget is-l" aria-label="Give and take">
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">Give and take</h3>
-                        <p class="stream-chart-note">Changes reviewed: by you, and of yours by others</p>
+                        <h3 class="chart-card-title">Give and take</h3>
+                        <p class="chart-card-note">Changes reviewed: by you, and of yours by others</p>
                     </div>
                 </header>
-                <div class="stream-exchange">
+                <div class="stat-tiles is-inset">
                     ${this.side('Given', 'Changes of others you reviewed', given, exchange.givenReviews, exchange)}
                     ${this.side(
                         'Received',
@@ -151,10 +154,10 @@ export class ActivityExchangeElement extends LightElement {
         const before = `${formatNumber(trend.previous)} in the ${exchange.window.days} days before`;
 
         return html`
-            <div class="stream-figure" title=${note}>
-                <span class="stream-figure-label">${label}</span>
+            <div class="stat-tile has-sparkline" title=${note}>
+                <span class="stat-tile-label">${label}</span>
                 ${valueLine(formatNumber(trend.count), change(trend, before))}
-                <span class="stream-own-wait-note">
+                <span class="stat-tile-note">
                     ${trend.count === 1 ? 'change' : 'changes'} · ${formatNumber(reviews)} votes and comments
                 </span>
                 ${sparkline(trend.values, 'gerrit', { soFar: exchange.window.open })}
@@ -168,11 +171,11 @@ export class ActivityExchangeElement extends LightElement {
      */
     private partners(exchange: ActivityExchange): TemplateResult {
         return html`
-            <section class="stream-chart stream-widget is-full" aria-label="Who you work with">
-                <header class="stream-chart-header">
+            <section class="chart-card widget is-full" aria-label="Who you work with">
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">Who you work with</h3>
-                        <p class="stream-chart-note">The people with the most changes reviewed between you</p>
+                        <h3 class="chart-card-title">Who you work with</h3>
+                        <p class="chart-card-note">The people with the most changes reviewed between you</p>
                     </div>
                 </header>
                 <div class="stream-partners">
@@ -187,22 +190,22 @@ export class ActivityExchangeElement extends LightElement {
         const most = Math.max(1, ...partners.map(partner => partner.changes));
 
         return html`
-            <div class="stream-partner-list">
-                <h4 class="stream-figure-label">${title}</h4>
-                ${partners.length === 0 ? html`<p class="stream-own-wait-note">${empty}</p>` : html`
-                    <ol class="stream-partner-rows">
+            <div>
+                <h4 class="stat-tile-label mb-3">${title}</h4>
+                ${partners.length === 0 ? html`<p class="chart-card-note">${empty}</p>` : html`
+                    <ol class="bar-rows">
                         ${partners.map(partner => html`
-                            <li class="stream-partner">
-                                <a class="stream-partner-name" href=${this.personUrl(partner)}
+                            <li class="bar-row" style="--bar-color: ${chartColor('gerrit')}">
+                                <a class="bar-row-name" href=${this.personUrl(partner)}
                                     title="The activity of ${partner.person.name}">
                                     <img class="avatar" src=${partner.person.avatar} width="24" height="24" alt="">
                                     <span>${partner.person.name}</span>
                                 </a>
-                                <span class="stream-partner-track" aria-hidden="true">
+                                <span class="bar-row-track" aria-hidden="true">
                                     <span style="width: ${(partner.changes / most) * 100}%"></span>
                                 </span>
                                 <span
-                                    class="stream-partner-count"
+                                    class="bar-row-count"
                                     title="${formatNumber(partner.reviews)} votes and comments"
                                 >${formatNumber(partner.changes)}</span>
                             </li>
@@ -242,7 +245,7 @@ function comparison(median: number, all: number | null): TemplateResult | typeof
  */
 function balance(given: number, received: number): TemplateResult {
     if (given === 0 && received === 0) {
-        return html`<p class="stream-own-wait-note">No reviews between you and others in the window.</p>`;
+        return html`<p class="chart-card-note">No reviews between you and others in the window.</p>`;
     }
     const ratio = received === 0 ? Infinity : given / received;
     if (ratio >= BALANCED_LOW && ratio <= BALANCED_HIGH) {
@@ -278,9 +281,9 @@ function balance(given: number, received: number): TemplateResult {
  */
 function balanceLine(tone: 'better' | 'worse', iconName: string, label: string, text: string): TemplateResult {
     return html`
-        <p class="stream-balance">
-            <span class="stream-figure-delta is-${tone}">${icon(iconName)} ${label}</span>
-            <span class="stream-own-wait-note">${text}</span>
+        <p class="chart-card-foot">
+            <span class="stat-tile-delta is-${tone}">${icon(iconName)} ${label}</span>
+            <span class="chart-card-note">${text}</span>
         </p>
     `;
 }

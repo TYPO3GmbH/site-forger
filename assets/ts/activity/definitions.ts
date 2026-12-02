@@ -98,6 +98,13 @@ export function newcomerState(value: string): NewcomerStateDefinition | undefine
     return load().newcomerStates.find(definition => definition.value === value);
 }
 
+/**
+ * The modifier of the icon of an event in the template bundle: ".activity-event-icon.is-issue" or ".is-change".
+ */
+export function channelClass(value: Source): string {
+    return value === 'forge' ? 'is-issue' : 'is-change';
+}
+
 export function sourceLabel(value: Source): string {
     return sources().find(definition => definition.value === value)?.label ?? value;
 }

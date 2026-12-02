@@ -24,28 +24,32 @@
             {% if rows is not empty %}
                 <ul class="row-list row-list-panel">
                     {% for row in rows %}
-                        <li class="backport">
+                        <li>
                             {% if row.change %}
                                 {% include '_partials/row/change.html.twig' with {'change': row.change} only %}
                             {% else %}
                                 {# Not in Forger: Gerrit has it #}
-                                <a class="overview-list-item kind-change" href="{{ gerrit_change_url(row.number) }}">
-                                    <span class="overview-list-item-main">
-                                        <span class="overview-list-item-title"><span class="overview-list-item-id" title="Review">{{ icon('actions-code-pull-request') }}{{ row.number }}</span>Not in Forger</span>
+                                <a class="row-list-item row-accent-blue" href="{{ gerrit_change_url(row.number) }}">
+                                    <span class="row-list-main">
+                                        <span class="row-list-title"><span class="row-list-id" title="Review">{{ icon('actions-code-pull-request') }}{{ row.number }}</span>Not in Forger</span>
                                     </span>
                                 </a>
                             {% endif %}
-                            <div class="backport-versions">
-                                <span class="backport-versions-label">Backports</span>
+                            <div class="row-list-sub">
+                                <span class="fw-semibold small text-muted">Backports</span>
                                 {% for version in row.versions %}
                                     {% if version.state is null %}
-                                        <span class="status-pill status-pill-backport-missing" title="No backport for {{ version.version }} in Gerrit">{{ version.version }} missing</span>
+                                        <span class="status status-danger" title="No backport for {{ version.version }} in Gerrit">{{ version.version }} missing</span>
                                     {% else %}
-                                        <a class="status-pill status-pill-{{ version.state.severity }}" href="{{ change_path(version.change.id) }}" title="{{ version.change.id }} on {{ version.change.branch ?? version.version }}: {{ version.state.label }}">{{ version.version }} {{ version.state.label|lower }}</a>
+                                        <a class="status status-{{ version.state.severity }}" href="{{ change_path(version.change.id) }}" title="{{ version.change.id }} on {{ version.change.branch ?? version.version }}: {{ version.state.label }}">{{ version.version }} {{ version.state.label|lower }}</a>
                                     {% endif %}
                                 {% endfor %}
                                 {% if is_granted('ROLE_FORGER_MANAGEMENT') %}
-                                    <a class="btn btn-sm btn-default backport-exclude" href="{{ path('utilities_backport_create', {'changeId': row.changeId}) }}" title="Leave this change out of the backports, with a reason">{{ icon('actions-ban') }} Exclude</a>
+                                    <a
+                                        class="btn btn-xs btn-default ms-auto"
+                                        href="{{ path('utilities_backport_create', {'changeId': row.changeId}) }}"
+                                        title="Leave this change out of the backports, with a reason"
+                                    >{{ icon('actions-ban') }} Exclude</a>
                                 {% endif %}
                             </div>
                         </li>

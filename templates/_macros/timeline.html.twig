@@ -1,6 +1,6 @@
 {#
  # The parts every timeline shares, the review log of a change and the history of an issue, see the styles of
- # ".timeline" in assets/css/module/_detail.scss. A switch shows the entries of bots, "is-bot", in their place.
+ # ".timeline" in assets/css/module/_detail.scss. A switch shows the entries of bots, "is-minor", in their place.
  #}
 
 {#
@@ -10,7 +10,7 @@
     {%- if withoutBots == withBots -%}
         {%- if class %}<span class="{{ class }}">{{ withBots }}</span>{% else %}{{ withBots }}{% endif -%}
     {%- else -%}
-        <span class="{{ class ? class ~ ' ' }}timeline-without-bots">{{ withoutBots }}</span><span class="{{ class ? class ~ ' ' }}timeline-with-bots">{{ withBots }}</span>
+        <span class="{{ class ? class ~ ' ' }}timeline-without-hidden">{{ withoutBots }}</span><span class="{{ class ? class ~ ' ' }}timeline-with-hidden">{{ withBots }}</span>
     {%- endif -%}
 {% endmacro %}
 
@@ -21,8 +21,8 @@
     <header class="timeline-header">
         <h2 id="{{ id }}" class="detail-section-title">{{ title }} {{ _self.counts(total - bots, total, 'detail-count') }}</h2>
         {% if bots > 0 %}
-            <label class="timeline-bots">
-                <input type="checkbox" class="timeline-bot-toggle">
+            <label class="timeline-toggle">
+                <input type="checkbox">
                 <span>Show the {{ bots }} {{ bots == 1 ? 'message' : 'messages' }} of {{ botsLabel }}</span>
             </label>
         {% endif %}

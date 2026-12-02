@@ -160,10 +160,6 @@ services:
     class: Symfony\Component\Cache\Adapter\FilesystemAdapter
     arguments: ['restart_workers', 0, '%kernel.project_dir%/var/scheduler']
 
-  App\Menu\Breadcrumb:
-    arguments:
-      $helper: '@knp_menu.helper'
-
   App\Menu\MenuBuilder:
     tags:
       - name: 'knp_menu.menu_builder'

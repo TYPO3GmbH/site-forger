@@ -34,9 +34,9 @@
                             <tr>
                                 <th scope="col">Category</th>
                                 {% for tracker in trackers %}
-                                    <th scope="col" class="is-count"><span class="tracker-dot is-{{ tracker.severity }}" aria-hidden="true"></span>{{ tracker.label == 'Story' ? 'Stories' : tracker.label ~ 's' }}</th>
+                                    <th scope="col" class="is-count"><span class="color-dot color-dot-{{ tracker.severity }}" aria-hidden="true"></span>{{ tracker.label == 'Story' ? 'Stories' : tracker.label ~ 's' }}</th>
                                 {% endfor %}
-                                <th scope="col" class="is-count" title="Support, Suggestion, Topic and the other trackers"><span class="tracker-dot is-other" aria-hidden="true"></span>Other</th>
+                                <th scope="col" class="is-count" title="Support, Suggestion, Topic and the other trackers"><span class="color-dot" aria-hidden="true"></span>Other</th>
                                 <th scope="col" class="is-count is-total">Total</th>
                             </tr>
                         </thead>
@@ -59,7 +59,7 @@
                             {% if withoutCategory is not null %}
                                 {# The value "Without category" of the filter "Category" finds them, see CategoryOverview::WITHOUT #}
                                 {% set categoryFilter = {(withoutCategory.name|filterKey): 'true'} %}
-                                <tr class="is-without">
+                                <tr class="is-muted">
                                     <th scope="row"><a href="{{ path('search_search', {'filters': {'category': categoryFilter}}) }}" title="Show the open issues without category">{{ withoutCategory.name }}</a></th>
                                     {% for label, count in withoutCategory.counts %}
                                         <td class="is-count">{{ _self.count(count, path('search_search', {'filters': {'category': categoryFilter, 'tracker': {(label|filterKey): 'true'}}}), 'Show the open ' ~ label ~ ' issues without category') }}</td>

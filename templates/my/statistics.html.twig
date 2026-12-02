@@ -8,11 +8,11 @@
 
 {% block view %}
     {% if ownPeople is empty %}
-        <p class="stream-empty">
+        <p class="empty-state">
             No account on Forge or Gerrit is known for you yet, so there is nothing to count.
         </p>
     {% else %}
-        <div class="overview mywork-statistics">
+        <div class="overview">
             {% include 'stream/_frame.html.twig' with {
                 'view': 'statistics',
                 'ownPeople': ownPeople,

@@ -3,20 +3,22 @@
  # Expects: changes (a SearchResult)
  #}
 {% import '_macros/status.html.twig' as status %}
-<section class="overview-list" aria-labelledby="overview-ready-to-merge">
-    <header class="overview-list-header">
-        <h2 class="overview-list-title" id="overview-ready-to-merge">Ready to merge <span class="overview-list-count">{{ changes.total }}</span></h2>
-        <a class="overview-list-all" href="{{ path('reviews_ready_to_merge') }}">Show all</a>
+<section class="panel-card" aria-labelledby="overview-ready-to-merge">
+    <header class="panel-card-head">
+        <h2 class="panel-card-title" id="overview-ready-to-merge">Ready to merge <span class="panel-card-count">{{ changes.total }}</span></h2>
+        <a class="panel-card-action" href="{{ path('reviews_ready_to_merge') }}">Show all</a>
     </header>
     {% if changes is empty %}
-        <p class="overview-list-empty">No changes are ready to merge.</p>
+        <div class="panel-card-empty"><p>No changes are ready to merge.</p></div>
     {% else %}
-        <ul class="overview-list-items">
-            {% for change in changes %}
-                <li>
-                    {% include '_partials/row/change.html.twig' with {'change': change, 'size': 's'} only %}
-                </li>
-            {% endfor %}
-        </ul>
+        <div class="panel-card-body">
+            <ul class="row-list">
+                {% for change in changes %}
+                    <li>
+                        {% include '_partials/row/change.html.twig' with {'change': change, 'size': 's'} only %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
     {% endif %}
 </section>

@@ -6,10 +6,10 @@
  # review takes, below it the update and the votes, the votes on the edge, so they stand the same in every row.
  # Two lines on either side, so the rows are balanced.
  #}
-<a class="overview-list-item kind-change overview-list-item-detailed" href="{{ change_path(change.id) }}" title="{{ change.subject }}">
-    <span class="overview-list-item-main">
+<a class="row-list-item row-accent-blue row-list-item-detailed" href="{{ change_path(change.id) }}" title="{{ change.subject }}">
+    <span class="row-list-main">
         {{ title }}
-        <span class="overview-list-item-meta">
+        <span class="row-list-meta">
             {{ owner }}
             {{ targets }}
             {% if change.affectedFiles is not null %}<span>{{ change.affectedFiles }} {{ change.affectedFiles == 1 ? 'file' : 'files' }}</span>{% endif %}
@@ -21,8 +21,8 @@
             {{ status.activity(change) }}
         </span>
     </span>
-    <span class="overview-list-column">
-        <span class="overview-list-column-line overview-list-column-size">{{ lines }}{{ status.size(change) }}</span>
-        <span class="overview-list-column-line overview-list-column-votes">{{ date }}{{ status.votes(change) }}</span>
+    <span class="row-list-column">
+        <span class="row-list-column-size">{{ lines }}{{ status.size(change) }}</span>
+        <span class="row-list-column-votes">{{ date }}{{ status.votes(change) }}</span>
     </span>
 </a>

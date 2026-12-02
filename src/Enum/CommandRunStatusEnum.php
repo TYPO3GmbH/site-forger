@@ -48,19 +48,17 @@ enum CommandRunStatusEnum: string
     }
 
     /**
-     * The key of the state for styling: "status-pill-<severity>".
+     * The tone of the state for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
         return match ($this) {
-            self::RUNNING => 'run-running',
-            self::SUCCESS => 'run-success',
-            self::WARNING => 'run-warning',
-            self::LOCKED => 'run-locked',
-            self::FAILED => 'run-failed',
-            self::ABORTED => 'run-aborted',
-            self::INTERRUPTED => 'run-interrupted',
-            self::CANCELLED => 'run-cancelled',
+            self::RUNNING => 'info',
+            self::SUCCESS => 'success',
+            self::WARNING => 'warning',
+            self::LOCKED, self::CANCELLED => 'neutral',
+            self::FAILED, self::ABORTED => 'danger',
+            self::INTERRUPTED => 'purple',
         };
     }
 

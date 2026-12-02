@@ -47,7 +47,7 @@ final readonly class StreamHeatmap
     }
 
     /**
-     * The steps of the ramp above "none": "--stream-heat-1" to "--stream-heat-7" of assets/css/module/_stream.scss,
+     * The steps of the ramp above "none": ".heatmap-1" to ".heatmap-7" of the template bundle,
      * as assets/ts/activity/heatmap.ts takes them.
      */
     public const int LEVELS = 7;

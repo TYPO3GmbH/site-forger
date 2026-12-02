@@ -2,7 +2,7 @@
  * The tooltip of the charts: the text of "data-tip" of the bar, the hour or the day under the pointer. A line break
  * in the text starts a new line. One element
  * for the page, fixed to the window: no scrolling part of a chart cuts it off, and it moves to the other side of
- * the pointer at the edges of the window. See ".stream-tooltip" in assets/css/module/_stream.scss.
+ * the pointer at the edges of the window. See ".chart-tooltip" in assets/css/module/_stream.scss.
  */
 const OFFSET = 12;
 
@@ -11,7 +11,7 @@ let tooltip: HTMLElement | null = null;
 function element(): HTMLElement {
     if (tooltip === null) {
         tooltip = document.createElement('div');
-        tooltip.className = 'stream-tooltip';
+        tooltip.className = 'chart-tooltip';
         tooltip.setAttribute('role', 'tooltip');
         tooltip.hidden = true;
         document.body.append(tooltip);

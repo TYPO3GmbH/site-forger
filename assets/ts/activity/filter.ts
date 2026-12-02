@@ -32,6 +32,10 @@ const REVIEW_LOAD: ActivityChange = { kinds: ['voted', 'merged'], source: 'gerri
 @customElement('forger-activity-filter')
 export class ActivityFilter extends LightElement {
     @property() section: 'time' | 'filters' = 'filters';
+    /**
+     * The time window stands at the left edge: its menu opens to the right.
+     */
+    @property({ type: Boolean }) start = false;
     @property({ attribute: false }) state!: ActivityState;
     @property({ attribute: false }) branches: ActivityCount[] = [];
     @property({ attribute: false }) person: ActivityPerson | null = null;
@@ -55,7 +59,7 @@ export class ActivityFilter extends LightElement {
         const to = custom ? state.to ?? '' : today();
 
         return html`
-            <div class="stream-segmented" role="group" aria-label="Time window">
+            <div class="toggle-group toggle-group-page toggle-group-sm" role="group" aria-label="Time window">
                 ${RANGES.map(range => this.segment(
                     range.label,
                     { range: range.value },
@@ -69,9 +73,9 @@ export class ActivityFilter extends LightElement {
                         title: 'Pick the days',
                         icon: 'actions-calendar',
                         active: custom,
-                        end: true,
+                        end: !this.start,
                         segment: true,
-                        panel: 'stream-daypicker-panel',
+                        panel: 'is-fit',
                     },
                     html`
                         <forger-activity-days
@@ -100,8 +104,8 @@ export class ActivityFilter extends LightElement {
             || state.person !== null || state.following;
 
         return html`
-            <div class="stream-filterbar">
-                <div class="stream-segmented" role="group" aria-label="Channel">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="toggle-group toggle-group-page toggle-group-sm" role="group" aria-label="Channel">
                     ${this.segment('All', { source: null }, state.source === null)}
                     ${sources().map(source => this.segment(
                         source.label,
@@ -120,15 +124,15 @@ export class ActivityFilter extends LightElement {
                     html`
                         ${this.check('All kinds', { kinds: [] }, state.kinds.length === 0)}
                         ${kinds().map(kind => this.check(
-                            html`<span class="stream-menu-icon">${icon(kind.icon)}</span>${kind.label}`,
+                            html`<span class="details-menu-icon">${icon(kind.icon)}</span>${kind.label}`,
                             { kinds: toggled(state.kinds, kind.value) },
                             state.kinds.includes(kind.value),
                         ))}
-                        <hr class="stream-menu-divider">
-                        <span class="stream-menu-label">Shortcuts</span>
+                        <hr class="details-menu-divider">
+                        <span class="details-menu-label">Shortcuts</span>
                         ${this.choice(
                             html`
-                                <span class="stream-menu-text">
+                                <span class="details-menu-text">
                                     Review load
                                     <small>Votes and merges in Gerrit</small>
                                 </span>
@@ -150,7 +154,7 @@ export class ActivityFilter extends LightElement {
                         ${this.branches.map(branch => this.choice(
                             html`
                                 ${branch.label}
-                                <span class="stream-menu-count">${formatNumber(branch.count)}</span>
+                                <span class="details-menu-count">${formatNumber(branch.count)}</span>
                             `,
                             { branch: branch.key },
                             state.branch === branch.key,
@@ -162,7 +166,7 @@ export class ActivityFilter extends LightElement {
 
                 ${filtered ? html`
                     <a
-                        class="stream-reset"
+                        class="btn btn-link btn-sm fw-semibold"
                         href=${this.href(RESET)}
                         @click=${(event: MouseEvent) => handledByPage(
                             event,
@@ -193,46 +197,52 @@ export class ActivityFilter extends LightElement {
         return menu(
             {
                 label: picked !== null
-                    ? html`<span class="stream-menu-person">${avatar(picked.avatar, 18)}${picked.name}</span>`
+                    ? picked.name
                     : (state.following ? 'People I follow' : 'All people'),
+                avatar: picked === null ? undefined : avatar(picked.avatar, 20),
                 name: 'People',
                 icon: picked === null ? 'actions-users' : undefined,
                 active: picked !== null || state.following,
-                panel: 'stream-people-panel',
+                panel: 'is-wide',
                 focus: 'forger-person-search input',
             },
             html`
                 <forger-person-search
                     search-url=${this.peopleUrl}
                     label="Search people"
+                    embedded
                     placeholder="Search by name"
                     @person-picked=${(event: CustomEvent<FoundPerson>) => this.pickPerson(event)}
                 ></forger-person-search>
-                <hr class="stream-menu-divider">
+                <hr class="details-menu-divider">
                 ${this.choice(
-                    html`<span class="stream-menu-icon">${icon('actions-users')}</span>Everybody`,
+                    html`<span class="details-menu-icon">${icon('actions-users')}</span>Everybody`,
                     { person: null, following: false },
                     picked === null && !state.following,
                 )}
                 ${followed === null || followed.length === 0 ? nothing : this.choice(
                     html`
-                        <span class="stream-menu-icon">${icon('actions-eye')}</span>
+                        <span class="details-menu-icon">${icon('actions-eye')}</span>
                         Everyone I follow
-                        <span class="stream-menu-count">${followed.length}</span>
+                        <span class="details-menu-count">${followed.length}</span>
                     `,
                     { following: true },
                     state.following,
                 )}
                 ${picked === null || followed?.some(isPicked) ? nothing : html`
-                    <hr class="stream-menu-divider">
-                    <span class="stream-menu-label">Picked</span>
+                    <hr class="details-menu-divider">
+                    <span class="details-menu-label">Picked</span>
                     ${this.choice(html`${avatar(picked.avatar, 20)}${picked.name}`, { person: picked.key }, true)}
                 `}
                 ${followed === null ? nothing : html`
-                    <hr class="stream-menu-divider">
-                    <span class="stream-menu-label">You follow</span>
+                    <hr class="details-menu-divider">
+                    <span class="details-menu-label">You follow</span>
                     ${followed.length === 0
-                        ? html`<span class="stream-menu-note">Nobody yet. Pick a person and choose “Follow”.</span>`
+                        ? html`
+                            <span class="details-menu-label fw-normal">
+                                Nobody yet. Pick a person and choose “Follow”.
+                            </span>
+                        `
                         : followed.map(person => this.choice(
                             html`${avatar(person.avatar, 20)}${person.name}`,
                             { person: person.key },
@@ -256,7 +266,7 @@ export class ActivityFilter extends LightElement {
     ): TemplateResult {
         return html`
             <a
-                class="stream-segment${active ? ' is-active' : ''}"
+                class="toggle-item${active ? ' is-active' : ''}"
                 href=${this.href(change)}
                 title=${title ?? nothing}
                 aria-current=${active ? 'true' : nothing}
@@ -280,7 +290,7 @@ export class ActivityFilter extends LightElement {
     ): TemplateResult {
         return html`
             <a
-                class="stream-menu-item${active ? ' is-active' : ''}"
+                class="details-menu-item${active ? ' is-active' : ''}"
                 href=${this.href(change)}
                 title=${title ?? nothing}
                 data-menu-close
@@ -295,13 +305,13 @@ export class ActivityFilter extends LightElement {
     private check(label: TemplateResult | string, change: ActivityChange, active: boolean): TemplateResult {
         return html`
             <a
-                class="stream-menu-item${active ? ' is-active' : ''}"
+                class="details-menu-item${active ? ' is-active' : ''}"
                 href=${this.href(change)}
                 role="checkbox"
                 aria-checked=${String(active)}
                 @click=${this.follow(change)}
             >
-                <span class="stream-menu-check" aria-hidden="true"></span>
+                <span class="details-menu-check" aria-hidden="true"></span>
                 ${label}
             </a>
         `;

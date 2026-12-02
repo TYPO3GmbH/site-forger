@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { fetchClosedYears } from './api';
 import { tableSwitch } from './card';
 import { change } from './figures';
+import { yearColor } from './colors';
 import { formatNumber } from './format';
 import { LightElement } from './light-element';
 import { Loader } from './loader';
@@ -27,9 +28,9 @@ interface Card {
 
 /**
  * "Closed per year": the issues and the changes closed in this year and the two before, summed up month by month,
- * a line per year. The current year is the darkest, "--stream-year-0" of assets/css/module/_stream.scss. It does
+ * a line per year. The current year is the darkest, "--chart-seq-1". It does
  * not depend on the filter: it loads once. The element has no box of its own: its two cards are widgets of the
- * dashboard grid around it, see ".stream-dashboard".
+ * dashboard grid around it, see ".widget-grid".
  */
 @customElement('forger-activity-closed-years')
 export class ActivityClosedYearsElement extends LightElement {
@@ -54,7 +55,7 @@ export class ActivityClosedYearsElement extends LightElement {
         if (data === null) {
             return this.loader.error === null
                 ? nothing
-                : html`<p class="stream-empty stream-widget is-full">${this.loader.error}</p>`;
+                : html`<p class="empty-state widget is-full">${this.loader.error}</p>`;
         }
         const cards: Card[] = [
             {
@@ -78,11 +79,11 @@ export class ActivityClosedYearsElement extends LightElement {
         const table = this.tables[card.source];
 
         return html`
-            <section class="stream-chart stream-widget is-l" aria-label=${card.title}>
-                <header class="stream-chart-header">
+            <section class="chart-card widget is-l" aria-label=${card.title}>
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">${card.title}</h3>
-                        <p class="stream-chart-note">${card.note}</p>
+                        <h3 class="chart-card-title">${card.title}</h3>
+                        <p class="chart-card-note">${card.note}</p>
                     </div>
                     ${tableSwitch(card.title, table, show => {
                         this.tables = { ...this.tables, [card.source]: show };
@@ -132,11 +133,11 @@ function soFar(years: ActivityClosedYear[]): TemplateResult | typeof nothing {
         `;
 
     return html`
-        <span class="stream-figure-line">
-            <span class="stream-figure-value">${formatNumber(current.closed[month] ?? 0)}</span>
-            <span class="stream-open-change">${compared}</span>
+        <span class="chart-card-figure">
+            <span class="chart-card-value">${formatNumber(current.closed[month] ?? 0)}</span>
+            <span class="chart-card-change">${compared}</span>
         </span>
-        <p class="stream-chart-note">Closed in ${current.year} so far</p>
+        <p class="chart-card-note">Closed in ${current.year} so far</p>
     `;
 }
 
@@ -158,7 +159,7 @@ function yearsChart(years: ActivityClosedYear[], hidden: number[], toggle: (year
     ].join('\n');
 
     return html`
-        <ul class="stream-legend stream-years-legend">
+        <ul class="chart-legend mt-3 mb-0">
             ${years.map((year, index) => {
                 const on = !hidden.includes(year.year);
 
@@ -166,36 +167,36 @@ function yearsChart(years: ActivityClosedYear[], hidden: number[], toggle: (year
                     <li>
                         <button
                             type="button"
-                            class="stream-legend-toggle${on ? '' : ' is-off'}"
+                            class="chart-legend-toggle${on ? '' : ' is-off'}"
                             aria-pressed=${on ? 'true' : 'false'}
                             title=${on ? `Hide ${year.year}` : `Show ${year.year}`}
                             ?disabled=${on && shown.length === 1}
                             @click=${() => toggle(year.year)}
                         >
-                            <span class="stream-legend-swatch" style="--swatch: var(--stream-year-${index})"></span>
+                            <span class="chart-legend-swatch" style="--swatch: ${yearColor(index)}"></span>
                             ${year.year}
                         </button>
                     </li>
                 `;
             })}
         </ul>
-        <div class="stream-axis-frame">
-            <div class="stream-axis" aria-hidden="true">
+        <div class="line-chart-frame">
+            <div class="line-chart-axis" aria-hidden="true">
                 <span>${formatNumber(highest)}</span>
                 <span>0</span>
             </div>
-            <div class="stream-bars stream-line-chart" aria-hidden="true">
-                <svg class="stream-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <div class="line-chart" aria-hidden="true">
+                <svg class="line-chart-line" viewBox="0 0 100 100" preserveAspectRatio="none">
                     ${years.map((year, index) => hidden.includes(year.year) ? nothing : svg`
                         <polyline
                             points=${points(year.closed, highest)}
-                            style="stroke: var(--stream-year-${index})"
+                            style="--line-color: ${yearColor(index)}"
                         ></polyline>
                     `).reverse()}
                 </svg>
                 ${MONTHS.map((name, month) => html`
-                    <span class="stream-bar stream-line-hit" data-tip=${tip(month)}>
-                        ${month % TICK_STEP === 0 ? html`<span class="stream-bar-tick">${name}</span>` : nothing}
+                    <span class="line-chart-point" data-tip=${tip(month)}>
+                        ${month % TICK_STEP === 0 ? html`<span class="line-chart-tick">${name}</span>` : nothing}
                     </span>
                 `)}
             </div>
@@ -218,8 +219,8 @@ function points(closed: (number | null)[], highest: number): string {
 
 function yearsTable(years: ActivityClosedYear[]): TemplateResult {
     return html`
-        <div class="stream-table-scroll" tabindex="0">
-            <table class="overview-data-table">
+        <div class="data-table-scroll" tabindex="0">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th scope="col">By the end of</th>

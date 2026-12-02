@@ -75,28 +75,25 @@ final class StatusEnumTest extends TestCase
         self::assertFalse(ReviewStateEnum::WORK_IN_PROGRESS->isClosed());
     }
 
-    public function testEveryStateHasItsOwnSeverity(): void
+    public function testStatesOfOneKindLookDifferent(): void
     {
-        $issueSeverities = array_map(static fn (IssueStatusEnum $state): string => $state->severity(), IssueStatusEnum::cases());
         $reviewSeverities = array_map(static fn (ReviewStateEnum $state): string => $state->severity(), ReviewStateEnum::cases());
 
-        self::assertSame('in-progress', IssueStatusEnum::IN_PROGRESS->severity());
-        self::assertSame('wip', ReviewStateEnum::WORK_IN_PROGRESS->severity());
-        self::assertSame($issueSeverities, array_values(array_unique($issueSeverities)));
+        self::assertSame('info', IssueStatusEnum::IN_PROGRESS->severity());
+        self::assertSame('warning', ReviewStateEnum::WORK_IN_PROGRESS->severity());
+        // Accepted and In Progress share the blue of info, as before the unified UI
+        self::assertSame('info', IssueStatusEnum::ACCEPTED->severity());
         self::assertSame($reviewSeverities, array_values(array_unique($reviewSeverities)));
-
-        $runSeverities = array_map(static fn (CommandRunStatusEnum $state): string => $state->severity(), CommandRunStatusEnum::cases());
-        self::assertSame($runSeverities, array_values(array_unique($runSeverities)));
-
-        // Activity stages are shown next to the review state, their pills must not look alike
-        $activitySeverities = array_map(static fn (ActivityEnum $stage): string => $stage->severity(), ActivityEnum::cases());
-        self::assertSame($activitySeverities, array_values(array_unique($activitySeverities)));
-        self::assertSame([], array_intersect($activitySeverities, $reviewSeverities));
     }
 
-    public function testEverySeverityHasAStyle(): void
+    public function testEverySeverityIsAToneOfTheTemplateBundle(): void
     {
-        $styles = (string) file_get_contents(__DIR__ . '/../../assets/css/module/_status.scss');
+        $variables = (string) file_get_contents(
+            __DIR__ . '/../../vendor/t3g/symfony-template-bundle/assets/css/_variables.scss',
+        );
+        self::assertSame(1, preg_match('/\$tone-colors: \((.*?)\);/s', $variables, $match));
+        self::assertGreaterThan(1, preg_match_all('/"([a-z]+)":/', $match[1], $tones));
+
         $states = [
             ...IssueStatusEnum::cases(),
             ...ReviewStateEnum::cases(),
@@ -110,7 +107,7 @@ final class StatusEnumTest extends TestCase
             ...StreamNewcomerStateEnum::cases(),
         ];
         foreach ($states as $state) {
-            self::assertMatchesRegularExpression('/\\.status-pill-' . preg_quote($state->severity(), '/') . '[\\s,{]/', $styles, $state->name . ' has no status pill style');
+            self::assertContains($state->severity(), $tones[1], $state->name . ' has no tone of the template bundle');
         }
     }
 }

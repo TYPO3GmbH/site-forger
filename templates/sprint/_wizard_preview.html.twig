@@ -24,19 +24,22 @@
     } only %}
 {% else %}
     {# Like a card of the overview: how many, by column of the board in its colors, then the issues #}
-    <p class="board-preview-total"><strong>{{ total }}</strong> {{ total == 1 ? 'issue' : 'issues' }}</p>
-    <span class="overview-segments" aria-hidden="true">
+    <p class="stat-figure is-large">
+        <span class="stat-figure-value">{{ total }}</span>
+        <span class="stat-figure-label">{{ total == 1 ? 'issue' : 'issues' }}</span>
+    </p>
+    <span class="segment-bar" aria-hidden="true">
         {% for boardColumn in columns|filter(column => column.count > 0) %}
             <span
-                class="overview-segment sprint-board-state-{{ boardColumn.column.name|lower }}"
+                class="segment board-state-{{ boardColumn.column.name|lower }}"
                 style="flex-grow: {{ boardColumn.count }}"
             ></span>
         {% endfor %}
     </span>
-    <ul class="board-preview-columns">
+    <ul class="legend is-list">
         {% for boardColumn in columns %}
-            <li class="{{ boardColumn.count == 0 ? 'is-empty' }}">
-                <span class="overview-legend-swatch sprint-board-state-{{ boardColumn.column.name|lower }}"></span>
+            <li class="legend-item{{ boardColumn.count == 0 ? ' is-empty' }}">
+                <span class="legend-swatch board-state-{{ boardColumn.column.name|lower }}"></span>
                 {{ titles[boardColumn.column.name] }}
                 <strong>{{ boardColumn.count }}</strong>
             </li>
@@ -44,17 +47,17 @@
     </ul>
     {# A few of them, as an example: the whole text of each subject, so nothing scrolls sideways #}
     {% set shown = issues|slice(0, 6) %}
-    <h3 class="board-preview-title">Updated last</h3>
-    <ul class="board-preview-issues">
+    <h3 class="group-title is-tight">Updated last</h3>
+    <ul class="link-list">
         {% for row in shown %}
             {% set issue = row.issue %}
             <li>
                 {# A new tab, the form keeps its settings #}
                 <a href="{{ issue_path(issue.id) }}" target="issue{{ issue.id }}">
-                    <span class="board-preview-issue-id">#{{ issue.id }}</span>
+                    <span class="link-list-id">#{{ issue.id }}</span>
                     {{ issue.subject }}
                 </a>
-                <span class="board-preview-issue-meta">
+                <span class="link-list-meta">
                     {{- [issue.tracker.name ?? 'Issue', issue.status.name ?? null, titles[row.column.name]]
                         |filter(part => part is not empty)|join(' · ') -}}
                 </span>
@@ -62,12 +65,12 @@
         {% endfor %}
     </ul>
     {% if total > shown|length %}
-        <p class="board-preview-more">And {{ total - shown|length }} more.</p>
+        <p class="link-list-more">And {{ total - shown|length }} more.</p>
     {% endif %}
 {% endif %}
 {% if changes|default(null) is not null %}
-    <h3 class="board-preview-title">View "Reviews"</h3>
-    <p class="board-preview-reviews">
+    <h3 class="group-title is-tight">View "Reviews"</h3>
+    <p>
         {% if changes == 0 %}
             No open change touches these folders and files right now.
         {% else %}

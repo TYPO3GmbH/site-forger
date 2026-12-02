@@ -78,15 +78,15 @@ final class DashboardTemplateTest extends KernelTestCase
         // The note of 30 days counts like the statistics it links to
         self::assertStringContainsString('href="/statistics?range=30d"', $html);
         // The figure and the list count the same changes
-        self::assertStringContainsString('Waiting over a month <span class="overview-list-count">80</span>', $html);
-        self::assertMatchesRegularExpression('~overview-tone-warning">80</span>~', $html);
+        self::assertStringContainsString('Waiting over a month <span class="panel-card-count">80</span>', $html);
+        self::assertMatchesRegularExpression('~stat-tile-value stat-tile-value-segment meter-bar-yellow">80</span>~', $html);
         self::assertStringContainsString(
             'href="/reviews/ready?filters%5Bupdated%5D%5Brange%5D=2000-01-01%20to%202026-10-20&amp;sort=least-updated"',
             $html,
         );
         // No figure of regressions beside their list
         self::assertSame(1, substr_count($html, 'Open regressions'));
-        self::assertStringContainsString('Open regressions <span class="overview-list-count">35</span>', $html);
+        self::assertStringContainsString('Open regressions <span class="panel-card-count">35</span>', $html);
         self::assertStringContainsString('href="/get-involved"', $html);
         self::assertStringNotContainsString('js-chart', $html);
         // A guest has no work of the own
@@ -124,9 +124,9 @@ final class DashboardTemplateTest extends KernelTestCase
         ]);
 
         self::assertStringContainsString('For you', $html);
-        self::assertStringContainsString('Waiting for you <span class="overview-list-count">3</span>', $html);
-        self::assertStringContainsString('Your interests <span class="overview-list-count">152</span>', $html);
-        self::assertStringContainsString('People you follow <span class="overview-list-count">47</span>', $html);
+        self::assertStringContainsString('Waiting for you <span class="panel-card-count">3</span>', $html);
+        self::assertStringContainsString('Your interests <span class="panel-card-count">152</span>', $html);
+        self::assertStringContainsString('People you follow <span class="panel-card-count">47</span>', $html);
         // What a number counts, with the noun in the singular for one
         self::assertStringContainsString('2 changes need a step · 1 issue assigned', $html);
         self::assertStringContainsString('148 changes to review · 4 new issues', $html);
@@ -175,12 +175,12 @@ final class DashboardTemplateTest extends KernelTestCase
         );
 
         self::assertStringContainsString('Recently merged', $html);
-        self::assertStringContainsString('<span class="overview-merged-name">Benni Mack</span>', $html);
+        self::assertStringContainsString('<span class="info-card-name">Benni Mack</span>', $html);
         self::assertStringContainsString('href="/change/81235"', $html);
         self::assertStringContainsString('#91089, #91090', $html);
         // The type as a tag, the title without it, the reviewers without the CI
         self::assertStringContainsString('<span class="tag-label tag-label-bugfix">BUGFIX</span>', $html);
-        self::assertStringContainsString('<span class="overview-merged-subject">Clear the cache</span>', $html);
+        self::assertStringContainsString('<span class="info-card-clamp">Clear the cache</span>', $html);
         self::assertStringContainsString('title="Reviewed by Georg Ringer"', $html);
         self::assertStringNotContainsString('core-ci', $html);
         self::assertStringContainsString('is-backport', $html);

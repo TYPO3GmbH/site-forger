@@ -21,13 +21,13 @@
     {% set token = csrf_token(constant('App\\Controller\\SprintController::DELETE_TOKEN_ID')) %}
     <div class="content-section content-section-small">
         <div class="container">
-            <div class="info-card sprint-delete">
+            <div class="info-card">
                 <p class="info-card-text">
                     Do you want to delete the board <strong>{{ sprint.name }}</strong>? Its issues stay in
                     Forge, only the board goes.
                 </p>
                 <form
-                    class="sprint-delete-actions"
+                    class="d-flex gap-2 mt-2"
                     action="{{ path('sprint_delete', {'uuid': sprint.uuid}) }}"
                     method="post"
                 >

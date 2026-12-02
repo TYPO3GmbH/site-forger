@@ -6,33 +6,33 @@
  #}
 {% import '_macros/user.html.twig' as user %}
 {% set filter = form.reviewFilter %}
-<section class="board-form-section" aria-labelledby="board-form-reviews">
-    <h2 class="board-form-section-title" id="board-form-reviews">Changes</h2>
-    <p class="board-form-hint">
+<section class="form-section" aria-labelledby="board-form-reviews">
+    <h2 class="form-section-title" id="board-form-reviews">Changes</h2>
+    <p class="form-hint">
         An open change is on the board if it matches every filter you set. Within a filter, any value is enough.
     </p>
     {{ form_errors(filter) }}
     {{ form_row(filter.paths) }}
-    <div class="board-form-chips">{{ form_row(filter.tags) }}</div>
-    <div class="board-form-chips">{{ form_row(filter.branches) }}</div>
-    <div class="board-form-chips">{{ form_row(filter.releases) }}</div>
-    <div class="board-form-chips">{{ form_row(filter.sizes) }}</div>
-    <div class="board-form-chips">{{ form_row(filter.activities) }}</div>
-    <div class="board-form-chips">{{ form_row(filter.mergeable) }}</div>
-    <div class="board-form-grid">
+    <div class="chip-choices">{{ form_row(filter.tags) }}</div>
+    <div class="chip-choices">{{ form_row(filter.branches) }}</div>
+    <div class="chip-choices">{{ form_row(filter.releases) }}</div>
+    <div class="chip-choices">{{ form_row(filter.sizes) }}</div>
+    <div class="chip-choices">{{ form_row(filter.activities) }}</div>
+    <div class="chip-choices">{{ form_row(filter.mergeable) }}</div>
+    <div class="form-grid">
         {{ form_row(filter.topics) }}
-        <div class="form-group board-owners" data-board-members>
+        <div class="form-group" data-board-members>
             <label class="form-label" for="{{ filter.owners.vars.id }}">Owners</label>
             {{ form_errors(filter.owners) }}
-            <ul class="board-members-list" data-board-members-list>
+            <ul class="person-picked" data-board-members-list>
                 {% for owner in owners %}
-                    <li class="board-members-item" data-key="{{ owner.key }}">
+                    <li class="person-picked-item" data-key="{{ owner.key }}">
                         {% if owner.person %}
                             {{ user.inline(owner.person, 24) }}
                         {% else %}
                             <span class="user">{{ owner.key }}</span>
                         {% endif %}
-                        <button type="button" class="board-members-remove" data-board-members-remove title="Remove">
+                        <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
                             {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
                         </button>
                     </li>
@@ -42,7 +42,7 @@
             {{ form_widget(filter.owners, {'attr': {'class': 'form-control', 'data-board-members-value': ''}}) }}
             {{ form_help(filter.owners) }}
             <template data-board-members-remove-template>
-                <button type="button" class="board-members-remove" data-board-members-remove title="Remove">
+                <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
                     {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
                 </button>
             </template>
@@ -56,16 +56,16 @@
         </div>
         {% do filter.owners.setRendered() %}
     </div>
-    <div class="board-form-grid">
+    <div class="form-grid">
         {{ form_row(filter.workInProgress) }}
         {{ form_row(form.reviewSort) }}
     </div>
 </section>
 
 {# The issues the changes name: a second set of filters, the one of a board of issues #}
-<section class="board-form-section" aria-labelledby="board-form-issues">
-    <h2 class="board-form-section-title" id="board-form-issues">Issues of the changes</h2>
-    <p class="board-form-hint">
+<section class="form-section" aria-labelledby="board-form-issues">
+    <h2 class="form-section-title" id="board-form-issues">Issues of the changes</h2>
+    <p class="form-hint">
         Optional. With a filter here, the board shows only the changes that name a matching issue in "Resolves:" or
         "Related:".
     </p>

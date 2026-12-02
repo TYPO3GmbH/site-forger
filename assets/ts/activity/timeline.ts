@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { StatisticsCard } from './card';
+import { chartColor } from './colors';
 import { bucketDays, bucketLabel, bucketTick, formatNumber, isSoFar, soFarTip } from './format';
 import { handledByPage } from './light-element';
 import { medianKey, medianLine, medianOf } from './scale';
@@ -24,7 +25,7 @@ const SPLITS: { value: Split; label: string }[] = [
 /**
  * "Activity over time": the events as stacked bars, one per hour, day, week or month, all of them or split by
  * channel or kind, with a legend for more than one series. A bar opens the stream of its time. The colors are the
- * custom properties "--stream-<key>" of assets/css/module/_stream.scss.
+ * chart colors of colors.ts.
  */
 @customElement('forger-activity-timeline')
 export class ActivityTimeline extends StatisticsCard {
@@ -44,17 +45,17 @@ export class ActivityTimeline extends StatisticsCard {
         const { window } = this.data();
 
         return html`
-            <section class="stream-chart" aria-label="Activity over time" aria-busy=${this.busy()}>
-                <header class="stream-chart-header">
+            <section class="chart-card" aria-label="Activity over time" aria-busy=${this.busy()}>
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">Activity over time</h3>
-                        <p class="stream-chart-note">Events per ${window.interval}, in ${window.timeZone}</p>
+                        <h3 class="chart-card-title">Activity over time</h3>
+                        <p class="chart-card-note">Events per ${window.interval}, in ${window.timeZone}</p>
                     </div>
-                    <div class="stream-chart-controls">
-                        <div class="stream-segmented" role="group" aria-label="Split the events">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <div class="toggle-group toggle-group-sm" role="group" aria-label="Split the events">
                             ${SPLITS.map(split => html`
                                 <a
-                                    class="stream-segment${this.state.split === split.value ? ' is-active' : ''}"
+                                    class="toggle-item${this.state.split === split.value ? ' is-active' : ''}"
                                     href=${this.href({ split: split.value })}
                                     aria-current=${this.state.split === split.value ? 'true' : nothing}
                                     @click=${(event: MouseEvent) => handledByPage(event, this, { split: split.value })}
@@ -81,21 +82,21 @@ export class ActivityTimeline extends StatisticsCard {
 
         return html`
             ${split ? html`
-                <ul class="stream-legend">
+                <ul class="chart-legend">
                     ${series.filter(one => one.values.some(value => value > 0)).map(one => html`
                         <li>
                             <span
-                                class="stream-legend-swatch"
-                                style="background: var(--stream-${one.key})"
+                                class="chart-legend-swatch"
+                                style="--swatch: ${chartColor(one.key)}"
                             ></span>${one.label}
                         </li>
                     `)}
                 </ul>
             ` : nothing}
-            <div class="stream-bars-frame">
-                <span class="stream-bars-max" aria-hidden="true">${formatNumber(top)}</span>
+            <div class="column-chart-frame">
+                <span class="column-chart-max" aria-hidden="true">${formatNumber(top)}</span>
                 ${median === null ? nothing : medianKey(`${formatNumber(Math.round(median))} per ${window.interval}`)}
-                <div class="stream-bars" aria-hidden="true">
+                <div class="column-chart" aria-hidden="true">
                     ${medianLine(median, top)}
                     ${buckets.map((key, bucket) => {
                         const parts = series.filter(one => (one.values[bucket] ?? 0) > 0)
@@ -107,22 +108,25 @@ export class ActivityTimeline extends StatisticsCard {
 
                         return html`
                             <a
-                                class="stream-bar ${soFar ? 'is-so-far' : ''}"
+                                class="column-chart-bar ${soFar ? 'is-so-far' : ''}"
                                 href=${this.dayUrl(key)}
                                 data-tip=${soFarTip(tip, soFar)}
                                 tabindex="-1"
                                 @click=${(event: MouseEvent) => handledByPage(event, this, this.dayChange(key))}
                             >
-                                <span class="stream-bar-stack" style="height: ${top === 0 ? 0 : (total / top) * 100}%">
+                                <span
+                                    class="column-chart-stack"
+                                    style="height: ${top === 0 ? 0 : (total / top) * 100}%"
+                                >
                                     ${[...series].reverse().map(one => (one.values[bucket] ?? 0) > 0 ? html`
                                         <span
                                             style="flex-grow: ${one.values[bucket]};
-                                                background: var(--stream-${one.key})"
+                                                --segment-color: ${chartColor(one.key)}"
                                         ></span>
                                     ` : nothing)}
                                 </span>
                                 ${bucket % step === 0
-                                    ? html`<span class="stream-bar-tick">${bucketTick(key, window.interval)}</span>`
+                                    ? html`<span class="column-chart-tick">${bucketTick(key, window.interval)}</span>`
                                     : nothing}
                             </a>
                         `;
@@ -138,8 +142,8 @@ export class ActivityTimeline extends StatisticsCard {
         const totals = buckets.map((_, bucket) => series.reduce((sum, one) => sum + (one.values[bucket] ?? 0), 0));
 
         return html`
-            <div class="stream-table-scroll" tabindex="0">
-                <table class="overview-data-table">
+            <div class="data-table-scroll" tabindex="0">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">${window.interval[0]?.toUpperCase()}${window.interval.slice(1)}</th>

@@ -19,47 +19,19 @@
 
 {# The layout of the template bundle has no block in the menu bar, the search dialog goes here #}
 {% block subnavigation %}
-    {% include '_partials/header_search.html.twig' %}
+    {% include '@Template/search/dialog.html.twig' with {
+        'action': path('search_search'),
+        'label': 'Search reviews and issues',
+        'help': 'Words find the open ones, a number the issue and the change with it.',
+    } only %}
 {% endblock %}
 
 {#
- # Above the content and the messages: the trail of the block "breadcrumb" of a page, else the one of its item in the
- # menu, see App\Menu\Breadcrumb and _macros/breadcrumb.html.twig. It is a gray band of its own with a line below,
- # the same on every page: a frame of the template bundle, as wide as the menu above it, so it stays in its place
- # from page to page. Below it the block "page_title" of a page as its title on the gray of the page, see
- # _page-intro.scss, on its right the buttons of the block "page_actions", below it the line about the page of the
- # block "page_summary". Pages do not use the block "headline": the template bundle shows it in an orange band.
+ # The template bundle shows the breadcrumb and the title of a page above this block: the block "breadcrumb" of a page,
+ # else the trail of its item in the menu, and the blocks "page_title", "page_actions" and "page_summary". Pages do
+ # not use the block "headline": the template bundle shows it in an orange band.
  #}
 {% block header %}
-    {# A page over the whole width ("wide") has its title there, too, else it would stand in from its content #}
-    {% set wide = wide ?? false %}
-    {% set container = wide ? 'container-fluid' : 'container' %}
-    {% set trail = block('breadcrumb') is defined ? [] : menu_breadcrumb() %}
-    {% if block('breadcrumb') is defined or trail is not empty %}
-        {% frame with {'color': 'lighter', 'size': 'small', 'rulerAfter': true} %}
-            {% if block('breadcrumb') is defined %}
-                {{ block('breadcrumb') }}
-            {% else %}
-                {% import '_macros/breadcrumb.html.twig' as breadcrumb %}
-                {{ breadcrumb.trail(trail) }}
-            {% endif %}
-        {% endframe %}
-    {% endif %}
-    {% if block('page_title') is defined %}
-        <div class="page-intro-bar">
-            <div class="{{ container }}">
-                <header class="page-intro">
-                    <h1 class="page-intro-title">{{ block('page_title') }}</h1>
-                    {% if block('page_actions') is defined %}
-                        <div class="page-intro-actions">{{ block('page_actions') }}</div>
-                    {% endif %}
-                    {% if block('page_summary') is defined %}
-                        <p class="page-intro-summary">{{ block('page_summary') }}</p>
-                    {% endif %}
-                </header>
-            </div>
-        </div>
-    {% endif %}
     {# Only admins reach a page while Elasticsearch does not answer, see App\Subscriber\MaintenanceSubscriber #}
     {% if app.request.attributes.get('_maintenance') %}
         {% frame with {'size': 'small'} %}

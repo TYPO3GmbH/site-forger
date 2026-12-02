@@ -38,8 +38,7 @@ enum ReviewTypeEnum: string
     }
 
     /**
-     * The key of the type for styling: the left border of the review cards, "review-type-<severity>" of the
-     * template bundle, and the tag, "tag-label-<severity>" in assets/css/module/_tags.scss.
+     * The key of the type for styling: its tag, "tag-label-<severity>" of the template bundle.
      */
     public function severity(): string
     {

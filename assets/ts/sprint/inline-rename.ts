@@ -8,7 +8,7 @@ function edit(name: HTMLElement): void {
     const old = (name.textContent ?? '').trim();
     const field = Object.assign(document.createElement('input'), {
         type: 'text',
-        className: 'sprint-board-name-field',
+        className: 'title-field-input',
         value: old,
         maxLength: 200,
     });

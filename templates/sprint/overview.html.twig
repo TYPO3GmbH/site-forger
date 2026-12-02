@@ -25,16 +25,21 @@
         <div class="container">
             {% for item in categories %}
                 {% set category = item.category %}
-                <section class="sprint-overview-category" id="sprints-{{ category.identifier }}">
-                    <header class="section-heading">
-                        <div class="sprint-overview-category-head">
-                            <h2 class="section-title sprint-overview-category-title">
+                <section class="board-category" id="sprints-{{ category.identifier }}">
+                    <header class="section-heading has-action">
+                        <div>
+                            <h2 class="section-title board-category-title">
                                 {{ icon(category.icon) }} {{ category.name }}
                             </h2>
-                            {% if manager %}
-                                {# Beside its name, as they change the category. It goes only without boards,
-                                   which would go with it #}
-                                <div class="sprint-overview-manage">
+                            <p class="section-lead">
+                                {{- item.boards|length }} {{ item.boards|length == 1 ? 'board' : 'boards' -}}
+                            </p>
+                        </div>
+                        {% if manager %}
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                {# The tools change the category. It goes only without boards, which would go
+                                   with it #}
+                                <div class="d-flex gap-1">
                                     {# Its place among the categories: one up or one down #}
                                     {% set ends = {'up': loop.first, 'down': loop.last} %}
                                     {% for direction in ['up', 'down']|filter(direction => not ends[direction]) %}
@@ -52,7 +57,7 @@
                                             >
                                             <button
                                                 type="submit"
-                                                class="sprint-board-tool"
+                                                class="icon-tool"
                                                 title="Move the category {{ category.name }} {{ direction }}"
                                             >
                                                 {{- icon('actions-arrow-' ~ direction) -}}
@@ -61,11 +66,12 @@
                                         </form>
                                     {% endfor %}
                                     <a
-                                        class="sprint-board-tool"
+                                        class="icon-tool"
                                         href="{{ path('sprintcategory_edit', {'categoryId': category.id}) }}"
                                         title="Edit the category {{ category.name }}"
                                     >
-                                        {{- icon('actions-open') }}<span class="visually-hidden">Edit the category</span>
+                                        {{- icon('actions-open') -}}
+                                        <span class="visually-hidden">Edit the category</span>
                                     </a>
                                     {% if item.boards is empty %}
                                         <form
@@ -82,7 +88,7 @@
                                             >
                                             <button
                                                 type="submit"
-                                                class="sprint-board-tool sprint-board-delete"
+                                                class="icon-tool is-danger"
                                                 title="Delete the category {{ category.name }}"
                                             >
                                                 {{- icon('actions-delete') -}}
@@ -91,22 +97,18 @@
                                         </form>
                                     {% endif %}
                                 </div>
-                                {# At the end of the line: a new board in this category #}
                                 <a
-                                    class="btn btn-sm btn-default sprint-overview-add"
+                                    class="btn btn-sm btn-default"
                                     href="{{ path('sprint_create', {'category': category.identifier}) }}"
                                     title="New board in {{ category.name }}"
                                 >
                                     {{- icon('actions-plus') }} Add board
                                 </a>
-                            {% endif %}
-                        </div>
-                        <p class="section-lead">
-                            {{- item.boards|length }} {{ item.boards|length == 1 ? 'board' : 'boards' -}}
-                        </p>
+                            </div>
+                        {% endif %}
                     </header>
                     {% if item.boards is not empty %}
-                        <div class="sprint-overview-cards">
+                        <div class="board-cards">
                             {% for entry in item.boards %}
                                 {% include 'sprint/_overview_board.html.twig' with {
                                     'board': entry.board,
@@ -116,7 +118,7 @@
                             {% endfor %}
                         </div>
                     {% else %}
-                        <p class="sprint-overview-empty">
+                        <p class="empty-state">
                             This category has no boards yet.
                             {% if manager %}
                                 <a href="{{ path('sprint_create', {'category': category.identifier}) }}">

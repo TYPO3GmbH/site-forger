@@ -4,22 +4,30 @@
  #}
 {% import '_macros/status.html.twig' as status %}
 {% if exactMatches.issue is not null or exactMatches.change is not null %}
-    <section class="exact-matches" aria-label="Exact matches">
+    <ul class="row-list mb-3" aria-label="Exact matches">
         {% if exactMatches.issue is not null %}
             {% set issue = exactMatches.issue %}
-            <a class="exact-match kind-issue" href="{{ issue_path(issue.id) }}">
-                <span class="exact-match-kind">{{ icon('actions-list') }}Issue</span>
-                <span class="exact-match-title">#{{ issue.id }} {{ issue.subject }}</span>
-                {{ status.issue(issue.status.name ?? null) }}
-            </a>
+            <li>
+                <a class="row-list-item" href="{{ issue_path(issue.id) }}">
+                    <div class="row-list-main">
+                        <span class="row-list-kind row-accent-orange">{{ icon('actions-list') }}Issue</span>
+                        <span class="row-list-title">#{{ issue.id }} {{ issue.subject }}</span>
+                    </div>
+                    <div class="row-list-aside">{{ status.issue(issue.status.name ?? null) }}</div>
+                </a>
+            </li>
         {% endif %}
         {% if exactMatches.change is not null %}
             {% set change = exactMatches.change %}
-            <a class="exact-match kind-change" href="{{ change_path(change.id) }}">
-                <span class="exact-match-kind">{{ icon('actions-code-pull-request') }}Review</span>
-                <span class="exact-match-title">{{ change.id }} {{ change.subject }}</span>
-                {{ status.review(change) }}
-            </a>
+            <li>
+                <a class="row-list-item" href="{{ change_path(change.id) }}">
+                    <div class="row-list-main">
+                        <span class="row-list-kind row-accent-blue">{{ icon('actions-code-pull-request') }}Review</span>
+                        <span class="row-list-title">{{ change.id }} {{ change.subject }}</span>
+                    </div>
+                    <div class="row-list-aside">{{ status.review(change) }}</div>
+                </a>
+            </li>
         {% endif %}
-    </section>
+    </ul>
 {% endif %}

@@ -36,9 +36,9 @@
 {% set statusPill %}{% if 'status' not in known %}{{ status.issue(issue.status.name ?? null) }}{% endif %}{% endset %}
 {# In a narrow row the icon of a mark alone, its name in the title #}
 {% set marks %}{{ status.issueMarks(issue, known, size == 'xs') }}{% endset %}
-{% set date %}<time class="overview-list-item-date" datetime="{{ to_datetime(dateValue)|date('c') }}" title="{{ size == 'l' ? 'Updated' : 'Created' }} {{ dateValue }}">{{ relativetime(to_datetime(dateValue)) }}</time>{% endset %}
-{% set title %}<span class="overview-list-item-title"><span class="overview-list-item-id" title="Issue">{{ icon('actions-list') }}#{{ issue.id }}</span>{{ issue.subject }}</span>{% endset %}
+{% set date %}<time datetime="{{ to_datetime(dateValue)|date('c') }}" title="{{ size == 'l' ? 'Updated' : 'Created' }} {{ dateValue }}">{{ relativetime(to_datetime(dateValue)) }}</time>{% endset %}
+{% set title %}<span class="row-list-title"><span class="row-list-id" title="Issue">{{ icon('actions-list') }}#{{ issue.id }}</span>{{ issue.subject }}</span>{% endset %}
 {% set author %}{{ user.inline(issue.author ?? null, role: 'Author') }}{% endset %}
-{% set category %}{% if issue.category.name is defined %}<span class="overview-list-item-category" title="Category">{{ issue.category.name }}</span>{% endif %}{% endset %}
+{% set category %}{% if issue.category.name is defined %}<span class="is-shrinkable" title="Category">{{ issue.category.name }}</span>{% endif %}{% endset %}
 {% set version %}{% if (issue.typo3Version ?? '-') != '-' %}<span title="TYPO3 version">v{{ issue.typo3Version }}</span>{% endif %}{% endset %}
 {% include '_partials/row/issue/' ~ size ~ '.html.twig' %}

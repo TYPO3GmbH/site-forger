@@ -54,7 +54,7 @@ final class SprintBoardTemplateTest extends KernelTestCase
     {
         $html = $this->render(30, 0);
 
-        self::assertSame(1, substr_count($html, 'class="sprint-board-cards show-more-rows"'));
+        self::assertSame(1, substr_count($html, 'class="kanban-cards show-more-rows"'));
         self::assertStringContainsString('Show all 30', $html);
         self::assertStringContainsString('Nothing here.', $html);
     }

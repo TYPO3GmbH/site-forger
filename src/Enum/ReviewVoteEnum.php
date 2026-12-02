@@ -30,11 +30,15 @@ enum ReviewVoteEnum: int
     }
 
     /**
-     * The key of the vote for styling: "status-pill-<severity>".
+     * The tone of the vote for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
-        return 'vote-' . strtolower($this->name);
+        return match ($this) {
+            self::APPROVED, self::RECOMMENDED => 'success',
+            self::NONE => 'neutral',
+            self::DISLIKED, self::REJECTED => 'danger',
+        };
     }
 
     public function isStrong(): bool

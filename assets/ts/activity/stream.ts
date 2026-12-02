@@ -1,7 +1,7 @@
 import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { fetchPage } from './api';
-import { icon, kind as kindDefinition, sourceLabel } from './definitions';
+import { channelClass, icon, kind as kindDefinition, sourceLabel } from './definitions';
 import { dayKey, dayTitle, formatDay, formatFull, formatTime } from './format';
 import { handledByPage, LightElement } from './light-element';
 import { row, subjectOf, tags } from './row';
@@ -68,34 +68,38 @@ export class ActivityStream extends LightElement {
 
     protected override render(): TemplateResult {
         if (this.error !== null) {
-            return html`<p class="stream-empty">The activity could not be loaded: ${this.error}</p>`;
+            return html`<p class="empty-state">The activity could not be loaded: ${this.error}</p>`;
         }
         if (this.page === null) {
-            return html`<p class="stream-empty" aria-busy="true">Loading the activity …</p>`;
+            return html`<p class="empty-state" aria-busy="true">Loading the activity …</p>`;
         }
         const total = this.page.total;
         if (this.compact) {
             return this.events.length === 0
-                ? html`<p class="stream-empty">No activity in this time window.</p>`
-                : html`<ol class="stream-rows">${this.events.map(event => this.renderRow(event))}</ol>`;
+                ? html`<p class="empty-state">No activity in this time window.</p>`
+                : html`
+                    <ol class="activity-rows">
+                        ${this.events.map(event => this.renderRow(event))}
+                    </ol>
+                `;
         }
 
         return html`
-            <div class="stream-days" aria-busy=${this.loading ? 'true' : 'false'}>
+            <div class="activity-days live-region" aria-busy=${this.loading ? 'true' : 'false'}>
                 ${this.events.length === 0
-                    ? html`<p class="stream-empty">No activity in this time window.</p>`
+                    ? html`<p class="empty-state">No activity in this time window.</p>`
                     : nothing}
                 ${groupByDay(this.events).map(group => html`
-                    <section class="stream-day" aria-label=${group.title}>
-                        <h3 class="stream-day-title">${group.title}</h3>
-                        <ol class="stream-events">
+                    <section class="activity-day" aria-label=${group.title}>
+                        <h3 class="activity-day-title">${group.title}</h3>
+                        <ol class="activity-events">
                             ${group.events.map(event => this.renderEvent(event))}
                         </ol>
                     </section>
                 `)}
             </div>
             ${this.page.next === null || this.events.length >= total ? nothing : html`
-                <p class="stream-more">
+                <p class="mb-0 text-center">
                     <button
                         type="button"
                         class="btn btn-default"
@@ -116,7 +120,7 @@ export class ActivityStream extends LightElement {
         const patchSet = event.patchSet !== null && !isForge ? [`Patch set ${event.patchSet}`] : [];
         const details = [...event.summary, ...patchSet];
         const subject = subjectOf(event.title);
-        const classes = ['stream-event'];
+        const classes = ['activity-event'];
         if (event.bot) {
             classes.push('is-bot');
         }
@@ -130,24 +134,22 @@ export class ActivityStream extends LightElement {
         return html`
             <li class=${classes.join(' ')}>
                 <span
-                    class="stream-event-icon is-${event.source}"
+                    class="activity-event-icon ${channelClass(event.source)}"
                     title="${sourceLabel(event.source)}: ${kind?.label ?? event.kind}"
                 >${kind ? icon(kind.icon) : nothing}</span>
-                <span class="stream-event-what">
+                <span class="activity-event-what">
                     ${event.author === null ? nothing : html`
-                        <span class="stream-event-avatar" aria-hidden="true">
-                            <img class="avatar" src=${event.author.avatar} width="24" height="24" alt="" loading="lazy">
-                        </span>
+                        <img class="avatar" src=${event.author.avatar} width="24" height="24" alt="" loading="lazy">
                     `}
                     ${this.who(event)}
                     ${kind?.verbs[event.source] ?? event.kind}
                     <a href=${event.forgerUrl}>${numberOf(event)}</a>
                 </span>
-                <a class="stream-event-title" href=${event.forgerUrl} title=${event.title} tabindex="-1">
+                <a class="activity-event-title" href=${event.forgerUrl} title=${event.title} tabindex="-1">
                     ${tags(subject.tags)}
-                    <span class="stream-event-subject">${subject.text}</span>
+                    <span class="activity-event-subject">${subject.text}</span>
                 </a>
-                <span class="stream-event-meta" title=${details.join(' · ') || nothing}>
+                <span class="activity-event-meta" title=${details.join(' · ') || nothing}>
                     ${event.branch === null ? nothing : html`
                         <span
                             class="tag-label${event.branch !== 'main' ? ' is-backport' : ''}"
@@ -159,11 +161,11 @@ export class ActivityStream extends LightElement {
                         : nothing}
                     ${details.length === 0
                         ? nothing
-                        : html`<span class="stream-event-details">${details.join(' · ')}</span>`}
+                        : html`<span class="activity-event-details">${details.join(' · ')}</span>`}
                 </span>
                 ${date === null ? nothing : html`
                     <time
-                        class="stream-event-time"
+                        class="activity-event-time"
                         datetime=${event.date ?? ''}
                         title=${formatFull(date)}
                     >${formatTime(date)}</time>
@@ -208,12 +210,12 @@ export class ActivityStream extends LightElement {
     private who(event: ActivityEvent): TemplateResult {
         const author = event.author;
         if (author === null) {
-            return html`<span class="stream-event-who">Somebody</span>`;
+            return html`<span class="activity-event-who">Somebody</span>`;
         }
 
         return html`
             <a
-                class="stream-event-who"
+                class="activity-event-who"
                 href=${this.personUrl(author.key)}
                 title="All activity of ${author.name}"
                 @click=${(click: MouseEvent) => handledByPage(click, this, { person: author.key, view: 'stream' })}

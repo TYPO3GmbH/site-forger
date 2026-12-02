@@ -141,7 +141,7 @@ enum StreamFigureEnum: string
     }
 
     /**
-     * The key of its color: "--stream-<key>" of assets/css/module/_stream.scss, the one of its channel.
+     * The key of its color: the key in assets/ts/activity/colors.ts, the one of its channel.
      */
     public function colorKey(): string
     {

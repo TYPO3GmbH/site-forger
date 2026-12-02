@@ -16,66 +16,71 @@
 {#
  # A card: the title with the number and the link to all, a line on what the number counts, the first rows. The
  # heads of the cards in a row are of the same height, and the rows are two lines high and never wrap.
- # tone: the color of the number, see ".personal-card" in assets/css/module/_dashboard.scss
+ # tone: the color of the card: waiting, interests or following, a tone of the panel cards of the template bundle
  # facts: what the number counts, a list of short texts
  # start: without anything set up, what to set up and the link to do so: text, url and label
  # known: what all rows have in common, left out of them, see _partials/row/
  # issueSize: the size of the rows of the issues, "s" shows the author
  #}
 {% macro card(id, tone, title, count, url, facts, rows, empty, start = null, known = [], issueSize = 'xs') %}
-    <section class="overview-list personal-card is-{{ tone }}" aria-labelledby="{{ id }}">
-        <header class="personal-card-head">
-            <h3 class="overview-list-title" id="{{ id }}">
-                {{- title }}{% if start is null %} <span class="overview-list-count">{{ count }}</span>{% endif -%}
+    {% set panelTone = {'waiting': 'orange', 'interests': 'blue', 'following': 'teal'}[tone] %}
+    <section class="panel-card panel-card-{{ panelTone }}" aria-labelledby="{{ id }}">
+        <header class="panel-card-head">
+            <h3 class="panel-card-title" id="{{ id }}">
+                {{- title }}{% if start is null %} <span class="panel-card-count">{{ count }}</span>{% endif -%}
             </h3>
             {% if start is null %}
-                <a class="overview-list-all" href="{{ url }}">Show all</a>
-                <p class="personal-card-text">{{ facts|join(' · ') }}</p>
+                <a class="panel-card-action" href="{{ url }}">Show all</a>
             {% endif %}
         </header>
         {% if start is not null %}
-            <div class="personal-card-empty">
+            <div class="panel-card-empty">
                 <p>{{ start.text }}</p>
                 <a class="btn btn-default btn-sm" href="{{ start.url }}">
                     {{- icon('actions-plus') }} {{ start.label -}}
                 </a>
             </div>
-        {% elseif rows is empty %}
-            <div class="personal-card-empty">
-                <p>{{ icon('actions-check') }} {{ empty }}</p>
-            </div>
         {% else %}
-            <ul class="overview-list-items">
-                {% for row in rows %}
-                    <li>
-                        {% if row.kind == 'change' %}
-                            {% include '_partials/row/change.html.twig' with {
-                                'change': row.item,
-                                'size': 'xs',
-                                'known': known,
-                            } only %}
-                        {% else %}
-                            {% include '_partials/row/issue.html.twig' with {
-                                'issue': row.item,
-                                'size': issueSize,
-                            } only %}
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
+            <div class="panel-card-body">
+                <p class="panel-card-intro">{{ facts|join(' · ') }}</p>
+                {% if rows is empty %}
+                    <div class="panel-card-empty">
+                        <p>{{ icon('actions-check') }} {{ empty }}</p>
+                    </div>
+                {% else %}
+                    <ul class="row-list">
+                        {% for row in rows %}
+                            <li>
+                                {% if row.kind == 'change' %}
+                                    {% include '_partials/row/change.html.twig' with {
+                                        'change': row.item,
+                                        'size': 'xs',
+                                        'known': known,
+                                    } only %}
+                                {% else %}
+                                    {% include '_partials/row/issue.html.twig' with {
+                                        'issue': row.item,
+                                        'size': issueSize,
+                                    } only %}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
         {% endif %}
     </section>
 {% endmacro %}
 
 {% import _self as forYou %}
-<div class="overview-personal">
+<div>
     {{ section.heading(
         'For you',
         'overview-personal-title',
         'What you can do next.',
         {'url': path('my_overview'), 'label': 'My Work'},
     ) }}
-    <div class="overview-lists is-personal">
+    <div class="panel-cards panel-cards-3">
         {# The changes are the own ones, so their rows do not name the owner #}
         {{ forYou.card(
             'overview-personal-waiting',

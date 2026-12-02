@@ -46,13 +46,13 @@ enum IssueMarkEnum
     }
 
     /**
-     * The key of the mark for styling: "status-pill-<severity>".
+     * The tone of the mark for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
         return match ($this) {
-            self::REGRESSION => 'mark-regression',
-            self::GOOD_FIRST_ISSUE => 'mark-good-first-issue',
+            self::REGRESSION => 'orange',
+            self::GOOD_FIRST_ISSUE => 'success',
         };
     }
 

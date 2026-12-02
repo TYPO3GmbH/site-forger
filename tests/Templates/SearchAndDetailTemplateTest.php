@@ -188,8 +188,8 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('href="/search?query=cache&amp;searchClosed=1"', $html);
         self::assertStringContainsString('href="/search/changes?query=cache&amp;searchClosed=1" aria-current="page"', $html);
         // The tabs of My Work: each with its icon and color
-        self::assertMatchesRegularExpression('~class="view-tab is-issues"[^>]* href="/search\\?query=cache&amp;searchClosed=1">.*?<span>Issues</span>\\s*<span class="view-tab-count" title="Issues found">4</span>~s', $html);
-        self::assertStringContainsString('class="view-tab is-changes is-active"', $html);
+        self::assertMatchesRegularExpression('~class="view-tab view-tab-orange"[^>]* href="/search\\?query=cache&amp;searchClosed=1">.*?<span>Issues</span>\\s*<span class="view-tab-count" title="Issues found">4</span>~s', $html);
+        self::assertStringContainsString('class="view-tab view-tab-blue is-active"', $html);
     }
 
     public function testMyWorkHasNoOrangeBand(): void
@@ -206,7 +206,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertFalse($template->hasBlock('page_title'));
         self::assertTrue($this->twig->load('review/generic_review_view.html.twig')->hasBlock('page_title'));
         self::assertStringContainsString('<h1 class="visually-hidden">My Work</h1>', $html);
-        self::assertStringContainsString('class="view-tab is-changes is-active"', $html);
+        self::assertStringContainsString('class="view-tab view-tab-blue is-active"', $html);
         // Named as the tabs of the search
         self::assertStringContainsString('<span>Reviews</span>', $html);
         self::assertStringContainsString('<span>Issues</span>', $html);
@@ -242,7 +242,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'followed' => ['jdoe', 'forge:7'],
         ]);
 
-        self::assertStringContainsString('class="view-tab is-following is-active"', $html);
+        self::assertStringContainsString('class="view-tab view-tab-teal is-active"', $html);
         self::assertStringContainsString('href="/my/following/manage"', $html);
         self::assertStringContainsString('people="jdoe,forge:7"', $html);
         self::assertStringContainsString('range="30d"', $html);
@@ -280,7 +280,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'ownPeople' => ['forge:7', 'gerrit:9'],
         ]);
 
-        self::assertStringContainsString('class="view-tab is-statistics is-active"', $html);
+        self::assertStringContainsString('class="view-tab view-tab-red is-active"', $html);
         self::assertStringContainsString('view="statistics"', $html);
         self::assertStringContainsString('statistics-url="/my/statistics"', $html);
         self::assertStringContainsString('own-person="forge:7"', $html);
@@ -331,7 +331,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertMatchesRegularExpression('~<dt>patch sets</dt>\s*<dd>376</dd>~', $html);
         self::assertMatchesRegularExpression('~<dt>issues</dt>\s*<dd>666</dd>~', $html);
         self::assertMatchesRegularExpression('~<dt>comments</dt>\s*<dd>42</dd>~', $html);
-        self::assertSame(2, substr_count($html, '<article class="person-card"'));
+        self::assertSame(2, substr_count($html, '<article class="info-card"'));
         self::assertStringContainsString('aria-label="10 events in the last 6 months, per week"', $html);
         self::assertStringContainsString('No activity in the last 6 months.', $html);
         // The username, and the activity in the same range
@@ -344,7 +344,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('<input type="hidden" name="person" value="forge:5">', $html);
         self::assertStringNotContainsString('<forger-activity-stream', $html);
         self::assertStringNotContainsString('Needs help', $html);
-        self::assertStringContainsString('<a href="/my/following">Following</a>', $trail);
+        self::assertStringContainsString('<a href="/my/following" title="Following">Following</a>', $trail);
         self::assertStringContainsString('aria-current="page">People you follow</li>', $trail);
     }
 
@@ -365,7 +365,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'newIssuesFilters' => OverviewQuery::newIssuesFilters($selection->categories, $now),
         ]);
 
-        self::assertStringContainsString('class="view-tab is-interests is-active"', $html);
+        self::assertStringContainsString('class="view-tab view-tab-purple is-active"', $html);
         self::assertMatchesRegularExpression('~href="/my/interests\?interest=4"\s+class="chip is-active"~', $html);
         self::assertStringContainsString('href="/my/interests/4"', $html);
         self::assertStringContainsString('Changes that touch *.rst that you did not vote on yet.', $html);
@@ -401,7 +401,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'followed' => ['jdoe'],
         ]);
 
-        self::assertStringContainsString('class="view-tab is-overview is-active"', $html);
+        self::assertStringContainsString('class="view-tab view-tab-blue is-active"', $html);
         // The chips of the interests are on their own page
         self::assertStringNotContainsString('class="chip', $html);
         self::assertStringContainsString('href="/my/interests"', $html);
@@ -523,7 +523,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('<span class="user" title="Assigned to: Oli Bartsch"><span class="user-avatar" aria-hidden="true"><img src="https://www.gravatar.com/avatar/' . md5('') . '?s=40&amp;d=mp&amp;r=g" class="avatar" height="40" width="40" alt=""/></span><span class="user-name">Oli Bartsch</span></span>', $other);
         self::assertStringNotContainsString('for Oli Bartsch', $other);
         // The rows of the search
-        self::assertStringContainsString('overview-list-item kind-issue overview-list-item-detailed', $render(self::ISSUE));
+        self::assertStringContainsString('row-list-item row-accent-orange row-list-item-detailed', $render(self::ISSUE));
     }
 
     public function testReviewsAndIssuesAreToldApart(): void
@@ -531,10 +531,10 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $issue = $this->twig->render('_partials/row/issue.html.twig', ['issue' => Issue::fromDocument(['id' => 91089] + self::ISSUE)]);
         $change = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument(self::CHANGE)]);
 
-        self::assertStringContainsString('kind-issue', $issue);
-        self::assertMatchesRegularExpression('~<span class="overview-list-item-id" title="Issue">.*#actions-list.*</span>#91089</span>~s', $issue);
-        self::assertStringContainsString('kind-change', $change);
-        self::assertMatchesRegularExpression('~<span class="overview-list-item-id" title="Review">.*#actions-code-pull-request.*</span>81234</span>~s', $change);
+        self::assertStringContainsString('row-accent-orange', $issue);
+        self::assertMatchesRegularExpression('~<span class="row-list-id" title="Issue">.*#actions-list.*</span>#91089</span>~s', $issue);
+        self::assertStringContainsString('row-accent-blue', $change);
+        self::assertMatchesRegularExpression('~<span class="row-list-id" title="Review">.*#actions-code-pull-request.*</span>81234</span>~s', $change);
         self::assertStringNotContainsString('#81234', $change);
     }
 
@@ -563,8 +563,8 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('<strong>5</strong> open issues in <strong>1</strong> categories, the most open first.', $html);
         // The issues without category lead nowhere: the search has no filter for them
         // The issues without category lead to the search, too, with the value "Without category" of the filter
-        self::assertMatchesRegularExpression('~<tr class="is-without">\\s*<th scope="row"><a href="/search\\?filters%5Bcategory%5D%5BWithout_category%5D=true" title="Show the open issues without category">Without category</a></th>\\s*<td class="is-count"><a href="/search\\?filters%5Bcategory%5D%5BWithout_category%5D=true&amp;filters%5Btracker%5D%5BBug%5D=true" title="Show the open Bug issues without category">1</a></td>~', $html);
-        self::assertStringContainsString('<span class="tracker-dot is-story" aria-hidden="true"></span>Stories</th>', $html);
+        self::assertMatchesRegularExpression('~<tr class="is-muted">\\s*<th scope="row"><a href="/search\\?filters%5Bcategory%5D%5BWithout_category%5D=true" title="Show the open issues without category">Without category</a></th>\\s*<td class="is-count"><a href="/search\\?filters%5Bcategory%5D%5BWithout_category%5D=true&amp;filters%5Btracker%5D%5BBug%5D=true" title="Show the open Bug issues without category">1</a></td>~', $html);
+        self::assertStringContainsString('<span class="color-dot color-dot-story" aria-hidden="true"></span>Stories</th>', $html);
         self::assertStringContainsString('<a href="/search?filters%5Bcategory%5D%5BForm_Framework%5D=true&amp;filters%5Btracker%5D%5BBug%5D=true" title="Show the open Bug issues of Form Framework">2</a>', $html);
         // None as a dash, not as a link
         self::assertSame(9, substr_count($html, '<span class="count-table-none" aria-label="none">–</span>'));
@@ -603,10 +603,10 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('<option value="priority" selected>Priority</option>', $html);
         self::assertStringNotContainsString('value="relevance"', $html);
         self::assertStringContainsString('href="/issue/91089"', $html);
-        self::assertStringContainsString('<span class="overview-list-item-note">Under review, but no change linked</span>', $html);
-        self::assertStringContainsString('<span class="overview-list-item-note">Changes: 81234 merged · 81240 abandoned · 67256 not in Forger</span>', $html);
+        self::assertStringContainsString('<span class="row-list-note">Under review, but no change linked</span>', $html);
+        self::assertStringContainsString('<span class="row-list-note">Changes: 81234 merged · 81240 abandoned · 67256 not in Forger</span>', $html);
         // An issue not under review without a change needs no note
-        self::assertSame(2, substr_count($html, 'overview-list-item-note'));
+        self::assertSame(2, substr_count($html, 'row-list-note'));
         // The count above, the pages below
         self::assertStringContainsString('Showing <strong>26</strong>–<strong>28</strong> of <strong>30</strong>', $html);
         self::assertStringContainsString('<li class="page-item active"><a class="page-link" href="/issues/stale?sort=priority&amp;page=2" aria-current="page">2</a></li>', $html);
@@ -645,14 +645,14 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('<a href="/issues/by-month?trackerFilters%5Bbug%5D=true" class="chip is-active" aria-pressed="true" title="Leave out the bugs">Bugs</a>', $html);
         self::assertStringContainsString('<a href="/issues/by-month" class="chip" aria-pressed="false" title="Take in the stories">Stories</a>', $html);
         // The darkest cell, its states on hover
-        self::assertStringContainsString('<td class="is-count month-shade-5"><a href="/search?filters%5Bcreated%5D%5Brange%5D=2025-03-01%20to%202025-03-31" title="Mar 2025: New 2, Under Review 1">3</a></td>', $html);
+        self::assertStringContainsString('<td class="is-count heat-5"><a href="/search?filters%5Bcreated%5D%5Brange%5D=2025-03-01%20to%202025-03-31" title="Mar 2025: New 2, Under Review 1">3</a></td>', $html);
         // The year and its total lead to the issues of the whole year
         self::assertStringContainsString('<th scope="row"><a href="/search?filters%5Bcreated%5D%5Brange%5D=2025-01-01%20to%202025-12-31" title="Show the open issues created in 2025">2025</a></th>', $html);
         self::assertStringContainsString('<td class="is-count is-total"><a href="/search?filters%5Bcreated%5D%5Brange%5D=2025-01-01%20to%202025-12-31" title="Show the open issues created in 2025">3</a></td>', $html);
         // With trackers left out the search finds those taken in
         $html = $template->renderBlock('body', ['trackerFilter' => ['Task' => 'true', 'Support' => 'true']] + compact('rows') + ['maximum' => 3, 'total' => 3, 'trackers' => []]);
         self::assertStringContainsString('href="/search?filters%5Bcreated%5D%5Brange%5D=2025-03-01%20to%202025-03-31&amp;filters%5Btracker%5D%5BTask%5D=true&amp;filters%5Btracker%5D%5BSupport%5D=true"', $html);
-        self::assertSame(11, substr_count($html, '<td class="is-count month-shade-0"><span class="count-table-none" aria-label="none">–</span></td>'));
+        self::assertSame(11, substr_count($html, '<td class="is-count"><span class="count-table-none" aria-label="none">–</span></td>'));
     }
 
     public function testTheFilterCreatedIsARangeAtTheEnd(): void
@@ -695,8 +695,10 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         ]);
 
         $html = $render(['path' => 'typo3/sysext/core']);
-        self::assertStringContainsString(
-            '<forger-path-filter name="filters[file][path]" paths="typo3/sysext/core" input-id="facet-changes-file-value" placeholder="A path, or a folder">',
+        self::assertMatchesRegularExpression(
+            '~<forger-path-filter\s+class="aggregation-typed"\s+name="filters\[file\]\[path\]"'
+                . '\s+paths="typo3/sysext/core"\s+input-id="facet-changes-file-value"'
+                . '\s+placeholder="A path, or a folder"\s+>~',
             $html,
         );
         self::assertStringContainsString('<label class="visually-hidden" for="facet-changes-file-value">Add to File</label>', $html);
@@ -742,7 +744,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
     public function testNoPageHasTheOrangeBand(): void
     {
-        // The template bundle shows the block "headline" in an orange band; base.html.twig shows "page_title" instead
+        // The template bundle shows the block "headline" in an orange band and "page_title" without one
         $withBand = [];
         foreach (new Finder()->files()->in(dirname(__DIR__, 2) . '/templates')->name('*.twig') as $file) {
             if (str_contains($file->getContents(), '{% block headline')) {
@@ -750,9 +752,6 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             }
         }
         self::assertSame([], $withBand);
-
-        $base = (string) file_get_contents(dirname(__DIR__, 2) . '/templates/base.html.twig');
-        self::assertStringContainsString("<h1 class=\"page-intro-title\">{{ block('page_title') }}</h1>", $base);
     }
 
     public function testEverySearchHasTheSameField(): void
@@ -787,8 +786,8 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         // The change in main as in the lists, below it its versions
         self::assertStringContainsString('href="/change/81234"', $html);
-        self::assertStringContainsString('<a class="status-pill status-pill-ready" href="/change/97836" title="97836 on 14.3: Ready for review">14.3 ready for review</a>', $html);
-        self::assertStringContainsString('<span class="status-pill status-pill-backport-missing" title="No backport for 13.4 in Gerrit">13.4 missing</span>', $html);
+        self::assertStringContainsString('<a class="status status-info" href="/change/97836" title="97836 on 14.3: Ready for review">14.3 ready for review</a>', $html);
+        self::assertStringContainsString('<span class="status status-danger" title="No backport for 13.4 in Gerrit">13.4 missing</span>', $html);
         self::assertTrue($template->hasBlock('page_title'));
         $summary = $template->renderBlock('page_summary', ['rows' => $rows, 'fileExists' => true]);
         $summary = preg_replace('/\s+/', ' ', $summary);
@@ -823,12 +822,16 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('>BUGFIX</a>', $html);
         // #12 is not imported: no link to a page Forger does not have
         // The text, the footer below it, apart. A short text has no toggle
-        self::assertStringContainsString('<pre class="detail-message">The cache is cleared.</pre>', $html);
+        self::assertStringContainsString('<pre class="code-box is-plain">The cache is cleared.</pre>', $html);
         self::assertStringNotContainsString('show-more', $html);
-        self::assertStringContainsString("<pre class=\"detail-message detail-message-footer\">Resolves: <a href=\"/issue/91089\">#91089</a>\nRelated: #12</pre>", $html);
-        self::assertStringNotContainsString('Resolves:', explode('detail-message-footer', $html)[0]);
-        self::assertStringContainsString('<span class="overview-list-relation">Resolved by this change</span>', $html);
-        self::assertStringContainsString('<span class="overview-list-relation">Related to this change</span>', $html);
+        self::assertStringContainsString(
+            '<pre class="code-box is-plain border-top pt-3 mt-3">'
+            . "Resolves: <a href=\"/issue/91089\">#91089</a>\nRelated: #12</pre>",
+            $html,
+        );
+        self::assertStringNotContainsString('Resolves:', explode('code-box is-plain border-top', $html)[0]);
+        self::assertStringContainsString('<span class="fw-semibold">Resolved by this change</span>', $html);
+        self::assertStringContainsString('<span class="fw-semibold">Related to this change</span>', $html);
         self::assertStringContainsString('href="/issue/91089"', $html);
         // Not imported: Forge has it
         self::assertStringContainsString('href="https://forge.typo3.org/issues/12"', $html);
@@ -850,7 +853,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString($fetch . ' &amp;&amp; git checkout FETCH_HEAD', $html);
         self::assertStringContainsString('<dt>Cherry-pick onto main</dt>', $html);
         $cherryPick = $fetch . ' &amp;&amp; git cherry-pick FETCH_HEAD';
-        self::assertStringContainsString('data-copy-text="' . $cherryPick . '"', $html);
+        self::assertStringContainsString('data-copy-code', $html);
 
         self::assertStringNotContainsString('Test this change', $render(['reviewstatus' => 'MERGED'] + self::CHANGE));
     }
@@ -879,7 +882,12 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument($change), 'message' => '', 'issues' => []]);
 
-        preg_match_all('~<a href="/search/changes\?filters%5Bfile%5D%5Bpath%5D=[^"]+" title="([^"]+): the changes touching this file">~', $html, $matches);
+        preg_match_all(
+            '~<a\s+class="row-list-item row-list-path"\s+href="/search/changes\?filters%5Bfile%5D%5Bpath%5D=[^"]+"'
+                . '\s+title="([^"]+): the changes touching this file"\s+>~',
+            $html,
+            $matches,
+        );
         self::assertSame(['Build/Sources/cache.ts', 'typo3/sysext/backend/Classes/Page.php', 'typo3/sysext/core/Classes/Cache.php', 'composer.json'], $matches[1]);
     }
 
@@ -912,7 +920,11 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
     {
         $change = ['files' => ['typo3/sysext/core/Classes/Cache.php']] + self::CHANGE;
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument($change), 'message' => '', 'issues' => []]);
-        self::assertStringContainsString('href="/search/changes?filters%5Bfile%5D%5Bpath%5D=typo3/sysext/core/Classes/Cache.php" title="typo3/sysext/core/Classes/Cache.php: the changes touching this file"', $html);
+        self::assertMatchesRegularExpression(
+            '~href="/search/changes\?filters%5Bfile%5D%5Bpath%5D=typo3/sysext/core/Classes/Cache.php"'
+                . '\s+title="typo3/sysext/core/Classes/Cache.php: the changes touching this file"~',
+            $html,
+        );
 
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(['reviewstatus' => 'ABANDONED'] + $change), 'message' => '', 'issues' => []]);
         self::assertStringContainsString('href="/search/changes?filters%5Bfile%5D%5Bpath%5D=typo3/sysext/core/Classes/Cache.php&amp;searchClosed=1"', $html);
@@ -932,7 +944,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $files = array_map(static fn (int $number): string => sprintf('Classes/File%02d.php', $number), range(1, 23));
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(self::CHANGE + ['files' => $files]), 'message' => '', 'issues' => []]);
 
-        [$shown, $collapsed] = explode('<ul class="show-more-rows', $html);
+        [$shown, $collapsed] = explode('<ul class="row-list show-more-rows', $html);
         self::assertSame(20, substr_count($shown, ': the changes touching this file"'));
         self::assertStringContainsString('<span class="show-more-closed">Show 3 more files</span>', $collapsed);
         self::assertSame(3, substr_count($collapsed, ': the changes touching this file"'));
@@ -941,7 +953,10 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('Classes/File21.php', $collapsed);
 
         // In one line: the folder may give way, the name not
-        self::assertStringContainsString('<span class="detail-file-folder">Classes/</span><span class="detail-file-name">File01.php</span>', $shown);
+        self::assertStringContainsString(
+            '<span class="row-list-path-folder">Classes/</span><span class="row-list-path-name">File01.php</span>',
+            $shown,
+        );
 
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(self::CHANGE + ['files' => array_slice($files, 0, 20)]), 'message' => '', 'issues' => []]);
         self::assertStringNotContainsString('show-more', $html);
@@ -1000,43 +1015,47 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         // The state of a label next to its vote, who voted below it, the CI apart
         self::assertStringContainsString(
-            'status-pill-label-need" title="What Code review lacks for a merge">Needs a vote</span>',
+            'status-warning" title="What Code review lacks for a merge">Needs a vote</span>',
             $html,
         );
         self::assertStringContainsString(
-            'status-pill-label-reject" title="What Verified lacks for a merge">Blocked</span>',
+            'status-danger" title="What Verified lacks for a merge">Blocked</span>',
             $html,
         );
         self::assertStringContainsString('Jane Doe', $html);
-        self::assertStringContainsString('<li class="detail-voter is-ci">', $html);
+        self::assertStringContainsString('<li class="d-inline-flex align-items-center gap-1 text-muted">', $html);
         // The lines and the status of a file, the conflict marked
         self::assertStringContainsString(
-            '<span class="is-added">+40</span> <span class="is-removed">&minus;0</span>',
+            '<span class="change-size"><span class="is-added">+40</span> '
+            . '<span class="is-removed">&minus;0</span></span>',
             $html,
         );
-        self::assertStringContainsString('<span class="detail-file-status">new</span>', $html);
+        self::assertStringContainsString('<span>new</span>', $html);
         self::assertSame(1, substr_count($html, 'title="Conflict in the current patch set"'));
         // The review log in its order, the CI with a switch, the comment of a person in a box
         // Without the CI one message, with it two
         self::assertStringContainsString(
-            'Review log <span class="detail-count timeline-without-bots">1</span>'
-                . '<span class="detail-count timeline-with-bots">2</span>',
+            'Review log <span class="detail-count timeline-without-hidden">1</span>'
+                . '<span class="detail-count timeline-with-hidden">2</span>',
             $html,
         );
         self::assertStringContainsString('<span>Show the 1 message of the CI</span>', $html);
-        self::assertSame(1, substr_count($html, '<li class="timeline-entry is-bot">'));
+        self::assertSame(1, substr_count($html, '<li class="timeline-entry is-minor">'));
         self::assertLessThan(strpos($html, 'Tests fail.'), strpos($html, 'Looks good.'));
-        self::assertStringContainsString('<div class="timeline-comment-text">Looks good.</div>', $html);
-        self::assertStringContainsString('<span class="timeline-note">Tests fail.</span>', $html);
+        self::assertStringContainsString('<div class="timeline-comment-text text-pre-wrap">Looks good.</div>', $html);
+        self::assertStringContainsString('<span class="text-muted text-break">Tests fail.</span>', $html);
         self::assertStringContainsString('<span class="detail-fact-note">1 unresolved</span>', $html);
         // The comment under the message it was published with, open, and counted on its file
         self::assertStringContainsString('<code title="composer.json">composer.json:3</code>', $html);
-        self::assertStringContainsString('<div class="timeline-comment-text">Why this version?</div>', $html);
+        self::assertStringContainsString(
+            '<div class="timeline-comment-text text-pre-wrap">Why this version?</div>',
+            $html,
+        );
         self::assertStringContainsString('<div class="timeline-comment is-open" id="comment-c1">', $html);
-        self::assertStringContainsString('class="detail-file-comments is-open"', $html);
+        self::assertStringContainsString('class="is-warning"', $html);
         self::assertStringContainsString('title="Comments on this file, 1 unresolved"', $html);
         // The notice on top names the unresolved comments and leads to the first one
-        self::assertStringContainsString('<strong>1 unresolved comment</strong>', $html);
+        self::assertStringContainsString('<p class="notice-title">1 unresolved comment</p>', $html);
         self::assertStringContainsString('<a href="#comment-c1">Show the first one</a>', $html);
         // A row of a list names them, too. Not for a closed change: nobody has to answer any more
         $row = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument($change)]);
@@ -1071,7 +1090,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         );
         self::assertSame(5, substr_count($earlier, '<li class="timeline-entry">'));
         self::assertSame(25, substr_count($recent, '<li class="timeline-entry">'));
-        self::assertStringNotContainsString('timeline-bot-toggle', $html);
+        self::assertStringNotContainsString('timeline-toggle', $html);
     }
 
     public function testAChangeShowsItsRelationChainWithTheRowsOfTheChangesForgerHas(): void
@@ -1096,7 +1115,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('Based on this change', $html);
         self::assertStringContainsString('<span class="detail-number">81100</span>', $html);
         self::assertStringContainsString('This change is based on it', $html);
-        self::assertStringContainsString('<li class="is-this">', $html);
+        self::assertStringContainsString('<li class="is-current" aria-current="true">', $html);
         self::assertStringContainsString('The chain has patch set 2 of 3', $html);
         self::assertLessThan(strpos($html, '81100'), strpos($html, '81300'));
 
@@ -1121,7 +1140,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('Merge conflicts <span class="detail-count">2</span>', $html);
         self::assertStringContainsString('href="/change/95192"', $html);
         // The title of the section says how they belong to the change, the rows do not repeat it
-        self::assertStringNotContainsString('overview-list-relation', $html);
+        self::assertStringNotContainsString('<span class="fw-semibold">', $html);
         // Not in Forger: its number leads to Gerrit
         self::assertStringContainsString('target="gerrit94029"', $html);
         self::assertStringNotContainsString('show-more', $html);
@@ -1135,10 +1154,13 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'issues' => [],
         ]);
 
-        self::assertStringContainsString('<pre class="detail-message show-more-text">', $html);
+        self::assertStringContainsString('<pre class="code-box is-plain show-more-text">', $html);
         self::assertStringContainsString('<span class="show-more-closed">Show more</span>', $html);
         // The footer stays in sight, below the toggle
-        self::assertLessThan(strpos($html, 'detail-message-footer'), strpos($html, '<details class="show-more">'));
+        self::assertLessThan(
+            strpos($html, 'code-box is-plain border-top'),
+            strpos($html, '<details class="show-more">'),
+        );
     }
 
     public function testTheMergeConflictsAfterTheFirstFiveAreCollapsed(): void
@@ -1149,7 +1171,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'issues' => [],
         ]);
 
-        [$shown, $collapsed] = explode('<ul class="show-more-rows', $html);
+        [$shown, $collapsed] = explode('<ul class="row-list show-more-rows', $html);
         self::assertSame(5, substr_count($shown, 'target="gerrit950'));
         self::assertStringContainsString('<span class="show-more-closed">Show 2 more changes</span>', $collapsed);
         self::assertSame(2, substr_count($collapsed, 'target="gerrit950'));
@@ -1274,8 +1296,8 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('href="https://forge.typo3.org/issues/91089/edit"', $html);
         self::assertStringContainsString('Fix this issue', $html);
         self::assertStringContainsString(
-            '<code class="detail-command-text">[BUGFIX] Something is broken'
-                . "\n\nResolves: #91089\nReleases: main</code>",
+            '<pre class="code-box">[BUGFIX] Something is broken'
+                . "\n\nResolves: #91089\nReleases: main</pre>",
             $html,
         );
     }
@@ -1297,7 +1319,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $html = $render(self::ISSUE, [$abandoned]);
         self::assertStringContainsString('Fix this issue', $html);
         self::assertStringContainsString('The changes above were merged or abandoned', $html);
-        self::assertStringContainsString('status-pill-abandoned', $html);
+        self::assertStringContainsString('status-neutral', $html);
         self::assertStringNotContainsString('Fix this issue', $render(self::ISSUE, [$open]));
         self::assertStringNotContainsString(
             'Fix this issue',
@@ -1332,7 +1354,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'unknownChanges' => [],
         ]);
 
-        self::assertStringContainsString('<span class="overview-list-relation">Resolves this issue</span>', $html);
+        self::assertStringContainsString('<span class="fw-semibold">Resolves this issue</span>', $html);
         self::assertStringContainsString('href="/change/81234"', $html);
     }
 
@@ -1349,7 +1371,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         )->render();
 
         self::assertStringContainsString('<nav class="breadcrumb-nav" aria-label="Breadcrumb">', $html);
-        self::assertStringContainsString('<li class="breadcrumb-item"><a href="/issue/91089">#91089</a></li>', $html);
+        self::assertStringContainsString('<li class="breadcrumb-item"><a href="/issue/91089" title="#91089">#91089</a></li>', $html);
         self::assertStringContainsString('<li class="breadcrumb-item active" aria-current="page">Possible duplicates</li>', $html);
     }
 
@@ -1382,13 +1404,15 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             $html,
         );
         self::assertMatchesRegularExpression(
-            '~<span class="duplicates-score-value">42 %</span>\s*'
-            . '<span class="duplicates-score-meter" aria-hidden="true"><span style="width: 42%"></span></span>~',
+            '~<strong class="fs-5">42 %</strong>\s*'
+            . '<span class="meter" aria-hidden="true">\s*'
+            . '<span style="width: 42%"></span>\s*</span>~',
             $html,
         );
         self::assertMatchesRegularExpression(
-            '~<span class="duplicates-score-directions" title="Seen from #91089: 50 %. Seen from #91100: 34 %.">'
-            . '50 % · 34 %\s*</span>~',
+            '~<span\s+class="small text-muted text-nowrap"\s+'
+            . 'title="Seen from #91089: 50 %. Seen from #91100: 34 %."\s*>'
+            . '\s*50 % · 34 %\s*</span>~',
             $html,
         );
         self::assertStringContainsString('Only issues with 50 % or more are listed.', $html);
@@ -1408,10 +1432,10 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         self::assertStringContainsString('<strong>1</strong> pairs of open issues with 50 % or more', $html);
         self::assertMatchesRegularExpression(
-            '~<span class="duplicates-score-value">45 %</span>.*Seen from #91100: 60 %. Seen from #80001: 30 %.~s',
+            '~<strong class="fs-5">45 %</strong>.*Seen from #91100: 60 %. Seen from #80001: 30 %.~s',
             $html,
         );
-        self::assertMatchesRegularExpression('~href="/issue/91100/duplicates">.*Compare</a>~s', $html);
+        self::assertMatchesRegularExpression('~href="/issue/91100/duplicates"\s*>.*Compare</a>~s', $html);
         // The newer one first, it is the likely duplicate
         self::assertMatchesRegularExpression('~href="/issue/91100".*href="/issue/80001"~s', $html);
     }
@@ -1506,7 +1530,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         $html = $render(new DuplicateGroups($hits(80001), $hits(91100, 91200)));
         self::assertMatchesRegularExpression(
-            '~<a class="btn btn-sm btn-primary duplicates-button" href="/issue/91089/duplicates">.*'
+            '~<a class="btn btn-xs btn-primary" href="/issue/91089/duplicates">.*'
             . 'Possible duplicates <span class="detail-count">3</span>\s*</a>~s',
             $html,
         );
@@ -1534,19 +1558,19 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $change = $this->twig->load('change/show.html.twig')->renderBlock('breadcrumb', ['change' => Change::fromDocument(self::CHANGE)]);
         $issue = $this->twig->load('issue/duplicates.html.twig')->renderBlock('breadcrumb', ['issue' => Issue::fromDocument(self::ISSUE)]);
 
-        self::assertStringContainsString('<a href="/search/changes">Reviews</a>', $change);
+        self::assertStringContainsString('<a href="/search/changes" title="Reviews">Reviews</a>', $change);
         self::assertStringContainsString('aria-current="page">Change 81234</li>', $change);
-        self::assertStringContainsString('<a href="/issue/91089">#91089</a>', $issue);
+        self::assertStringContainsString('<a href="/issue/91089" title="#91089">#91089</a>', $issue);
     }
 
     public function testTheHelpListsTheSizesOfTheEnum(): void
     {
         $html = $this->twig->load('static_page/help.html.twig')->renderBlock('body', []);
 
-        self::assertStringContainsString('status-pill-size-easy" title="up to 50 lines changed">Easy</span>', $html);
+        self::assertStringContainsString('status-success is-plain" title="up to 50 lines changed">Easy</span>', $html);
         self::assertMatchesRegularExpression('~251–1000 lines~', $html);
         self::assertMatchesRegularExpression('~2501–10000 lines~', $html);
-        self::assertStringContainsString('status-pill-size-impossible" title="more than 10000 lines changed">Impossible</span>', $html);
+        self::assertStringContainsString('status-dark is-plain is-solid" title="more than 10000 lines changed">Impossible</span>', $html);
         self::assertMatchesRegularExpression('~over 10000 lines~', $html);
     }
 
@@ -1575,7 +1599,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
     {
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(['mergeable' => 'no'] + self::CHANGE), 'message' => '', 'issues' => []]);
 
-        self::assertStringContainsString('<p class="detail-notice detail-notice-danger" role="status">', $html);
+        self::assertStringContainsString('<div class="notice notice-danger" role="status">', $html);
         self::assertStringContainsString('It needs a rebase onto main.', $html);
     }
 
@@ -1583,7 +1607,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
     {
         $html = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument(self::CHANGE + ['insertions' => 40, 'deletions' => 20]), 'size' => 'l']);
 
-        self::assertStringContainsString('status-pill-size-normal" title="Normal: +40 −20 lines, up to 250 lines changed">Normal</span>', $html);
+        self::assertStringContainsString('status-info is-plain" title="Normal: +40 −20 lines, up to 250 lines changed">Normal</span>', $html);
     }
 
     /**

@@ -3,17 +3,17 @@
  # A change in three lines, see _partials/row/change.html.twig: the subject, below it who and what it is, then how
  # it stands.
  #}
-<a class="overview-list-item kind-change" href="{{ change_path(change.id) }}" title="{{ change.subject }}">
-    <span class="overview-list-item-main">
+<a class="row-list-item row-accent-blue" href="{{ change_path(change.id) }}" title="{{ change.subject }}">
+    <span class="row-list-main">
         {{ title }}
-        <span class="overview-list-item-meta">
-            {% if relation is defined %}<span class="overview-list-relation">{{ relation }}</span>{% endif %}
+        <span class="row-list-meta">
+            {% if relation is defined %}<span class="fw-semibold">{{ relation }}</span>{% endif %}
             {{ owner }}
             {{ targets }}
             {{ status.size(change) }}
             {{ lines }}
         </span>
-        <span class="overview-list-item-meta">{{ standing }}</span>
+        <span class="row-list-meta">{{ standing }}</span>
     </span>
-    {{ date }}
+    <span class="row-list-aside">{{ date }}</span>
 </a>

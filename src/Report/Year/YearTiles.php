@@ -19,7 +19,7 @@ use App\Enum\StreamFigureEnum;
 
 /**
  * The key figures of the report of a year by its parts, each with its value in the window before. Five a row, as the
- * tiles of the statistics, see .stream-tiles.
+ * tiles of the statistics, see ".stat-tiles" of the template bundle.
  */
 final readonly class YearTiles
 {

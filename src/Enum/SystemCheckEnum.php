@@ -32,15 +32,15 @@ enum SystemCheckEnum
     }
 
     /**
-     * The key of the result for styling: "status-pill-<severity>".
+     * The tone of the result for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
         return match ($this) {
-            self::OK => 'check-ok',
-            self::ATTENTION => 'check-attention',
-            self::PROBLEM => 'check-problem',
-            self::UNKNOWN => 'check-unknown',
+            self::OK => 'success',
+            self::ATTENTION => 'warning',
+            self::PROBLEM => 'danger',
+            self::UNKNOWN => 'neutral',
         };
     }
 

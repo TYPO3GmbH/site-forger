@@ -6,10 +6,10 @@
 {% if item.issue is not null %}
     {% include '_partials/row/issue.html.twig' with {'issue': item.issue, 'relation': relation} only %}
 {% else %}
-    <a class="overview-list-item" href="{{ forge_issue_url(item.id) }}" target="issue{{ item.id }}">
-        <span class="overview-list-item-main">
-            <span class="overview-list-item-title"><span class="overview-list-item-id">{{ item.id }}</span>Not in Forger, open it in Forge</span>
-            <span class="overview-list-item-meta"><span class="overview-list-relation">{{ relation }}</span></span>
+    <a class="row-list-item" href="{{ forge_issue_url(item.id) }}" target="issue{{ item.id }}">
+        <span class="row-list-main">
+            <span class="row-list-title"><span class="row-list-id">{{ item.id }}</span>Not in Forger, open it in Forge</span>
+            <span class="row-list-meta"><span class="fw-semibold">{{ relation }}</span></span>
         </span>
     </a>
 {% endif %}

@@ -10,17 +10,14 @@ import './css/app.scss';
 
 import './js/rst.js';
 import './js/sprint-wizard.js';
-import './js/header-search.js';
 import './js/command-runs.js';
 import './js/person-search.js';
 import './js/search-tabs.js';
 import './js/flash-messages.js';
-import './js/copy.js';
 import './ts/activity/index.ts';
 import './ts/filter/path-filter.ts';
 import './ts/filter/days-filter.ts';
 import './ts/fullscreen/fullscreen.ts';
-import './ts/sprint/stuck-heads.ts';
 import './ts/sprint/live-board.ts';
 import './ts/sprint/icon-picker.ts';
 import './ts/confirm/confirm-dialog.ts';

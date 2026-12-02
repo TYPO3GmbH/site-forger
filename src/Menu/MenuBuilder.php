@@ -28,11 +28,6 @@ use T3G\Bundle\TemplateBundle\Utility\AvatarUtility;
  */
 class MenuBuilder extends \T3G\Bundle\TemplateBundle\Menu\MenuBuilder
 {
-    /**
-     * The name of the item of the dashboard, the home page: every breadcrumb starts there, see Breadcrumb.
-     */
-    public const string HOME = 'index';
-
     public function __construct(
         ParameterBagInterface $parameters,
         FactoryInterface $factory,
@@ -56,7 +51,7 @@ class MenuBuilder extends \T3G\Bundle\TemplateBundle\Menu\MenuBuilder
     {
         $menu = $this->factory->createItem('root');
         // The work first: the own one, then the lists. Get involved stands beside Help, see mainProfile().
-        $menu->addChild(self::HOME, ['label' => 'Dashboard', 'route' => 'dashboard_index']);
+        $menu->addChild('index', ['label' => 'Dashboard', 'route' => 'dashboard_index']);
         if ($this->authorizationChecker->isGranted('IS_AUTHENTICATED_FULLY')) {
             $this->addMyWork($menu->addChild('my_work', ['label' => 'My Work', 'route' => 'my_overview']));
         }
@@ -164,24 +159,8 @@ class MenuBuilder extends \T3G\Bundle\TemplateBundle\Menu\MenuBuilder
                 'route' => 'static_help',
             ]
         );
-        // Without JavaScript the link opens the search page, assets/js/header-search.js opens a dialog instead
-        $menu->addChild(
-            'search',
-            [
-                'label' => 'Search',
-                'route' => 'search_search',
-                'attributes' => ['class' => 'nav-item nav-item-search'],
-                'linkAttributes' => [
-                    'class' => 'nav-link js-header-search-toggle',
-                    'title' => 'Search',
-                    'aria-controls' => 'header-search',
-                    'aria-expanded' => 'false',
-                ],
-                'extras' => [
-                    'icon' => 'actions-search',
-                ],
-            ]
-        );
+        // Without JavaScript the link opens the search page, the dialog of base.html.twig opens instead
+        $this->addSearchItem($menu, 'search_search', [], 'Search');
         // Every page only admins may open, next to the account
         if ($this->authorizationChecker->isGranted('ROLE_ADMIN')) {
             $admin = $menu->addChild('admin', [

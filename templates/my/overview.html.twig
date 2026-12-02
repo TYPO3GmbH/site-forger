@@ -13,14 +13,14 @@
     {% import '_macros/section.html.twig' as section %}
     {% set list = '_partials/short_list.html.twig' %}
 
-    <div class="overview mywork-overview">
-        <section class="mywork-overview-section" aria-labelledby="overview-own-title">
+    <div class="overview">
+        <section class="page-section" aria-labelledby="overview-own-title">
             {{ section.heading(
                 'Waiting for you',
                 'overview-own-title',
                 'Your own work that needs a step from you.',
             ) }}
-            <div class="overview-lists">
+            <div class="panel-cards is-top-aligned">
                 {% include list with {
                     'id': 'overview-own-changes',
                     'title': 'Your changes',
@@ -43,7 +43,7 @@
             </div>
         </section>
 
-        <section class="mywork-overview-section" aria-labelledby="overview-interests-title">
+        <section class="page-section" aria-labelledby="overview-interests-title">
             {{ section.heading(
                 'Your interests',
                 'overview-interests-title',
@@ -57,7 +57,7 @@
             {% endif %}
         </section>
 
-        <section class="mywork-overview-section" aria-labelledby="overview-following-title">
+        <section class="page-section" aria-labelledby="overview-following-title">
             {{ section.heading(
                 'People you follow',
                 'overview-following-title',
@@ -65,11 +65,9 @@
                 {'url': path('my_following'), 'label': followed is empty ? 'Follow people' : 'Following'},
             ) }}
             {% if help is null %}
-                <div class="overview-list">
-                    <p class="overview-list-empty">
-                        You follow nobody yet. Follow people, and where they need help shows here.
-                    </p>
-                </div>
+                <p class="empty-state">
+                    You follow nobody yet. Follow people, and where they need help shows here.
+                </p>
             {% else %}
                 {% include 'my/_help_lists.html.twig' %}
             {% endif %}

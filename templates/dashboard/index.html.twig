@@ -10,14 +10,14 @@
     {# The bands of the page are frames of the template bundle. The class "overview" in each sets the colors of
        the cards, see assets/css/module/_dashboard.scss #}
     {% frame %}
-        <div class="overview">
+        <div>
             <h1 class="visually-hidden">Dashboard</h1>
             {{ search.field(path('search_search'), '', {
                 'id': 'dashboard-search',
                 'closed': {'title': 'Also merged and abandoned changes, and resolved, closed and rejected issues'},
             }) }}
 
-            <div class="overview-figures">
+            <div class="mt-4">
                 {{ section.heading(
                     'Key figures',
                     'overview-figures-title',
@@ -25,39 +25,46 @@
                     {'url': path('dashboard_statistics', {'range': statisticsRange}), 'label': 'Statistics'},
                 ) }}
             </div>
-            <div class="overview-stats">
-                <a class="overview-stat" href="{{ path('search_search') }}">
-                    <span class="overview-stat-label">Open issues</span>
-                    <span class="overview-stat-value overview-tone-issues">{{ openIssues }}</span>
-                    <span class="overview-stat-note">
+            <div class="stat-tiles">
+                <a class="stat-tile" href="{{ path('search_search') }}">
+                    <span class="stat-tile-label">Open issues</span>
+                    <span class="stat-tile-value stat-tile-value-segment meter-bar-orange">{{ openIssues }}</span>
+                    <span class="stat-tile-note">
                         +{{ openedIssues }} opened, {{ resolvedIssues }} resolved in 30 days
                     </span>
                 </a>
 
-                {# All open changes, work in progress too, as the search without search words shows them #}
-                <a class="overview-stat overview-stat-wide" href="{{ path('search_changes') }}">
-                    <span class="overview-stat-label">Open Gerrit changes</span>
-                    <span class="overview-stat-value overview-tone-changes">{{ changesTotal }}</span>
+                {# All open changes, work in progress too, as the search without search words shows them. The states in
+                   the colors of the bundle: mergeable blue, merge conflict red, work in progress yellow #}
+                {% set changeColors = {'ready': 'blue', 'conflict': 'red', 'wip': 'yellow'} %}
+                <a class="stat-tile stat-tile-wide" href="{{ path('search_changes') }}">
+                    <span class="stat-tile-label">Open Gerrit changes</span>
+                    <span class="stat-tile-value stat-tile-value-segment meter-bar-blue">{{ changesTotal }}</span>
                     {% if changesTotal > 0 %}
-                        <span class="overview-segments" aria-hidden="true">
+                        <span class="segment-bar" aria-hidden="true">
                             {% for state, count in changes|filter(count => count > 0) %}
-                                <span class="overview-segment overview-segment-{{ state }}" style="flex-grow: {{ count }}"></span>
+                                <span class="segment meter-bar-{{ changeColors[state] }}" style="flex-grow: {{ count }}"></span>
                             {% endfor %}
                         </span>
                     {% endif %}
-                    <span class="overview-legend">
+                    <span class="legend">
                         {% for state, count in changes %}
-                            <span class="overview-legend-item"><span class="overview-legend-swatch overview-segment-{{ state }}"></span>{{ changeLabels[state] }} <strong>{{ count }}</strong></span>
+                            <span class="legend-item">
+                                <span class="legend-swatch meter-bar-{{ changeColors[state] }}"></span>
+                                {{- changeLabels[state] }} <strong>{{ count }}</strong>
+                            </span>
                         {% endfor %}
                     </span>
                 </a>
 
                 {# The list with the filter the number counts by, in its own order #}
-                <a class="overview-stat" href="{{ path('reviews_ready', {'filters': waitingFilter}) }}">
-                    <span class="overview-stat-label">Waiting over a month</span>
+                <a class="stat-tile" href="{{ path('reviews_ready', {'filters': waitingFilter}) }}">
+                    <span class="stat-tile-label">Waiting over a month</span>
                     {% set waiting = waitingChanges.total %}
-                    <span class="overview-stat-value{{ waiting > 0 ? ' overview-tone-warning' }}">{{ waiting }}</span>
-                    <span class="overview-stat-note">Changes ready for review without activity for 30 days</span>
+                    <span class="stat-tile-value{{ waiting > 0 ? ' stat-tile-value-segment meter-bar-yellow' }}">
+                        {{- waiting -}}
+                    </span>
+                    <span class="stat-tile-note">Changes ready for review without activity for 30 days</span>
                 </a>
             </div>
         </div>
@@ -66,7 +73,7 @@
     {# The own work of who is logged in, in a band of its own: white as the merges below it, a line between them #}
     {% if personal is not null %}
         {% frame with {'color': 'white', 'rulerAfter': true} %}
-            <div class="overview">
+            <div>
                 {% include 'dashboard/_for_you.html.twig' with {'personal': personal} only %}
             </div>
         {% endframe %}
@@ -75,20 +82,20 @@
     {# The merges right below the figures, as thanks and as a spur: what the people of the Core got done, and the
        invitation to be next #}
     {% frame with {'color': 'white'} %}
-        <div class="overview">
+        <div>
             {% include 'dashboard/_recently_merged.html.twig' with {'changes': recentlyMerged} only %}
         </div>
     {% endframe %}
 
     {# Who started to contribute, to welcome them and to help where they wait, beside the latest events #}
     {% frame %}
-        <div class="overview">
+        <div>
             {{ section.heading(
                 'Happening now',
                 'overview-now-title',
                 'New people, and the latest on Forge and in Gerrit.',
             ) }}
-            <div class="overview-lists">
+            <div class="panel-cards">
                 {% include 'dashboard/_newcomers.html.twig' %}
                 {% include 'dashboard/_activity.html.twig' %}
             </div>
@@ -96,10 +103,10 @@
     {% endframe %}
 
     {% frame %}
-        <div class="overview">
+        <div>
             {# Where work waits: for the mergers first, then for every reviewer and triager #}
             {{ section.heading('What needs attention', 'overview-attention-title') }}
-            <div class="overview-lists">
+            <div class="panel-cards">
                 {% include 'dashboard/_ready_to_merge.html.twig' with {'changes': readyToMerge} only %}
                 {% include list with {
                     'id': 'overview-waiting',

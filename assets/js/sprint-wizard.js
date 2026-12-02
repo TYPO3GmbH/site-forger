@@ -35,7 +35,7 @@ class SprintWizard {
     async loadPreview() {
         this.previewRequest?.abort();
         this.previewRequest = new AbortController();
-        // What it showed stays while it loads, see [aria-busy] in _sprint-board.scss: no jump of the column
+        // What it showed stays while it loads, see .live-region of the template bundle: no jump of the column
         this.preview.setAttribute('aria-busy', 'true');
         try {
             const html = await fetchHtml(this.form.dataset.previewUrl, {

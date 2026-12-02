@@ -6,44 +6,52 @@
  #           guide, a page of the Contribution Guide on it: url and label; chips, what the task takes: time and skill
  #           known, what all items have in common, left out of their rows, see _partials/row/
  #}
-<section class="overview-list" aria-labelledby="{{ id }}">
-    <header class="overview-list-header">
-        <h2 class="overview-list-title" id="{{ id }}">
-            {{- title }} <span class="overview-list-count">{{ items.total }}</span>
+<section class="panel-card" aria-labelledby="{{ id }}">
+    <header class="panel-card-head">
+        <h2 class="panel-card-title" id="{{ id }}">
+            {{- title }} <span class="panel-card-count">{{ items.total }}</span>
         </h2>
         {% if url is defined %}
-            <a class="overview-list-all" href="{{ url }}">Show all</a>
+            <a class="panel-card-action" href="{{ url }}">Show all</a>
         {% endif %}
     </header>
-    {% if text is defined %}
-        <p class="overview-list-text">
-            {{ text }}
-            {% if guide is defined %}
-                <a href="{{ guide.url }}" target="_blank" rel="noopener">
-                    {{- icon('actions-book') }} {{ guide.label -}}
-                </a>
-            {% endif %}
-            {% if chips is defined %}
-                <span class="overview-list-chips">
-                    <span class="effort-chip effort-chip-time" title="What it takes">{{ chips.time }}</span>
-                    <span class="effort-chip" title="What you need">{{ chips.skill }}</span>
-                </span>
-            {% endif %}
-        </p>
-    {% endif %}
-    {% if items is empty %}
-        <p class="overview-list-empty">{{ empty }}</p>
-    {% else %}
-        <ul class="overview-list-items">
-            {% for item in items %}
-                <li>
-                    {% if kind == 'change' %}
-                        {% include '_partials/row/change.html.twig' with {'change': item, 'size': 's', 'known': known ?? []} only %}
-                    {% else %}
-                        {% include '_partials/row/issue.html.twig' with {'issue': item, 'size': 's', 'known': known ?? []} only %}
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-    {% endif %}
+    <div class="panel-card-body">
+        {% if text is defined %}
+            <p class="panel-card-intro">
+                {{ text }}
+                {% if guide is defined %}
+                    <a href="{{ guide.url }}" target="_blank" rel="noopener">
+                        {{- icon('actions-book') }} {{ guide.label -}}
+                    </a>
+                {% endif %}
+                {% if chips is defined %}
+                    <span class="chip is-meta is-time" title="What it takes">{{ chips.time }}</span>
+                    <span class="chip is-meta" title="What you need">{{ chips.skill }}</span>
+                {% endif %}
+            </p>
+        {% endif %}
+        {% if items is empty %}
+            <div class="panel-card-empty"><p>{{ empty }}</p></div>
+        {% else %}
+            <ul class="row-list">
+                {% for item in items %}
+                    <li>
+                        {% if kind == 'change' %}
+                            {% include '_partials/row/change.html.twig' with {
+                                'change': item,
+                                'size': 's',
+                                'known': known ?? [],
+                            } only %}
+                        {% else %}
+                            {% include '_partials/row/issue.html.twig' with {
+                                'issue': item,
+                                'size': 's',
+                                'known': known ?? [],
+                            } only %}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
 </section>

@@ -17,13 +17,13 @@ use App\Enum\StreamSourceEnum;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The colors of the activity are custom properties of the stylesheet, the elements name them by key.
+ * The elements of the activity name their color by key, assets/ts/activity/colors.ts maps it to a chart color.
  */
 final class StreamColorsTest extends TestCase
 {
     public function testEveryChannelAndKindHasItsColor(): void
     {
-        $stylesheet = (string) file_get_contents(__DIR__ . '/../../assets/css/module/_stream.scss');
+        $colors = (string) file_get_contents(__DIR__ . '/../../assets/ts/activity/colors.ts');
         $keys = [
             'total',
             ...array_map(
@@ -38,18 +38,7 @@ final class StreamColorsTest extends TestCase
         ];
 
         foreach (array_unique($keys) as $key) {
-            $property = '/--stream-' . preg_quote($key, '/') . ':\s*#[0-9a-f]{6};/';
-            self::assertMatchesRegularExpression($property, $stylesheet, $key);
-        }
-    }
-
-    public function testTheIconOfAnEventHasTheColorOfEachChannel(): void
-    {
-        $stylesheet = (string) file_get_contents(__DIR__ . '/../../assets/css/module/_stream.scss');
-
-        foreach (StreamSourceEnum::cases() as $source) {
-            $rule = sprintf('/&\.is-%1$s \{\s+background: var\(--stream-%1$s\);/', $source->value);
-            self::assertMatchesRegularExpression($rule, $stylesheet, $source->value);
+            self::assertMatchesRegularExpression("/'" . preg_quote($key, '/') . "': [1-8],/", $colors, $key);
         }
     }
 }

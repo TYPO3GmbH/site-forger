@@ -12,8 +12,8 @@ declare(strict_types=1);
 namespace App\Stream;
 
 /**
- * One series of the activity over time: a channel, a kind, or all events. Its color on the page is the custom
- * property "--stream-<key>" of assets/css/module/_stream.scss.
+ * One series of the activity over time: a channel, a kind, or all events. Its color on the page comes from the
+ * key, see assets/ts/activity/colors.ts.
  */
 final readonly class StreamSeries
 {

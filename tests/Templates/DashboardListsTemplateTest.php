@@ -68,7 +68,7 @@ final class DashboardListsTemplateTest extends KernelTestCase
         self::assertStringContainsString('href="/issue/91089"', $html);
         self::assertStringContainsString('Something is broken', $html);
         self::assertStringContainsString('<span class="user-name">Benni Mack</span>', $html);
-        self::assertStringContainsString('status-pill-new', $html);
+        self::assertStringContainsString('status-danger', $html);
         self::assertStringContainsString('tag-label-bug', $html);
         // Without category and version their details are left out
         self::assertStringNotContainsString('title="Category"', $html);
@@ -105,12 +105,12 @@ final class DashboardListsTemplateTest extends KernelTestCase
         );
 
         self::assertStringContainsString(
-            'status-pill-mark-regression" title="It worked in an earlier version">',
+            'status-orange" title="It worked in an earlier version">',
             $render(self::ISSUE + ['isregression' => true]),
         );
-        self::assertStringNotContainsString('status-pill-mark-regression', $render(self::ISSUE));
+        self::assertStringNotContainsString('title="It worked in an earlier version"', $render(self::ISSUE));
         self::assertStringContainsString(
-            'status-pill-mark-good-first-issue" title="Easy to start with, and nobody works on it yet">',
+            'status-success" title="Easy to start with, and nobody works on it yet">',
             $render(self::ISSUE + ['complexity' => 'easy']),
         );
     }
@@ -135,8 +135,8 @@ final class DashboardListsTemplateTest extends KernelTestCase
             ['changes' => SearchResult::ofDocuments([Change::fromDocument($change)], 1)],
         );
 
-        self::assertStringContainsString('status-pill-vote-approved" title="Code review: +2 by a merger · 3 for, 0 against">CR +2</span>', $html);
-        self::assertStringContainsString('status-pill-vote-recommended" title="Verified: +1 · 2 for, 0 against">V +1</span>', $html);
+        self::assertStringContainsString('status-success is-vote is-solid" title="Code review: +2 by a merger · 3 for, 0 against">CR +2</span>', $html);
+        self::assertStringContainsString('status-success is-vote" title="Verified: +1 · 2 for, 0 against">V +1</span>', $html);
         // The branch of the change and "omitted" are no target releases
         self::assertStringContainsString('→ <span class="tag-label is-backport">13.4</span>, main</span>', $html);
         // The topic is for the review lists and the page of the change, the lines for the larger rows
@@ -167,10 +167,10 @@ final class DashboardListsTemplateTest extends KernelTestCase
         self::assertStringContainsString('[BUGFIX] Repair the cache', $html);
         self::assertStringContainsString('<span class="user-name">Benni Mack</span>', $html);
         // Votes missing in old documents count as none
-        self::assertStringContainsString('status-pill-vote-none" title="Code review: no votes · 0 for, 0 against">CR 0</span>', $html);
+        self::assertStringContainsString('status-neutral is-vote" title="Code review: no votes · 0 for, 0 against">CR 0</span>', $html);
         self::assertStringNotContainsString('Lines added and removed', $html);
         self::assertStringContainsString('tag-label is-backport', $html);
-        self::assertStringContainsString('<span class="overview-list-count">7</span>', $html);
+        self::assertStringContainsString('<span class="panel-card-count">7</span>', $html);
         self::assertStringContainsString('/reviews/ready-to-merge', $html);
     }
 

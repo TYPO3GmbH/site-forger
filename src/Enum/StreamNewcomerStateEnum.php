@@ -108,22 +108,22 @@ enum StreamNewcomerStateEnum: string
     }
 
     /**
-     * The key of the state for styling: "status-pill-<severity>" of assets/css/module/_status.scss.
+     * The tone of the state for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
         return match ($this) {
-            self::WAITING_FOR_ANSWER, self::WAITING => 'under-review',
-            self::NEEDS_FEEDBACK => 'needs-feedback',
-            self::ANSWERED => 'accepted',
-            self::RESOLVED => 'resolved',
-            self::CLOSED => 'closed',
-            self::IN_REVIEW => 'ready',
-            self::NEEDS_WORK => 'needs-feedback',
-            self::CONFLICT => 'conflict',
-            self::WORK_IN_PROGRESS => 'wip',
-            self::MERGED => 'merged',
-            self::ABANDONED => 'abandoned',
+            self::WAITING_FOR_ANSWER, self::WAITING => 'warning',
+            self::NEEDS_FEEDBACK => 'purple',
+            self::ANSWERED => 'teal',
+            self::RESOLVED => 'success',
+            self::CLOSED => 'dark',
+            self::IN_REVIEW => 'info',
+            self::NEEDS_WORK => 'purple',
+            self::CONFLICT => 'danger',
+            self::WORK_IN_PROGRESS => 'warning',
+            self::MERGED => 'success',
+            self::ABANDONED => 'neutral',
         };
     }
 

@@ -19,12 +19,13 @@
 {#
  # A column heading that sorts by its value, see App\Stream\LeaderboardSort: null for all events.
  #}
-{% macro sortHeading(label, title, value, sort, windowParameters, attributes = '') %}
+{% macro sortHeading(label, title, value, sort, windowParameters, attributes = '', groupStart = false) %}
     {% set active = value == sort %}
     {% set parameters = windowParameters|merge(value is null ? {} : {'sort': value}) %}
-    <th scope="col" class="is-count{{ active ? ' is-sorted' }}"{{ attributes|raw }}
+    <th scope="col" class="is-count{{ active ? ' is-sorted' }}{{ groupStart ? ' is-group-start' }}"
+        {{- attributes|raw }}
         {%- if active %} aria-sort="descending"{% endif %}>
-        <a href="{{ path('management_leaderboard', parameters) }}" class="leaderboard-sort"
+        <a href="{{ path('management_leaderboard', parameters) }}" class="text-nowrap"
            title="{{ title }}: sort by it">
             {{- label -}}
         </a>
@@ -38,13 +39,13 @@
     {% set moved = row.moved %}
     {% set before = 'Place ' ~ row.previousRank ~ ' before' %}
     {% if moved is null %}
-        <span class="leaderboard-move is-new" title="Nothing to count in the window before">New</span>
+        <span class="rank-move is-new" title="Nothing to count in the window before">New</span>
     {% elseif moved > 0 %}
-        <span class="leaderboard-move is-up" title="{{ before }}">{{ icon('actions-arrow-up') }}{{ moved }}</span>
+        <span class="rank-move is-up" title="{{ before }}">{{ icon('actions-arrow-up') }}{{ moved }}</span>
     {% elseif moved < 0 %}
-        <span class="leaderboard-move is-down" title="{{ before }}">{{ icon('actions-arrow-down') }}{{ -moved }}</span>
+        <span class="rank-move is-down" title="{{ before }}">{{ icon('actions-arrow-down') }}{{ -moved }}</span>
     {% else %}
-        <span class="leaderboard-move" title="The same place as before">{{ icon('actions-minus') }}</span>
+        <span class="rank-move" title="The same place as before">{{ icon('actions-minus') }}</span>
     {% endif %}
 {% endmacro %}
 
@@ -83,14 +84,14 @@
             </header>
 
             {# The time window of the statistics: a change loads the page, see assets/ts/activity/time-window.ts #}
-            <div class="leaderboard-toolbar">
-                <nav class="stream-segmented" aria-label="Source">
+            <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                <nav class="toggle-group toggle-group-page toggle-group-sm" aria-label="Source">
                     {% for item in [null]|merge(sources) %}
                         {% set active = item == source %}
                         {% set itemParameters = timeParameters
                             |merge(item is null ? {} : {'source': item.value})
                             |merge(sortParameters) %}
-                        <a class="stream-segment{{ active ? ' is-active' }}"
+                        <a class="toggle-item{{ active ? ' is-active' }}"
                            href="{{ path('management_leaderboard', itemParameters) }}"
                            {%- if active %} aria-current="true"{% endif %}>
                             {{- item ? item.label : 'All' -}}
@@ -121,7 +122,7 @@
                 } only %}
             {% else %}
                 <div class="count-table-frame">
-                    <table class="count-table leaderboard-table">
+                    <table class="count-table is-compact">
                         <thead>
                             <tr>
                                 <th scope="col" rowspan="2" class="is-count">#</th>
@@ -136,10 +137,13 @@
                                 ) }}
                                 {% for key, channel in channels %}
                                     <th scope="colgroup" colspan="{{ channel.figures|length }}"
-                                        class="leaderboard-channel is-{{ key }}">{{ channel.label }}</th>
+                                        class="is-group"
+                                        style="--group-color: var(--chart-{{ key == 'forge' ? 2 : 1 }})">
+                                        {{- channel.label -}}
+                                    </th>
                                 {% endfor %}
                                 {% if showLines %}
-                                    <th scope="colgroup" colspan="3" class="leaderboard-channel is-lines">Lines</th>
+                                    <th scope="colgroup" colspan="3" class="is-group">Lines</th>
                                 {% endif %}
                             </tr>
                             <tr>
@@ -151,7 +155,8 @@
                                             figure.value,
                                             sort,
                                             windowParameters,
-                                            loop.first ? ' data-first' : '',
+                                            '',
+                                            loop.first,
                                         ) }}
                                     {% endfor %}
                                 {% endfor %}
@@ -162,7 +167,8 @@
                                         'added',
                                         sort,
                                         windowParameters,
-                                        ' data-first',
+                                        '',
+                                        true,
                                     ) }}
                                     {{ board.sortHeading(
                                         'Removed',
@@ -185,21 +191,22 @@
                             {% for row in rows %}
                                 {% set person = people[loop.index0] %}
                                 <tr>
-                                    <td class="is-count leaderboard-rank">
-                                        <span class="leaderboard-place">{{ row.rank }}</span>
+                                    <td class="is-count text-nowrap">
+                                        <span class="rank-place">{{ row.rank }}</span>
                                         {% if compares %}{{- board.moved(row) -}}{% endif %}
                                     </td>
                                     <th scope="row">
-                                        <a class="leaderboard-person"
+                                        <a class="identity text-nowrap"
                                            href="{{ path('activity_index', {'person': person.key}) }}"
                                            title="The activity of {{ person.name }}">
                                             {% if person.avatar %}
                                                 <img class="avatar" src="{{ person.avatar }}" width="24" height="24"
                                                      alt="" loading="lazy">
                                             {% endif %}
-                                            <span>{{ person.name }}</span>
+                                            {# Without .identity-text the key stands beside the name: low rows #}
+                                            <span class="identity-name">{{ person.name }}</span>
                                             {% if person.username %}
-                                                <small class="leaderboard-username">{{ person.username }}</small>
+                                                <span class="identity-key">{{ person.username }}</span>
                                             {% endif %}
                                         </a>
                                     </th>
@@ -208,19 +215,23 @@
                                     </td>
                                     {% for key, channel in channels %}
                                         {% for figure in channel.figures %}
-                                            <td class="is-count{{ sort == figure.value ? ' is-sorted' }}"
-                                                {%- if loop.first %} data-first{% endif %}>
+                                            {% set sorted = sort == figure.value ? ' is-sorted' %}
+                                            {% set groupStart = loop.first ? ' is-group-start' %}
+                                            <td class="is-count{{ sorted }}{{ groupStart }}">
                                                 {{- board.count(row.figure(figure)) -}}
                                             </td>
                                         {% endfor %}
                                     {% endfor %}
                                     {% if showLines %}
-                                        <td class="is-count leaderboard-added{{ sort == 'added' ? ' is-sorted' }}"
-                                            data-first>
-                                            {{- board.count(row.insertions) -}}
+                                        <td class="is-count{{ sort == 'added' ? ' is-sorted' }} is-group-start">
+                                            <span class="change-size">
+                                                <span class="is-added">{{ board.count(row.insertions) }}</span>
+                                            </span>
                                         </td>
-                                        <td class="is-count leaderboard-removed{{ sort == 'removed' ? ' is-sorted' }}">
-                                            {{- board.count(row.deletions) -}}
+                                        <td class="is-count{{ sort == 'removed' ? ' is-sorted' }}">
+                                            <span class="change-size">
+                                                <span class="is-removed">{{ board.count(row.deletions) }}</span>
+                                            </span>
                                         </td>
                                         <td class="is-count{{ sort == 'changed' ? ' is-sorted' }}">
                                             {{- board.count(row.linesChanged) -}}

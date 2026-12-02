@@ -94,7 +94,7 @@ export class Activity extends LightElement {
 
         return html`
             ${view === 'statistics' ? nothing : html`
-                <div class="stream-toolbar">
+                <div class="d-flex flex-wrap row-gap-2 column-gap-3 align-items-start justify-content-between mb-4">
                     <forger-activity-filter
                         section="filters"
                         .state=${this.state}
@@ -140,20 +140,22 @@ export class Activity extends LightElement {
             + ' in this time window';
         if (state.following && this.followed !== null) {
             return html`
-                <section class="stream-person-header" aria-label="People you follow">
-                    <span class="stream-person-header-avatars" aria-hidden="true">
-                        ${this.followed.slice(0, 5).map(person => person.avatar === null ? nothing : html`
-                            <img class="avatar" src=${person.avatar} width="40" height="40" alt="">
-                        `)}
-                    </span>
-                    <span class="stream-person-header-text">
-                        <h2 class="stream-person-header-name">People you follow</h2>
-                        <span class="stream-person-header-meta">
-                            ${this.followed.length} ${this.followed.length === 1 ? 'person' : 'people'}
-                            ${events === '' ? nothing : html` · ${events}`}
+                <section class="info-card mb-3" aria-label="People you follow">
+                    <div class="info-card-head">
+                        <span class="avatar-stack avatar-stack-lg" aria-hidden="true">
+                            ${this.followed.slice(0, 5).map(person => person.avatar === null ? nothing : html`
+                                <img class="avatar" src=${person.avatar} width="40" height="40" alt="">
+                            `)}
                         </span>
-                    </span>
-                    <a class="stream-follow is-following" href=${this.manageUrl}>Manage</a>
+                        <span class="info-card-who">
+                            <h2 class="info-card-name">People you follow</h2>
+                            <span class="info-card-meta">
+                                ${this.followed.length} ${this.followed.length === 1 ? 'person' : 'people'}
+                                ${events === '' ? nothing : html` · ${events}`}
+                            </span>
+                        </span>
+                        <a class="btn btn-pill info-card-action" href=${this.manageUrl}>Manage</a>
+                    </div>
                 </section>
             `;
         }
@@ -163,24 +165,28 @@ export class Activity extends LightElement {
         const person = this.person;
 
         return html`
-            <section class="stream-person-header" aria-label="Activity of ${person?.name ?? state.person}">
-                ${person === null ? nothing : html`
-                    <img class="avatar" src=${person.avatar} width="48" height="48" alt="">
-                `}
-                <span class="stream-person-header-text">
-                    <h2 class="stream-person-header-name">${person?.name ?? state.person}</h2>
-                    <span class="stream-person-header-meta">
-                        ${this.renderProfile(person)}${events}
+            <section class="info-card mb-3" aria-label="Activity of ${person?.name ?? state.person}">
+                <div class="info-card-head">
+                    ${person === null ? nothing : html`
+                        <img class="avatar" src=${person.avatar} width="48" height="48" alt="">
+                    `}
+                    <span class="info-card-who">
+                        <h2 class="info-card-name">${person?.name ?? state.person}</h2>
+                        <span class="info-card-meta">
+                            ${this.renderProfile(person)}${events}
+                        </span>
                     </span>
-                </span>
-                ${this.followUrl === '' ? nothing : html`
-                    <forger-follow-button
-                        url=${this.followUrl}
-                        token=${this.followToken}
-                        person=${person?.key ?? state.person}
-                        name=${person?.name ?? ''}
-                    ></forger-follow-button>
-                `}
+                    ${this.followUrl === '' ? nothing : html`
+                        <forger-follow-button
+                            class="info-card-action d-inline-flex flex-wrap gap-1 column-gap-2 align-items-center
+                                justify-content-end"
+                            url=${this.followUrl}
+                            token=${this.followToken}
+                            person=${person?.key ?? state.person}
+                            name=${person?.name ?? ''}
+                        ></forger-follow-button>
+                    `}
+                </div>
             </section>
         `;
     }
@@ -195,7 +201,12 @@ export class Activity extends LightElement {
         }
 
         return html`
-            <a class="stream-person-header-profile" href=${url} target="_blank" rel="noopener"
+            <a
+                class="d-inline-flex gap-1 align-items-center link-body-emphasis link-underline-opacity-0
+                    link-underline-opacity-100-hover"
+                href=${url}
+                target="_blank"
+                rel="noopener"
                 title="The profile of ${person.name} on my.typo3.org">${person.username} ${icon('actions-window-open')}</a>
             ·
         `;
@@ -205,11 +216,11 @@ export class Activity extends LightElement {
         let people = '';
         if (this.state.following) {
             if (this.followed === null) {
-                return html`<p class="stream-empty" aria-busy="true">Loading the people you follow …</p>`;
+                return html`<p class="empty-state" aria-busy="true">Loading the people you follow …</p>`;
             }
             if (this.followed.length === 0) {
                 return html`
-                    <p class="stream-empty">
+                    <p class="empty-state">
                         You follow nobody yet. Pick a person in “All people” and choose “Follow”.
                     </p>
                 `;

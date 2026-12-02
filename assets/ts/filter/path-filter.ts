@@ -3,11 +3,11 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import { LightElement } from '../activity/light-element';
 
 /**
- * The paths of a filter of files, like "File" of the review lists: each active path is a chip, the field adds more.
- * A change of the paths sends the form, as a tick in the other filters does. The paths go to the server as one
- * value, separated by commas, see App\Search\ReviewLists::filePaths().
+ * The paths of a filter of files, like "File" of the review lists: each active path is a row with a button that
+ * removes it, the field adds more. A change of the paths sends the form, as a tick in the other filters does. The
+ * paths go to the server as one value, separated by commas, see App\Search\ReviewLists::filePaths().
  *
- * The close icon of the chips comes from a <template> in the element, so it is the one of the template bundle.
+ * The close icon of the rows comes from a <template> in the element, so it is the one of the template bundle.
  */
 @customElement('forger-path-filter')
 export class PathFilter extends LightElement {
@@ -45,15 +45,20 @@ export class PathFilter extends LightElement {
         return html`
             <input type="hidden" name=${this.name} .value=${this.active.join(', ')}>
             ${this.active.length > 0 ? html`
-                <div class="aggregation-chips">
+                <ul class="aggregation-values">
                     ${this.active.map(path => html`
-                        <button type="button" class="chip aggregation-chip" title="Remove ${path} from the filter"
-                                @click=${() => this.removePath(path)}>
-                            <span class="aggregation-chip-path">${breakable(path)}</span>
-                            ${this.closeIcon?.cloneNode(true) ?? '×'}
-                        </button>
+                        <li class="aggregation-value">
+                            <span class="aggregation-value-text">${breakable(path)}</span>
+                            <button
+                                type="button"
+                                class="aggregation-value-remove"
+                                aria-label="Remove ${path} from the filter"
+                                title="Remove ${path} from the filter"
+                                @click=${() => this.removePath(path)}
+                            >${this.closeIcon?.cloneNode(true) ?? ''}</button>
+                        </li>
                     `)}
-                </div>
+                </ul>
             ` : ''}
             <input type="text" id=${this.inputId} class="form-control form-control-sm" placeholder=${this.placeholder}
                    autocomplete="off" @keydown=${this.onKeydown}>
@@ -66,7 +71,7 @@ export class PathFilter extends LightElement {
         this.form?.requestSubmit();
     }
 
-    // Enter adds the paths. Left to the browser, it would press the first button of the form, which is a chip.
+    // Enter adds the paths. Left to the browser, it would press the first button of the form, which removes a path.
     private onKeydown = (event: KeyboardEvent): void => {
         if (event.key !== 'Enter') {
             return;
@@ -78,7 +83,7 @@ export class PathFilter extends LightElement {
     };
 
     // The form data is read right after this event, before Lit renders again: so the value is set by hand. It starts
-    // from the value, not from the chips: "Clear" empties the value before the form is sent.
+    // from the value, not from the rows: "Clear" empties the value before the form is sent.
     private takeTyped = (): void => {
         this.active = splitPaths(`${this.value.value},${this.field.value}`);
         this.value.value = this.active.join(', ');

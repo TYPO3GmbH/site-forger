@@ -38,39 +38,40 @@
     {% set route = 'my_' ~ view %}
     {# The tabs keep the search words #}
     {% set queryParams = (query ?? '') is not empty ? {'query': query} : {} %}
-    <div class="content-section content-section-small mywork mywork-view-{{ view }}">
+    <div class="content-section content-section-small">
         <div class="container">
             {# No orange band, as on the search: the breadcrumb and the tabs say where the page is #}
             <h1 class="visually-hidden">My Work</h1>
 
-            <nav class="view-tabs" aria-label="My Work">
-                <a href="{{ path('my_overview') }}" class="view-tab is-overview{{ view == 'overview' ? ' is-active' }}"
+            <nav class="view-tabs mb-4" aria-label="My Work">
+                <a href="{{ path('my_overview') }}" class="view-tab view-tab-blue{{ view == 'overview' ? ' is-active' }}"
                    {%- if view == 'overview' %} aria-current="page"{% endif %}>
                     {{ icon('actions-viewmode-tiles') }}
                     <span>Overview</span>
                 </a>
-                <a href="{{ path('my_changes', queryParams) }}" class="view-tab is-changes{{ view == 'changes' ? ' is-active' }}"{% if view == 'changes' %} aria-current="page"{% endif %}>
+                <a href="{{ path('my_changes', queryParams) }}" class="view-tab view-tab-blue{{ view == 'changes' ? ' is-active' }}"{% if view == 'changes' %} aria-current="page"{% endif %}>
                     {{ icon('actions-code-pull-request') }}
                     <span>Reviews</span>
                     <span class="view-tab-count" title="{{ queryParams is empty ? 'Open reviews' : 'Open reviews found' }}">{{ openChanges }}</span>
                 </a>
-                <a href="{{ path('my_issues', queryParams) }}" class="view-tab is-issues{{ view == 'issues' ? ' is-active' }}"{% if view == 'issues' %} aria-current="page"{% endif %}>
+                <a href="{{ path('my_issues', queryParams) }}" class="view-tab view-tab-orange{{ view == 'issues' ? ' is-active' }}"{% if view == 'issues' %} aria-current="page"{% endif %}>
                     {{ icon('actions-list') }}
                     <span>Issues</span>
                     <span class="view-tab-count" title="{{ queryParams is empty ? 'Open issues' : 'Open issues found' }}">{{ openIssues }}</span>
                 </a>
-                <a href="{{ path('my_interests') }}" class="view-tab is-interests{{ view == 'interests' ? ' is-active' }}"
+                <a href="{{ path('my_interests') }}" class="view-tab view-tab-purple{{ view == 'interests' ? ' is-active' }}"
                    {%- if view == 'interests' %} aria-current="page"{% endif %}>
                     {{ icon('actions-filter') }}
                     <span>Interests</span>
                 </a>
-                <a href="{{ path('my_following') }}" class="view-tab is-following{{ view == 'following' ? ' is-active' }}"
+                <a href="{{ path('my_following') }}" class="view-tab view-tab-teal{{ view == 'following' ? ' is-active' }}"
                    {%- if view == 'following' %} aria-current="page"{% endif %}>
                     {{ icon('actions-users') }}
-                    <span>Following</span>
+                    <span class="view-tab-long">Following</span>
+                    <span class="view-tab-short">People</span>
                     <span class="view-tab-count" title="People you follow">{{ followingCount }}</span>
                 </a>
-                <a href="{{ path('my_statistics') }}" class="view-tab is-statistics{{ view == 'statistics' ? ' is-active' }}"
+                <a href="{{ path('my_statistics') }}" class="view-tab view-tab-red{{ view == 'statistics' ? ' is-active' }}"
                    {%- if view == 'statistics' %} aria-current="page"{% endif %}>
                     {{ icon('actions-history') }}
                     <span class="view-tab-long">Statistics</span>

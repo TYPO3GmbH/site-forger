@@ -48,9 +48,12 @@ final class SprintWizardPreviewTemplateTest extends KernelTestCase
 
         self::assertStringContainsString('href="/issue/91089"', $html);
         self::assertStringContainsString('Something is broken', $html);
-        self::assertStringContainsString('<strong>1</strong> issue</p>', $html);
+        self::assertMatchesRegularExpression(
+            '/stat-figure-value">1<\/span>\s*<span class="stat-figure-label">issue</',
+            $html,
+        );
         // The columns in the order and the colors of the board, the empty ones too
-        self::assertMatchesRegularExpression('/sprint-board-state-review"\s+style="flex-grow: 1"/', $html);
+        self::assertMatchesRegularExpression('/board-state-review"\s+style="flex-grow: 1"/', $html);
         self::assertMatchesRegularExpression('/In review\s*<strong>1<\/strong>/', $html);
         self::assertStringContainsString('Bug · Under Review · In review', $html);
     }

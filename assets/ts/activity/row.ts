@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from 'lit';
-import { icon, reviewTypeSeverity, sourceLabel } from './definitions';
+import { channelClass, icon, reviewTypeSeverity, sourceLabel } from './definitions';
 import type { Source } from './types';
 
 /**
@@ -36,21 +36,21 @@ export interface RowOptions {
 /**
  * A row of two lines for a narrow list, like the cards of the dashboard: the icon of the channel, the avatar, who
  * did what and below it the title, on the right the time or the state. The stream and the new contributors share
- * it, so their lists read alike. See ".stream-row" in assets/css/module/_stream.scss.
+ * it, so their lists read alike. See ".activity-row" in assets/css/module/_stream.scss.
  */
 export function row(options: RowOptions): TemplateResult {
     const subject = subjectOf(options.title);
-    const classes = ['stream-row', ...options.classes ?? []];
+    const classes = ['activity-row', ...options.classes ?? []];
 
     return html`
         <li class=${classes.join(' ')}>
             <span
-                class="stream-event-icon is-${options.source}"
+                class="activity-event-icon ${channelClass(options.source)}"
                 title="${sourceLabel(options.source)}: ${options.iconLabel}"
             >${options.icon === undefined ? nothing : icon(options.icon)}</span>
-            ${options.avatar === null ? html`<span class="stream-row-avatar"></span>` : html`
+            ${options.avatar === null ? html`<span class="activity-row-avatar"></span>` : html`
                 <img
-                    class="avatar stream-row-avatar"
+                    class="avatar activity-row-avatar"
                     src=${options.avatar}
                     width="32"
                     height="32"
@@ -58,18 +58,18 @@ export function row(options: RowOptions): TemplateResult {
                     loading="lazy"
                 >
             `}
-            <span class="stream-row-main">
-                <span class="stream-row-head">${options.head}</span>
-                <a class="stream-row-title" href=${options.url} title=${options.title}>
+            <span class="activity-row-main">
+                <span class="activity-row-head">${options.head}</span>
+                <a class="activity-row-title" href=${options.url} title=${options.title}>
                     ${tags(subject.tags)}
-                    <span class="stream-event-subject">${subject.text}</span>
+                    <span class="activity-event-subject">${subject.text}</span>
                 </a>
             </span>
-            <span class="stream-row-side">
+            <span class="activity-row-side">
                 ${options.side}
                 ${options.note === undefined || options.note === ''
                     ? nothing
-                    : html`<span class="stream-row-note">${options.note}</span>`}
+                    : html`<span class="activity-row-note">${options.note}</span>`}
             </span>
         </li>
     `;

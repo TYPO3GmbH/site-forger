@@ -51,20 +51,20 @@ export class ActivityFlow extends StatisticsCard {
         const totalOut = flow.outgoing.reduce((total, figure) => total + figure.count, 0);
 
         return html`
-            <section class="stream-chart" aria-label=${TITLES[this.source]} aria-busy=${this.busy()}>
-                <header class="stream-chart-header">
+            <section class="chart-card" aria-label=${TITLES[this.source]} aria-busy=${this.busy()}>
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">${TITLES[this.source]}</h3>
-                        <p class="stream-chart-note">
+                        <h3 class="chart-card-title">${TITLES[this.source]}</h3>
+                        <p class="chart-card-note">
                             Per ${this.data().window.interval}: up when more came in, down when more went out
                         </p>
                     </div>
-                    <div class="stream-chart-controls">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
                         ${this.intervalSwitch()}
                         ${this.tableSwitch(TITLES[this.source])}
                     </div>
                 </header>
-                <dl class="stream-flow-totals">
+                <dl class="chart-card-totals">
                     ${this.total('In', totalIn, flow.incoming)}
                     ${this.total('Out', totalOut, flow.outgoing)}
                     <div>
@@ -123,12 +123,12 @@ export class ActivityFlow extends StatisticsCard {
         const shares = up + down === 0 ? '--net-up: 1; --net-down: 1' : `--net-up: ${up}; --net-down: ${down}`;
 
         return html`
-            <div class="stream-net-frame" style=${shares}>
-                <div class="stream-net-axis" aria-hidden="true">
-                    <span class="stream-net-up">${up > 0 ? `+${formatNumber(up)}` : ''}</span>
-                    <span class="stream-net-down">${down > 0 ? `−${formatNumber(down)}` : ''}</span>
+            <div class="net-chart-frame" style=${shares}>
+                <div class="net-chart-axis" aria-hidden="true">
+                    <span class="net-chart-up">${up > 0 ? `+${formatNumber(up)}` : ''}</span>
+                    <span class="net-chart-down">${down > 0 ? `−${formatNumber(down)}` : ''}</span>
                 </div>
-                <div class="stream-net-bars" aria-hidden="true">
+                <div class="net-chart" aria-hidden="true">
                     ${buckets.map((key, bucket) => {
                         const net = nets[bucket] ?? 0;
                         const size = `${(Math.abs(net) / (net > 0 ? up : down || 1)) * 100}%`;
@@ -136,17 +136,17 @@ export class ActivityFlow extends StatisticsCard {
 
                         return html`
                             <a
-                                class="stream-net-bar ${soFar ? 'is-so-far' : ''}"
+                                class="net-chart-bar ${soFar ? 'is-so-far' : ''}"
                                 href=${this.dayUrl(key)}
                                 data-tip=${soFarTip(this.tip(key, bucket, flow), soFar)}
                                 tabindex="-1"
                                 @click=${(event: MouseEvent) => handledByPage(event, this, this.dayChange(key))}
                             >
-                                <span class="stream-net-up">
-                                    ${net > 0 ? html`<span class="is-worse" style="height: ${size}"></span>` : nothing}
+                                <span class="net-chart-up">
+                                    ${net > 0 ? html`<span style="height: ${size}"></span>` : nothing}
                                 </span>
-                                <span class="stream-net-down">
-                                    ${net < 0 ? html`<span class="is-better" style="height: ${size}"></span>` : nothing}
+                                <span class="net-chart-down">
+                                    ${net < 0 ? html`<span style="height: ${size}"></span>` : nothing}
                                 </span>
                                 ${this.tick(key, bucket, window.interval)}
                             </a>
@@ -161,7 +161,7 @@ export class ActivityFlow extends StatisticsCard {
         const step = Math.max(1, Math.ceil(this.data().buckets.length / TICKS));
 
         return bucket % step === 0
-            ? html`<span class="stream-bar-tick">${bucketTick(key, interval)}</span>`
+            ? html`<span class="column-chart-tick">${bucketTick(key, interval)}</span>`
             : nothing;
     }
 
@@ -170,8 +170,8 @@ export class ActivityFlow extends StatisticsCard {
         const figures = [...flow.incoming, ...flow.outgoing];
 
         return html`
-            <div class="stream-table-scroll" tabindex="0">
-                <table class="overview-data-table">
+            <div class="data-table-scroll" tabindex="0">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">${window.interval[0]?.toUpperCase()}${window.interval.slice(1)}</th>
@@ -256,7 +256,7 @@ function netBadge(net: number): TemplateResult {
     const direction = net > 0 ? 'actions-arrow-up' : net < 0 ? 'actions-arrow-down' : 'actions-minus';
     const title = net < 0 ? `${formatNumber(-net)} fewer open` : net > 0 ? `${formatNumber(net)} more open` : 'As many';
 
-    return html`<span class="stream-figure-delta is-${tone}" title=${title}>${icon(direction)} ${signed(net)}</span>`;
+    return html`<span class="stat-tile-delta is-${tone}" title=${title}>${icon(direction)} ${signed(net)}</span>`;
 }
 
 declare global {

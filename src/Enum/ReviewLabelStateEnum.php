@@ -35,10 +35,23 @@ enum ReviewLabelStateEnum: string
     }
 
     /**
-     * The key of the state for styling: "status-pill-<severity>".
+     * The tone of the state for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
-        return 'label-' . strtolower($this->name);
+        return match ($this) {
+            self::OK => 'success',
+            self::NEED => 'warning',
+            self::REJECT, self::IMPOSSIBLE => 'danger',
+            self::MAY => 'neutral',
+        };
+    }
+
+    /**
+     * Whether the pill is filled with its tone: "is-solid" of the template bundle, for the strongest ones.
+     */
+    public function isSolid(): bool
+    {
+        return self::IMPOSSIBLE === $this;
     }
 }

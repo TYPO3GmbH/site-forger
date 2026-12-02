@@ -19,7 +19,7 @@ const REFRESH_SECONDS = 60;
 /**
  * The statistics of the activity: one board of all of it, or of one user, see personalBoard(), the key figures, the waits, what came in and went out,
  * the new contributors, the events over time and per weekday and hour, what was closed over the years. Only the
- * time window changes it: so each widget has its fixed place, see ".stream-dashboard". It loads them with the API
+ * time window changes it: so each widget has its fixed place, see ".widget-grid". It loads them with the API
  * and renders them again every minute while the window ends now.
  */
 @customElement('forger-activity-statistics')
@@ -71,15 +71,16 @@ export class ActivityStatisticsElement extends LightElement {
         const statistics = this.statistics;
 
         return html`
-            <div class="stream-toolbar is-statistics">
+            <div class="d-flex flex-wrap row-gap-2 column-gap-3 align-items-center mb-4">
                 <forger-activity-filter
                     section="time"
+                    start
                     .state=${this.state}
                     page-url=${this.statisticsUrl}
                 ></forger-activity-filter>
                 ${statistics === null ? nothing : html`
-                    <p class="stream-window">
-                        <strong>${windowLabel(statistics)}</strong>
+                    <p class="text-muted small mb-0">
+                        <strong class="fw-semibold text-body">${windowLabel(statistics)}</strong>
                         ${this.fromTheStart() ? nothing : html` · ${comparedWith(statistics)}`}
                     </p>
                 `}
@@ -97,11 +98,11 @@ export class ActivityStatisticsElement extends LightElement {
 
     private board(): TemplateResult {
         if (this.loader.error !== null) {
-            return html`<p class="stream-empty">The statistics could not be loaded: ${this.loader.error}</p>`;
+            return html`<p class="empty-state">The statistics could not be loaded: ${this.loader.error}</p>`;
         }
         const statistics = this.statistics;
         if (statistics === null) {
-            return html`<p class="stream-empty" aria-busy="true">Counting the activity …</p>`;
+            return html`<p class="empty-state" aria-busy="true">Counting the activity …</p>`;
         }
 
         const figures = (group: FigureGroup): TemplateResult => html`
@@ -119,15 +120,15 @@ export class ActivityStatisticsElement extends LightElement {
         const crew = statistics.crews.length > 0;
 
         return html`
-            <div class="stream-statistics" aria-busy=${this.loader.loading ? 'true' : 'false'}>
+            <div class="widget-grid-container live-region" aria-busy=${this.loader.loading ? 'true' : 'false'}>
                 <h2 class="visually-hidden">Key figures</h2>
-                <div class="stream-dashboard">
+                <div class="widget-grid">
                     ${figures('open')}
                     ${figures('counts')}
                     ${figures('waits')}
                     ${(['forge', 'gerrit'] as const).map(source => html`
                         <forger-activity-flow
-                            class="stream-widget is-l"
+                            class="widget is-l"
                             .statistics=${statistics}
                             .state=${this.state}
                             source=${source}
@@ -137,7 +138,7 @@ export class ActivityStatisticsElement extends LightElement {
                         ></forger-activity-flow>
                     `)}
                     <forger-activity-newcomers
-                        class="stream-widget is-full"
+                        class="widget is-full"
                         .statistics=${statistics}
                         .state=${this.state}
                         api-url=${this.newcomersApiUrl}
@@ -145,7 +146,7 @@ export class ActivityStatisticsElement extends LightElement {
                         collapsed
                     ></forger-activity-newcomers>
                     <forger-activity-timeline
-                        class="stream-widget is-full"
+                        class="widget is-full"
                         .statistics=${statistics}
                         .state=${this.state}
                         api-url=${this.apiUrl}
@@ -154,13 +155,13 @@ export class ActivityStatisticsElement extends LightElement {
                     ></forger-activity-timeline>
                     ${figures('crew')}
                     <forger-activity-hours
-                        class="stream-widget ${crew ? 'is-xl' : 'is-full'}"
+                        class="widget ${crew ? 'is-xl' : 'is-full'}"
                         .state=${this.state}
                         api-url=${this.weekHoursApiUrl}
                         statistics-url=${this.statisticsUrl}
                     ></forger-activity-hours>
                     <forger-activity-year
-                        class="stream-widget is-full"
+                        class="widget is-full"
                         .state=${this.state}
                         api-url=${this.daysApiUrl}
                         statistics-url=${this.statisticsUrl}
@@ -184,9 +185,9 @@ export class ActivityStatisticsElement extends LightElement {
         figures: (group: FigureGroup) => TemplateResult,
     ): TemplateResult {
         return html`
-            <div class="stream-statistics" aria-busy=${this.loader.loading ? 'true' : 'false'}>
+            <div class="widget-grid-container live-region" aria-busy=${this.loader.loading ? 'true' : 'false'}>
                 <h2 class="visually-hidden">Key figures</h2>
-                <div class="stream-dashboard">
+                <div class="widget-grid">
                     ${figures('counts')}
                     <forger-activity-exchange
                         .state=${this.state}
@@ -195,7 +196,7 @@ export class ActivityStatisticsElement extends LightElement {
                         changes-url=${this.changesUrl}
                     ></forger-activity-exchange>
                     <forger-activity-timeline
-                        class="stream-widget is-full"
+                        class="widget is-full"
                         .statistics=${statistics}
                         .state=${this.state}
                         api-url=${this.apiUrl}
@@ -203,13 +204,13 @@ export class ActivityStatisticsElement extends LightElement {
                         stream-url=${this.streamUrl}
                     ></forger-activity-timeline>
                     <forger-activity-hours
-                        class="stream-widget is-full"
+                        class="widget is-full"
                         .state=${this.state}
                         api-url=${this.weekHoursApiUrl}
                         statistics-url=${this.statisticsUrl}
                     ></forger-activity-hours>
                     <forger-activity-year
-                        class="stream-widget is-full"
+                        class="widget is-full"
                         .state=${this.state}
                         api-url=${this.daysApiUrl}
                         statistics-url=${this.statisticsUrl}

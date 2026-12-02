@@ -6,10 +6,10 @@
  #}
 {% block summary %}
     {% set total = cards|reduce((sum, group) => sum + group|length, 0) %}
-    <p class="sprint-board-summary" data-board-part="summary">
+    <span data-board-part="summary">
         <strong>{{ total }}</strong>
         {{ total == 1 ? 'open change, by the votes it still needs' : 'open changes, by the votes they still need' }}
-    </p>
+    </span>
 {% endblock %}
 
 {% block columns %}
@@ -24,24 +24,25 @@
     {# A long column shows its first cards, the rest on a click #}
     {% set shown = 12 %}
     {% import '_macros/more.html.twig' as more %}
-    <div class="sprint-board" data-board-part="columns">
+    {% import '_macros/board_state.html.twig' as boardState %}
+    <div class="kanban mt-4" data-board-part="columns">
         {% for group, changes in cards %}
-            <section class="sprint-board-column" aria-labelledby="review-board-column-{{ group }}">
-                <h2 class="sprint-board-column-title" id="review-board-column-{{ group }}">
-                    <span class="overview-legend-swatch review-board-state-{{ group }}" aria-hidden="true"></span>
+            <section class="kanban-column" aria-labelledby="review-board-column-{{ group }}">
+                <h2 class="kanban-column-title" id="review-board-column-{{ group }}">
+                    <span class="legend-swatch board-state-{{ boardState.review(group) }}" aria-hidden="true"></span>
                     {{ titles[group] ?? group }}
-                    <span class="sprint-board-column-count">{{ changes|length }}</span>
+                    <span class="kanban-column-count">{{ changes|length }}</span>
                 </h2>
                 {% if changes is empty %}
-                    <p class="sprint-board-column-empty">Nothing here.</p>
+                    <p class="kanban-column-empty">Nothing here.</p>
                 {% else %}
-                    <ul class="sprint-board-cards">
+                    <ul class="kanban-cards">
                         {% for change in changes|slice(0, shown) %}
                             <li>{% include 'sprint/_review_card.html.twig' with {'change': change} only %}</li>
                         {% endfor %}
                     </ul>
                     {% if changes|length > shown %}
-                        <ul class="sprint-board-cards show-more-rows">
+                        <ul class="kanban-cards show-more-rows">
                             {% for change in changes|slice(shown) %}
                                 <li>{% include 'sprint/_review_card.html.twig' with {'change': change} only %}</li>
                             {% endfor %}

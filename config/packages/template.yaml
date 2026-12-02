@@ -5,5 +5,8 @@ template:
       home: dashboard_index
     menu:
       class: App\Menu\MenuBuilder
+    breadcrumb:
+      enabled: true
+      home_label: 'Dashboard'
     assets:
       encore_entrypoint: app

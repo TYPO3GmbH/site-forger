@@ -18,7 +18,7 @@
 {% block body %}
     <div class="content-section content-section-small">
         <div class="container">
-            <header class="page-intro people-person">
+            <header class="page-intro has-avatar">
                 {{ user_avatar(person ?? null, 96) }}
                 <div>
                     <h1 class="page-intro-title">{{ person.name ?? document.id }}</h1>
@@ -29,8 +29,10 @@
                 </div>
             </header>
 
-            <section class="people-card" aria-labelledby="people-own">
-                <h2 id="people-own" class="people-heading">Own accounts</h2>
+            <section class="info-card mb-4" aria-labelledby="people-own">
+                <div class="section-heading is-small">
+                    <h2 id="people-own" class="section-title">Own accounts</h2>
+                </div>
                 {% include 'management/people/_account.html.twig' with {
                     'document': document,
                     'activity': activity,
@@ -38,26 +40,28 @@
                 } only %}
             </section>
 
-            <section class="people-card" aria-labelledby="people-linked">
-                <h2 id="people-linked" class="people-heading">Linked accounts</h2>
+            <section class="info-card mb-4" aria-labelledby="people-linked">
+                <div class="section-heading is-small">
+                    <h2 id="people-linked" class="section-title">Linked accounts</h2>
+                </div>
                 {% if linked is empty %}
-                    <p class="people-lead">No account is linked to this person.</p>
+                    <p class="text-muted small">No account is linked to this person.</p>
                 {% endif %}
                 {% for entry in linked %}
                     {% set account = entry.link.account %}
-                    <article class="people-linked">
-                        <header class="people-linked-head">
-                            <h3 class="people-linked-title">
+                    <article class="py-3{{ loop.first ? '' : ' border-top' }}">
+                        <header class="d-flex flex-wrap align-items-baseline column-gap-3 row-gap-1 mb-2">
+                            <h3 class="fs-6 fw-semibold mb-0">
                                 {{ entry.document ? entry.document.displayName : account }} <code>{{ account }}</code>
                             </h3>
-                            <span class="people-lead">
+                            <span class="text-muted small">
                                 Linked by {{ entry.link.linkedBy }} on {{ entry.link.linkedAt|date('M j, Y') }}
                             </span>
-                            <form method="post"
+                            <form class="ms-auto" method="post"
                                   action="{{ path('management_people_unlink', {'key': document.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
                                 <input type="hidden" name="account" value="{{ account }}">
-                                <button type="submit" class="btn btn-sm btn-default"
+                                <button type="submit" class="btn btn-xs btn-default"
                                         title="Count {{ account }} as its own person again">Unlink</button>
                             </form>
                         </header>
@@ -68,38 +72,44 @@
                                 'csrfTokenId': csrfTokenId,
                             } only %}
                         {% else %}
-                            <p class="people-none">The index of the users has no document of this account.</p>
+                            <p class="text-muted fst-italic">
+                                The index of the users has no document of this account.
+                            </p>
                         {% endif %}
                     </article>
                 {% endfor %}
 
                 {% if canLink %}
-                    <form class="people-search" method="post"
-                          action="{{ path('management_people_link', {'key': document.id}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
-                        <input type="hidden" name="person" value="">
-                        <forger-person-search
-                            search-url="{{ path('activity_people') }}"
-                            label="Link an account"
-                            placeholder="Link an account by name, username or number"
-                            show-keys
-                            submit
-                        ></forger-person-search>
-                    </form>
+                    <div class="row">
+                        <form class="col-md-8 col-lg-6 mb-4" method="post"
+                              action="{{ path('management_people_link', {'key': document.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+                            <input type="hidden" name="person" value="">
+                            <forger-person-search
+                                search-url="{{ path('activity_people') }}"
+                                label="Link an account"
+                                placeholder="Link an account by name, username or number"
+                                show-keys
+                                submit
+                            ></forger-person-search>
+                        </form>
+                    </div>
                 {% else %}
-                    <form class="people-search" id="people-link" method="post"
-                          action="{{ path('management_people_link_to', {'key': document.id}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
-                        <input type="hidden" name="person" value="">
-                        <forger-person-search
-                            search-url="{{ path('activity_people') }}"
-                            label="Link to a person"
-                            placeholder="Find its person by name or username"
-                            show-keys
-                            submit
-                        ></forger-person-search>
-                    </form>
-                    <p class="people-lead">
+                    <div class="row">
+                        <form class="col-md-8 col-lg-6 mb-4" id="people-link" method="post"
+                              action="{{ path('management_people_link_to', {'key': document.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+                            <input type="hidden" name="person" value="">
+                            <forger-person-search
+                                search-url="{{ path('activity_people') }}"
+                                label="Link to a person"
+                                placeholder="Find its person by name or username"
+                                show-keys
+                                submit
+                            ></forger-person-search>
+                        </form>
+                    </div>
+                    <p class="text-muted small">
                         This account has no TYPO3 username, so it takes no accounts. Link it to its person instead.
                     </p>
                 {% endif %}

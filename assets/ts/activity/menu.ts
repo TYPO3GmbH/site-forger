@@ -19,6 +19,10 @@ export interface MenuOptions {
      */
     icon?: string;
     /**
+     * An avatar in the place of the icon, like the person picked.
+     */
+    avatar?: TemplateResult | typeof nothing;
+    /**
      * Whether the menu has a choice other than its default: the button stands out.
      */
     active?: boolean;
@@ -31,7 +35,11 @@ export interface MenuOptions {
      */
     segment?: boolean;
     /**
-     * A class of the panel, for a panel with its own layout.
+     * A small, light button, for a menu in the head of a chart beside a small switch.
+     */
+    small?: boolean;
+    /**
+     * A size of the panel: "is-wide" or "is-fit".
      */
     panel?: string;
     /**
@@ -44,25 +52,27 @@ export interface MenuOptions {
  * A menu of the activity: a button with the choice made, and a panel that opens below it. All menus of the
  * filter and of the charts are this one, so they look and behave alike. It is a <details>: it opens without the
  * script. <forger-activity-menu> closes it on a click elsewhere, on "Escape" and after a click on a choice with
- * "data-menu-close". A choice without it leaves the menu open, to pick several. See ".stream-menu" in
- * assets/css/module/_stream.scss.
+ * "data-menu-close". A choice without it leaves the menu open, to pick several. See ".details-menu" of the template
+ * bundle.
  */
 export function menu(options: MenuOptions, content: TemplateResult): TemplateResult {
-    const button = options.segment ? 'stream-segment' : 'stream-menu-button';
+    const button = options.segment
+        ? 'toggle-item'
+        : 'details-menu-button' + (options.small ? ' details-menu-button-sm' : '');
 
     return html`
         <forger-activity-menu>
             <details
-                class="stream-menu${options.end ? ' stream-menu-end' : ''}"
+                class="details-menu${options.end ? ' details-menu-end' : ''}"
                 @toggle=${(event: Event) => focusOnOpen(event, options.focus)}
             >
                 <summary class="${button}${options.active ? ' is-active' : ''}" title=${options.title ?? nothing}>
-                    ${options.icon === undefined ? nothing : icon(options.icon)}
+                    ${options.avatar ?? (options.icon === undefined ? nothing : icon(options.icon))}
                     <span>${options.label}</span>
                     ${options.segment ? nothing : icon('actions-chevron-down')}
                 </summary>
                 <div
-                    class="stream-menu-panel${options.panel === undefined ? '' : ` ${options.panel}`}"
+                    class="details-menu-panel${options.panel === undefined ? '' : ` ${options.panel}`}"
                     role="group"
                     aria-label=${options.name}
                 >${content}</div>
@@ -82,7 +92,7 @@ function focusOnOpen(event: Event, selector: string | undefined): void {
  * Closes the menu a choice or a part of its panel is in, like after a form in it was sent.
  */
 export function closeMenu(inside: Element): void {
-    inside.closest('details.stream-menu')?.removeAttribute('open');
+    inside.closest('details.details-menu')?.removeAttribute('open');
 }
 
 /**

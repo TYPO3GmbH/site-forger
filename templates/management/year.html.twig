@@ -20,26 +20,28 @@
  # A row of key figures. Each says its value and how it changed since the window before.
  #}
 {% macro tiles(tiles, compared) %}
-    <div class="stream-tiles stream-widget is-full">
-        {% for tile in tiles %}
-            {% set difference = tile.difference %}
-            {% set title = tile.previous|number_format(0, '.', ',') ~ ' ' ~ compared %}
-            <div class="stream-figure">
-                <span class="stream-figure-label">{{ tile.label }}</span>
-                <span class="stream-figure-line">
-                    <span class="stream-figure-value">{{ tile.value|number_format(0, '.', ',') }}</span>
-                    <span class="stream-figure-delta is-{{ tile.tone }}" title="{{ title }}">
-                        {%- if difference == 0 -%}
-                            {{ icon('actions-minus') }}
-                        {%- else -%}
-                            {{ icon(difference > 0 ? 'actions-arrow-up' : 'actions-arrow-down') }}
-                            {{ difference > 0 ? '+' }}{{ difference|number_format(0, '.', ',') }}
-                        {%- endif -%}
+    <div class="widget is-full">
+        <div class="stat-tiles stat-tiles-5">
+            {% for tile in tiles %}
+                {% set difference = tile.difference %}
+                {% set title = tile.previous|number_format(0, '.', ',') ~ ' ' ~ compared %}
+                <div class="stat-tile">
+                    <span class="stat-tile-label">{{ tile.label }}</span>
+                    <span class="stat-tile-line">
+                        <span class="stat-tile-value">{{ tile.value|number_format(0, '.', ',') }}</span>
+                        <span class="stat-tile-delta is-{{ tile.tone }}" title="{{ title }}">
+                            {%- if difference == 0 -%}
+                                {{ icon('actions-minus') }}
+                            {%- else -%}
+                                {{ icon(difference > 0 ? 'actions-arrow-up' : 'actions-arrow-down') }}
+                                {{ difference > 0 ? '+' }}{{ difference|number_format(0, '.', ',') }}
+                            {%- endif -%}
+                        </span>
                     </span>
-                </span>
-                <span class="year-report-hint">{{ tile.description }}</span>
-            </div>
-        {% endfor %}
+                    <span class="stat-tile-note">{{ tile.description }}</span>
+                </div>
+            {% endfor %}
+        </div>
     </div>
 {% endmacro %}
 
@@ -48,25 +50,25 @@
  # has no bar of the year.
  #}
 {% macro months(bars, year, before) %}
-    <ul class="stream-legend">
-        <li><span class="stream-legend-swatch" style="background: var(--stream-year-0)"></span>{{ year }}</li>
-        <li><span class="stream-legend-swatch" style="background: var(--stream-year-2)"></span>{{ before }}</li>
+    <ul class="chart-legend">
+        <li><span class="chart-legend-swatch is-current"></span>{{ year }}</li>
+        <li><span class="chart-legend-swatch is-previous"></span>{{ before }}</li>
     </ul>
-    <div class="year-chart-frame">
-        <span class="year-chart-max" aria-hidden="true">{{ bars.maximum|number_format(0, '.', ',') }}</span>
-        <ol class="year-chart">
+    <div class="column-chart-frame">
+        <span class="column-chart-max" aria-hidden="true">{{ bars.maximum|number_format(0, '.', ',') }}</span>
+        <ol class="column-pairs">
             {% for month in bars.months %}
                 {% set now = month.value is null
                     ? 'still to come'
                     : month.value|number_format(0, '.', ',') ~ ' in ' ~ year %}
                 {% set text = month.month ~ ': ' ~ now ~ ', '
                     ~ month.previous|number_format(0, '.', ',') ~ ' in ' ~ before %}
-                <li class="year-chart-month" title="{{ text }}">
-                    <span class="year-chart-bars" aria-hidden="true">
-                        <span class="year-chart-bar" style="height: {{ month.height }}%"></span>
-                        <span class="year-chart-bar is-previous" style="height: {{ month.previousHeight }}%"></span>
+                <li class="column-pairs-period" title="{{ text }}">
+                    <span class="column-pairs-bars" aria-hidden="true">
+                        <span class="column-pairs-bar" style="height: {{ month.height }}%"></span>
+                        <span class="column-pairs-bar is-previous" style="height: {{ month.previousHeight }}%"></span>
                     </span>
-                    <span class="year-chart-label" aria-hidden="true">{{ month.month }}</span>
+                    <span class="column-pairs-label" aria-hidden="true">{{ month.month }}</span>
                     <span class="visually-hidden">{{ text }}</span>
                 </li>
             {% endfor %}
@@ -79,8 +81,8 @@
  #}
 {% macro bar(value, maximum, channel) %}
     {% set share = maximum > 0 ? (value / maximum * 100)|round(1) : 0 %}
-    <td class="year-bar-cell" aria-hidden="true">
-        <span class="year-bar is-{{ channel }}" style="width: {{ share }}%"></span>
+    <td class="is-bar" aria-hidden="true">
+        <span class="meter-bar meter-bar-{{ channel == 'forge' ? 'orange' : 'blue' }}" style="width: {{ share }}%"></span>
     </td>
 {% endmacro %}
 
@@ -104,7 +106,7 @@
         'from': window.from|date('Y-m-d', false),
         'to': window.last|date('Y-m-d', false),
     }) %}
-    <div class="content-section content-section-small overview year-report">
+    <div class="content-section content-section-small overview">
         <div class="container">
             <header class="page-intro">
                 <h1 class="page-intro-title">TYPO3 in {{ year }}</h1>
@@ -116,46 +118,44 @@
                 </p>
             </header>
 
-            <div class="year-report-toolbar">
-                <nav class="stream-segmented" aria-label="Year">
-                    {% if years.newer %}
-                        <a class="stream-segment" href="{{ path('management_year', {'year': years.newer}) }}"
-                           title="Newer years" aria-label="Newer years">{{ icon('actions-arrow-left') }}</a>
-                    {% endif %}
-                    {% for item in years.shown %}
-                        {% set active = item == year %}
-                        <a class="stream-segment{{ active ? ' is-active' }}"
-                           href="{{ path('management_year', {'year': item}) }}"
-                           {%- if active %} aria-current="true"{% endif %}>
-                            {{- item -}}
-                        </a>
-                    {% endfor %}
-                    {% if years.older %}
-                        <a class="stream-segment" href="{{ path('management_year', {'year': years.older}) }}"
-                           title="Older years" aria-label="Older years">{{ icon('actions-arrow-right') }}</a>
-                    {% endif %}
-                </nav>
-            </div>
+            <nav class="toggle-group toggle-group-page toggle-group-sm mb-4" aria-label="Year">
+                {% if years.newer %}
+                    <a class="toggle-item" href="{{ path('management_year', {'year': years.newer}) }}"
+                       title="Newer years" aria-label="Newer years">{{ icon('actions-arrow-left') }}</a>
+                {% endif %}
+                {% for item in years.shown %}
+                    {% set active = item == year %}
+                    <a class="toggle-item{{ active ? ' is-active' }}"
+                       href="{{ path('management_year', {'year': item}) }}"
+                       {%- if active %} aria-current="true"{% endif %}>
+                        {{- item -}}
+                    </a>
+                {% endfor %}
+                {% if years.older %}
+                    <a class="toggle-item" href="{{ path('management_year', {'year': years.older}) }}"
+                       title="Older years" aria-label="Older years">{{ icon('actions-arrow-right') }}</a>
+                {% endif %}
+            </nav>
 
-            <div class="stream-statistics">
-                {{ section.heading(
-                    'Changes in the Core',
-                    'year-changes',
-                    'The changes merged in Gerrit. A fix merged into main and two versions counts three times, '
-                        ~ 'on main once.',
-                ) }}
-                <div class="stream-dashboard">
+            {{ section.heading(
+                'Changes in the Core',
+                'year-changes',
+                'The changes merged in Gerrit. A fix merged into main and two versions counts three times, '
+                    ~ 'on main once.',
+            ) }}
+            <div class="widget-grid-container mb-3">
+                <div class="widget-grid">
                     {{ year_report.tiles(tiles.changes, compared) }}
-                    <section class="stream-chart stream-widget is-full" aria-labelledby="year-change-months">
-                        <h3 class="stream-chart-title" id="year-change-months">Merged per month</h3>
+                    <section class="chart-card widget is-full" aria-labelledby="year-change-months">
+                        <h3 class="chart-card-title" id="year-change-months">Merged per month</h3>
                         {{ year_report.months(changeMonths, year, year - 1) }}
                     </section>
-                    <section class="stream-chart stream-widget is-l" aria-labelledby="year-change-types">
-                        <h3 class="stream-chart-title" id="year-change-types">By type</h3>
-                        <p class="stream-chart-note">
+                    <section class="chart-card widget is-l" aria-labelledby="year-change-types">
+                        <h3 class="chart-card-title" id="year-change-types">By type</h3>
+                        <p class="chart-card-note">
                             By the tags of the subject. A breaking change "[!!!]" has a type, too.
                         </p>
-                        <div class="year-report-table">
+                        <div class="count-table-scroll">
                             <table class="count-table">
                                 <thead>
                                     <tr>
@@ -163,7 +163,7 @@
                                         <th scope="col" class="is-count">Main</th>
                                         <th scope="col" class="is-count">Backports</th>
                                         <th scope="col" class="is-count is-total">All</th>
-                                        <th scope="col" class="year-bar-cell"><span class="visually-hidden">Share</span></th>
+                                        <th scope="col" class="is-bar"><span class="visually-hidden">Share</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -181,15 +181,15 @@
                             </table>
                         </div>
                     </section>
-                    <section class="stream-chart stream-widget is-l" aria-labelledby="year-change-branches">
-                        <h3 class="stream-chart-title" id="year-change-branches">By branch</h3>
-                        <div class="year-report-table">
+                    <section class="chart-card widget is-l" aria-labelledby="year-change-branches">
+                        <h3 class="chart-card-title" id="year-change-branches">By branch</h3>
+                        <div class="count-table-scroll">
                             <table class="count-table">
                                 <thead>
                                     <tr>
                                         <th scope="col">Branch</th>
                                         <th scope="col" class="is-count">Merged</th>
-                                        <th scope="col" class="year-bar-cell"><span class="visually-hidden">Share</span></th>
+                                        <th scope="col" class="is-bar"><span class="visually-hidden">Share</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -209,24 +209,26 @@
                     {{ year_report.tiles(tiles.lines, compared) }}
                     {{ year_report.tiles(tiles.reviews, compared) }}
                 </div>
+            </div>
 
-                {{ section.heading('Issues', 'year-issues', 'The issues of the TYPO3 Core on Forge.') }}
-                <div class="stream-dashboard">
+            {{ section.heading('Issues', 'year-issues', 'The issues of the TYPO3 Core on Forge.') }}
+            <div class="widget-grid-container mb-3">
+                <div class="widget-grid">
                     {{ year_report.tiles(tiles.issues, compared) }}
-                    <section class="stream-chart stream-widget is-l" aria-labelledby="year-issue-months">
-                        <h3 class="stream-chart-title" id="year-issue-months">Created per month</h3>
+                    <section class="chart-card widget is-l" aria-labelledby="year-issue-months">
+                        <h3 class="chart-card-title" id="year-issue-months">Created per month</h3>
                         {{ year_report.months(issueMonths, year, year - 1) }}
                     </section>
-                    <section class="stream-chart stream-widget is-l" aria-labelledby="year-issue-trackers">
-                        <h3 class="stream-chart-title" id="year-issue-trackers">Created by tracker</h3>
-                        <div class="year-report-table">
+                    <section class="chart-card widget is-l" aria-labelledby="year-issue-trackers">
+                        <h3 class="chart-card-title" id="year-issue-trackers">Created by tracker</h3>
+                        <div class="count-table-scroll">
                             <table class="count-table">
                                 <thead>
                                     <tr>
                                         <th scope="col">Tracker</th>
                                         <th scope="col" class="is-count">{{ year }}</th>
                                         <th scope="col" class="is-count">{{ year - 1 }}</th>
-                                        <th scope="col" class="year-bar-cell"><span class="visually-hidden">Share</span></th>
+                                        <th scope="col" class="is-bar"><span class="visually-hidden">Share</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -247,14 +249,16 @@
                         </div>
                     </section>
                 </div>
+            </div>
 
-                {{ section.heading(
-                    'Contributors',
-                    'year-people',
-                    'The people active on Forge and in Gerrit, without the tools.',
-                    {'url': leaderboard, 'label': 'Leaderboard of ' ~ year},
-                ) }}
-                <div class="stream-dashboard">
+            {{ section.heading(
+                'Contributors',
+                'year-people',
+                'The people active on Forge and in Gerrit, without the tools.',
+                {'url': leaderboard, 'label': 'Leaderboard of ' ~ year},
+            ) }}
+            <div class="widget-grid-container mb-3">
+                <div class="widget-grid">
                     {{ year_report.tiles(tiles.people, compared) }}
                     {% if mostActive is not empty %}
                         {% set columns = {
@@ -265,22 +269,22 @@
                             'Comments': constant('App\\Enum\\StreamFigureEnum::ISSUE_COMMENTS'),
                         } %}
                         {% set mostEvents = mostActive|first.events %}
-                        <section class="stream-chart stream-widget is-full" aria-labelledby="year-most-active">
-                            <h3 class="stream-chart-title" id="year-most-active">
+                        <section class="chart-card widget is-full" aria-labelledby="year-most-active">
+                            <h3 class="chart-card-title" id="year-most-active">
                                 The {{ mostActive|length }} most active people
                             </h3>
-                            <p class="stream-chart-note">
+                            <p class="chart-card-note">
                                 By their events on Forge and in Gerrit, as the leaderboard counts them. The lines are
                                 those of their changes merged.
                             </p>
-                            <div class="year-report-table year-people-table">
+                            <div class="count-table-scroll has-many-counts">
                                 <table class="count-table">
                                     <thead>
                                         <tr>
                                             <th scope="col" class="is-count">#</th>
                                             <th scope="col">Person</th>
                                             <th scope="col" class="is-count">Events</th>
-                                            <th scope="col" class="year-bar-cell">
+                                            <th scope="col" class="is-bar">
                                                 <span class="visually-hidden">Share</span>
                                             </th>
                                             {% for label, figure in columns %}
@@ -297,14 +301,14 @@
                                             <tr>
                                                 <td class="is-count">{{ row.rank }}</td>
                                                 <th scope="row">
-                                                    <a class="leaderboard-person"
+                                                    <a class="identity"
                                                        href="{{ path('activity_index', {'person': person.key}) }}"
                                                        title="The activity of {{ person.name }}">
                                                         {% if person.avatar %}
                                                             <img class="avatar" src="{{ person.avatar }}" width="24"
                                                                  height="24" alt="" loading="lazy">
                                                         {% endif %}
-                                                        <span>{{ person.name }}</span>
+                                                        <span class="identity-name">{{ person.name }}</span>
                                                     </a>
                                                 </th>
                                                 <td class="is-count">{{ year_report.count(row.events) }}</td>
@@ -321,18 +325,18 @@
                             </div>
                         </section>
                     {% endif %}
-                    <section class="stream-chart stream-widget is-full" aria-labelledby="year-week-hours">
-                        <h3 class="stream-chart-title" id="year-week-hours">When people are active</h3>
+                    <section class="chart-card widget is-full" aria-labelledby="year-week-hours">
+                        <h3 class="chart-card-title" id="year-week-hours">When people are active</h3>
                         {% set busiest = weekHours.busiest %}
                         {% if busiest %}
-                            <p class="stream-chart-note">
+                            <p class="chart-card-note">
                                 Most active on {{ busiest.weekday }} from {{ busiest.hour }}:00 to
                                 {{ busiest.hour + 1 }}:00. {{ weekHours.weekendShare }} % of the activity is on
                                 the weekend. The hours count in {{ window.from|date('T', false) }}, without the tools.
                             </p>
                         {% endif %}
-                        <div class="year-heatmap">
-                            <table class="stream-heatmap" aria-label="Events per weekday and hour">
+                        <div class="heatmap-scroll">
+                            <table class="heatmap" aria-label="Events per weekday and hour">
                                 <thead>
                                     <tr>
                                         <td></td>
@@ -354,7 +358,7 @@
                                                 {%- set hours = hour ~ ':00–' ~ (hour + 1) ~ ':00' -%}
                                                 {%- set level = weekHours.level(count) -%}
                                                 {%- set title = name ~ ' ' ~ hours ~ ': ' ~ count|number_format %}
-                                                <td class="stream-heat-{{ level }}" title="{{ title }}">
+                                                <td class="heatmap-{{ level }}" title="{{ title }}">
                                                     <span class="visually-hidden">{{ count }}</span>
                                                 </td>
                                             {% endfor %}
@@ -363,17 +367,17 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="stream-heatmap-legend" aria-hidden="true">
+                        <p class="heatmap-legend" aria-hidden="true">
                             Fewer
                             {% for step in 0..constant('App\\Stream\\StreamHeatmap::LEVELS') %}
-                                <span class="stream-heatmap-swatch stream-heat-{{ step }}"></span>
+                                <span class="heatmap-swatch heatmap-{{ step }}"></span>
                             {% endfor %}
                             More
                         </p>
                     </section>
-                    <section class="stream-chart stream-widget is-l" aria-labelledby="year-newcomers">
-                        <h3 class="stream-chart-title" id="year-newcomers">Firsts of new people</h3>
-                        <div class="year-report-table">
+                    <section class="chart-card widget is-l" aria-labelledby="year-newcomers">
+                        <h3 class="chart-card-title" id="year-newcomers">Firsts of new people</h3>
+                        <div class="count-table-scroll">
                             <table class="count-table">
                                 <thead>
                                     <tr>
@@ -396,10 +400,10 @@
                             </table>
                         </div>
                     </section>
-                    <section class="stream-chart stream-widget is-l" aria-labelledby="year-carriers">
-                        <h3 class="stream-chart-title" id="year-carriers">Who carries the review</h3>
-                        <p class="stream-chart-note">The fewest people who together did half of the work.</p>
-                        <div class="year-report-table">
+                    <section class="chart-card widget is-l" aria-labelledby="year-carriers">
+                        <h3 class="chart-card-title" id="year-carriers">Who carries the review</h3>
+                        <p class="chart-card-note">The fewest people who together did half of the work.</p>
+                        <div class="count-table-scroll">
                             <table class="count-table">
                                 <thead>
                                     <tr>
@@ -422,21 +426,23 @@
                         </div>
                     </section>
                 </div>
+            </div>
 
-                {{ section.heading(
-                    'Security',
-                    'year-security',
-                    'The security advisories of the TYPO3 Core, by the trailers "Security-Bulletin" and '
-                        ~ '"Security-References" of the security changes.',
-                ) }}
-                <div class="stream-dashboard">
+            {{ section.heading(
+                'Security',
+                'year-security',
+                'The security advisories of the TYPO3 Core, by the trailers "Security-Bulletin" and '
+                    ~ '"Security-References" of the security changes.',
+            ) }}
+            <div class="widget-grid-container mb-3">
+                <div class="widget-grid">
                     {{ year_report.tiles(tiles.security, compared) }}
-                    <section class="stream-chart stream-widget is-full" aria-labelledby="year-advisories">
-                        <h3 class="stream-chart-title" id="year-advisories">Every advisory</h3>
+                    <section class="chart-card widget is-full" aria-labelledby="year-advisories">
+                        <h3 class="chart-card-title" id="year-advisories">Every advisory</h3>
                         {% if report.advisories is empty %}
-                            <p class="stream-chart-note">No advisory in {{ year }}.</p>
+                            <p class="chart-card-note">No advisory in {{ year }}.</p>
                         {% else %}
-                            <div class="year-report-table">
+                            <div class="count-table-scroll">
                                 <table class="count-table">
                                     <thead>
                                         <tr>
@@ -455,7 +461,7 @@
                                                         {{- advisory.id -}}
                                                     </a>
                                                 </th>
-                                                <td class="year-report-title">{{ advisory.title }}</td>
+                                                <td class="is-text">{{ advisory.title }}</td>
                                                 <td>{{ advisory.branches|join(', ') }}</td>
                                                 <td>{{ advisory.cves|join(', ') }}</td>
                                                 <td>{{ advisory.date|date('M j, Y', false) }}</td>
@@ -467,89 +473,91 @@
                         {% endif %}
                     </section>
                 </div>
+            </div>
 
-                {{ section.heading(
-                    'Releases',
-                    'year-releases',
-                    'The releases of the TYPO3 Core with their release notes on get.typo3.org.',
-                ) }}
-                <div class="stream-dashboard">
+            {{ section.heading(
+                'Releases',
+                'year-releases',
+                'The releases of the TYPO3 Core with their release notes on get.typo3.org.',
+            ) }}
+            <div class="widget-grid-container mb-3">
+                <div class="widget-grid">
                     {{ year_report.tiles(tiles.releases, compared) }}
                     {% if report.releasesCheckedOn is null %}
-                        <p class="stream-widget is-full year-report-source">
+                        <p class="widget is-full d-flex gap-2 align-items-center m-0 small">
                             {{ icon('actions-info-circle') }}
                             get.typo3.org has not answered yet: the releases are those of the release changes in
                             Gerrit, without LTS and ELTS. The job "Update releases" asks get.typo3.org every hour.
                         </p>
                     {% elseif releasesOutdated %}
-                        <p class="stream-widget is-full year-report-source">
+                        <p class="widget is-full d-flex gap-2 align-items-center m-0 small">
                             {{ icon('actions-exclamation-triangle') }}
                             get.typo3.org last answered on {{ report.releasesCheckedOn|date('M j, Y, H:i', false) }}.
                             The releases are those of that answer.
                         </p>
                     {% endif %}
                     {% if report.releases is empty %}
-                        <p class="stream-widget is-full stream-chart-note">No release in {{ year }}.</p>
+                        <p class="widget is-full chart-card-note">No release in {{ year }}.</p>
                     {% else %}
-                        <ul class="stream-legend stream-widget is-full year-release-legend">
-                            <li><span class="year-timeline-key is-sprint"></span>Sprint</li>
-                            <li><span class="year-timeline-key is-patch"></span>Patch</li>
-                            <li><span class="year-timeline-key is-patch is-elts"></span>ELTS</li>
-                            <li><span class="year-timeline-key is-patch is-security"></span>With security fixes</li>
+                        <ul class="chart-legend widget is-full mb-0">
+                            <li><span class="release-timeline-key is-sprint"></span>Sprint</li>
+                            <li><span class="release-timeline-key is-patch"></span>Patch</li>
+                            <li><span class="release-timeline-key is-patch is-elts"></span>ELTS</li>
+                            <li><span class="release-timeline-key is-patch is-security"></span>With security fixes</li>
                             <li>Each release leads to its release notes on get.typo3.org.</li>
                         </ul>
                         {% for major in report.releaseMajors %}
                             {% set latest = major.latest %}
                             {% set headingId = 'year-version-' ~ major.major|replace({'.': '-'}) %}
-                            <section class="stream-chart stream-widget is-m year-version"
+                            <section class="chart-card release-timeline-card widget is-m"
                                      aria-labelledby="{{ headingId }}">
-                                <header class="year-version-header">
-                                    <h3 class="stream-chart-title" id="{{ headingId }}">
+                                <header class="chart-card-header">
+                                    <h3 class="chart-card-title" id="{{ headingId }}">
                                         TYPO3 {{ major.major }}
                                     </h3>
                                     {% if major.eltsOnly %}
-                                        <span class="year-version-badge is-elts">ELTS</span>
+                                        <span class="release-timeline-badge is-elts">ELTS</span>
                                     {% elseif major.ltsVersion %}
-                                        <span class="year-version-badge is-lts">LTS {{ major.ltsVersion }}</span>
+                                        <span class="release-timeline-badge is-lts">LTS {{ major.ltsVersion }}</span>
                                     {% endif %}
                                 </header>
-                                <dl class="year-version-figures">
+                                <dl class="release-timeline-figures">
                                     <div>
-                                        <dt class="stream-figure-label">Releases</dt>
-                                        <dd class="stream-figure-value">{{ major.releases|length }}</dd>
+                                        <dt>Releases</dt>
+                                        <dd>{{ major.releases|length }}</dd>
                                     </div>
                                     <div>
-                                        <dt class="stream-figure-label">Security</dt>
-                                        <dd class="stream-figure-value">{{ major.securityCount }}</dd>
+                                        <dt>Security</dt>
+                                        <dd>{{ major.securityCount }}</dd>
                                     </div>
                                     <div>
-                                        <dt class="stream-figure-label">ELTS</dt>
-                                        <dd class="stream-figure-value">{{ major.eltsCount }}</dd>
+                                        <dt>ELTS</dt>
+                                        <dd>{{ major.eltsCount }}</dd>
                                     </div>
                                 </dl>
-                                <div class="year-version-lines">
-                                    <div class="year-timeline-row year-timeline-months" aria-hidden="true">
-                                        <span class="year-timeline-version"></span>
-                                        <span class="year-timeline-track">
+                                <div class="release-timeline-lines">
+                                    <div class="release-timeline-row release-timeline-months" aria-hidden="true">
+                                        <span class="release-timeline-version"></span>
+                                        <span class="release-timeline-track">
                                             {% for month in changeMonths.months %}
                                                 <span>{{ month.month|first }}</span>
                                             {% endfor %}
                                         </span>
                                     </div>
                                     {% for version, releases in major.minorVersions %}
-                                        <div class="year-timeline-row">
-                                            <span class="year-timeline-version">
+                                        <div class="release-timeline-row">
+                                            <span class="release-timeline-version">
                                                 {{- version -}}
-                                                <small class="year-timeline-lts">{{ releases|length }}</small>
+                                                <small>{{ releases|length }}</small>
                                             </span>
-                                            <ol class="year-timeline-track">
+                                            <ol class="release-timeline-track">
                                                 {% for release in releases %}
                                                     {% set text = release.version ~ ', ' ~ release.type.label
                                                         ~ (release.lts ? ', LTS' : '')
                                                         ~ (release.elts ? ', ELTS' : '')
                                                         ~ ', ' ~ release.date|date('M j, Y', false)
                                                         ~ (release.security ? ', with security fixes' : '') %}
-                                                    <li class="year-timeline-release is-{{ release.type.name|lower }}
+                                                    <li class="release-timeline-release is-{{ release.type.name|lower }}
                                                         {{- release.elts ? ' is-elts' -}}
                                                         {{- release.security ? ' is-security' }}"
                                                         style="left: {{ release.positionInYear }}%">
@@ -564,7 +572,7 @@
                                     {% endfor %}
                                 </div>
                                 {% if latest %}
-                                    <p class="year-version-latest">
+                                    <p class="release-timeline-latest">
                                         Latest:
                                         <a href="{{ latest.notesUrl }}" rel="noopener" target="_blank">
                                             {{- latest.version -}}

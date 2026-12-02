@@ -18,7 +18,7 @@
        again: frames of the template bundle. The class "overview" in each sets the colors of the cards, see
        assets/css/module/_dashboard.scss #}
     {% frame %}
-        <section class="overview" aria-labelledby="get-involved-title">
+        <section aria-labelledby="get-involved-title">
             <div class="hero-layout">
                 <div class="hero">
                     <h1 class="hero-title" id="get-involved-title">Help build TYPO3</h1>
@@ -40,7 +40,7 @@
                     </p>
                 </div>
                 {% if people is not empty %}
-                    {# Each face in a place of its own, see _get-involved.scss, and leads to the change of the person #}
+                    {# Each face in a place of its own,, and leads to the change of the person #}
                     <figure class="hero-people">
                         <ul class="hero-people-faces">
                             {% for mergePerson in people %}
@@ -60,9 +60,9 @@
     {% endframe %}
 
     {% frame with {'color': 'white'} %}
-        <section class="overview" aria-labelledby="get-involved-steps">
+        <section aria-labelledby="get-involved-steps">
             {{ section.heading('Your first contribution in four steps', 'get-involved-steps') }}
-            <ol class="get-involved-steps">
+            <ol class="step-cards">
                 {{ _self.step(
                     1,
                     'Get your account',
@@ -97,13 +97,13 @@
     {% endframe %}
 
     {% frame %}
-        <section class="overview" aria-labelledby="get-involved-tasks">
+        <section aria-labelledby="get-involved-tasks">
             {{ section.heading(
                 'What do you want to do?',
                 'get-involved-tasks',
                 'Your first contribution does not have to be code. A good test counts just as much.',
             ) }}
-            <div class="task-cards">
+            <div class="info-cards">
                 {% include 'get_involved/_task.html.twig' with {
                     'id': 'get-involved-reviews',
                     'icon': 'actions-eye',
@@ -157,7 +157,7 @@
  #}
 {% macro step(number, title, text, url, action) %}
     {% set external = url starts with 'http' %}
-    <li class="info-card get-involved-step">
+    <li class="info-card">
         <span class="info-card-tile is-number" aria-hidden="true">{{ number }}</span>
         <h3 class="info-card-title">{{ title }}</h3>
         <p class="info-card-text">{{ text }}</p>
