@@ -8526,16 +8526,16 @@
         },
         {
             "name": "t3g/symfony-template-bundle",
-            "version": "8.0.1",
+            "version": "8.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3GmbH/symfony-template-bundle.git",
-                "reference": "6f7a7f9cd4e217c7c8420574a4d41efa94877442"
+                "reference": "b4db25e01f24a7471f09f9d2680183dba49d6e31"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/6f7a7f9cd4e217c7c8420574a4d41efa94877442",
-                "reference": "6f7a7f9cd4e217c7c8420574a4d41efa94877442",
+                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/b4db25e01f24a7471f09f9d2680183dba49d6e31",
+                "reference": "b4db25e01f24a7471f09f9d2680183dba49d6e31",
                 "shasum": ""
             },
             "require": {
@@ -8590,9 +8590,9 @@
             ],
             "support": {
                 "issues": "https://github.com/TYPO3GmbH/symfony-template-bundle/issues",
-                "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/8.0.1"
+                "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/8.0.2"
             },
-            "time": "2026-12-02T14:33:32+00:00"
+            "time": "2026-12-02T21:37:04+00:00"
         },
         {
             "name": "tecnickcom/tc-lib-barcode",

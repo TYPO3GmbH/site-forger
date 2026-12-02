@@ -344,7 +344,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('<input type="hidden" name="person" value="forge:5">', $html);
         self::assertStringNotContainsString('<forger-activity-stream', $html);
         self::assertStringNotContainsString('Needs help', $html);
-        self::assertStringContainsString('<a href="/my/following">Following</a>', $trail);
+        self::assertStringContainsString('<a href="/my/following" title="Following">Following</a>', $trail);
         self::assertStringContainsString('aria-current="page">People you follow</li>', $trail);
     }
 
@@ -1371,7 +1371,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         )->render();
 
         self::assertStringContainsString('<nav class="breadcrumb-nav" aria-label="Breadcrumb">', $html);
-        self::assertStringContainsString('<li class="breadcrumb-item"><a href="/issue/91089">#91089</a></li>', $html);
+        self::assertStringContainsString('<li class="breadcrumb-item"><a href="/issue/91089" title="#91089">#91089</a></li>', $html);
         self::assertStringContainsString('<li class="breadcrumb-item active" aria-current="page">Possible duplicates</li>', $html);
     }
 
@@ -1558,9 +1558,9 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $change = $this->twig->load('change/show.html.twig')->renderBlock('breadcrumb', ['change' => Change::fromDocument(self::CHANGE)]);
         $issue = $this->twig->load('issue/duplicates.html.twig')->renderBlock('breadcrumb', ['issue' => Issue::fromDocument(self::ISSUE)]);
 
-        self::assertStringContainsString('<a href="/search/changes">Reviews</a>', $change);
+        self::assertStringContainsString('<a href="/search/changes" title="Reviews">Reviews</a>', $change);
         self::assertStringContainsString('aria-current="page">Change 81234</li>', $change);
-        self::assertStringContainsString('<a href="/issue/91089">#91089</a>', $issue);
+        self::assertStringContainsString('<a href="/issue/91089" title="#91089">#91089</a>', $issue);
     }
 
     public function testTheHelpListsTheSizesOfTheEnum(): void
