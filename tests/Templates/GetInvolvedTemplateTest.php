@@ -65,11 +65,11 @@ final class GetInvolvedTemplateTest extends KernelTestCase
         // Each item shows its state below its title
         self::assertStringContainsString('Tidy up</span>', $html);
         // In the size for narrow cards
-        self::assertStringContainsString('class="overview-list-item kind-change is-xs"', $html);
-        self::assertStringContainsString('class="overview-list-item kind-issue is-xs"', $html);
-        self::assertStringContainsString('status-pill-new', $html);
+        self::assertStringContainsString('class="row-list-item row-accent-blue is-compact"', $html);
+        self::assertStringContainsString('class="row-list-item row-accent-orange is-compact"', $html);
+        self::assertStringContainsString('status-danger', $html);
         // The card is about the good first issues, its rows do not repeat the mark
-        self::assertStringNotContainsString('status-pill-mark-good-first-issue', $html);
+        self::assertStringNotContainsString('title="Easy to start with, and nobody works on it yet"', $html);
         self::assertStringContainsString('href="/reviews/ready?filters%5Bsize%5D%5BEasy%5D=true"', $html);
         self::assertStringContainsString(
             'href="/search?filters%5Bmarked_as%5D%5BGood_first_issue%5D=true&amp;sort=updated"',
@@ -89,7 +89,7 @@ final class GetInvolvedTemplateTest extends KernelTestCase
         // The step to a task leads to the lists on the same page, without a new tab
         self::assertMatchesRegularExpression('~href="#get-involved-tasks"\\s*>~', $html);
         self::assertStringContainsString('id="get-involved-tasks"', $html);
-        self::assertSame(4, substr_count($html, 'class="info-card get-involved-step"'));
+        self::assertSame(4, substr_count($html, '<li class="info-card">'));
         // The people of the last merges, by their face, the address for the avatar only
         // Each face leads to the change of the person and says what the person did
         self::assertStringContainsString('<li class="hero-face hero-face-1">', $html);

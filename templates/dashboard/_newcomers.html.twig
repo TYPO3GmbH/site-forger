@@ -3,16 +3,17 @@
  # to help where they wait. The element loads them with the API, see assets/ts/activity/newcomers.ts. The page of
  # statistics has all of them.
  #}
-<section class="overview-list" aria-labelledby="overview-newcomers-title">
-    <header class="overview-list-header">
+<section class="panel-card" aria-labelledby="overview-newcomers-title">
+    <header class="panel-card-head">
         <h2
-            class="overview-list-title"
+            class="panel-card-title"
             id="overview-newcomers-title"
             title="Their first issue, change or merge in the last 30 days"
         >New contributors</h2>
-        <a class="overview-list-all" href="{{ path('dashboard_statistics', {'range': '30d'}) }}">Show all</a>
+        <a class="panel-card-action" href="{{ path('dashboard_statistics', {'range': '30d'}) }}">Show all</a>
     </header>
     <forger-activity-newcomers
+        class="panel-card-body"
         api-url="{{ path('api_v1_activity_newcomers') }}"
         stream-url="{{ path('activity_index') }}"
         range="30d"

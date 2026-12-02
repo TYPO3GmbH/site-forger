@@ -31,12 +31,15 @@ final class ReviewTypeEnumTest extends TestCase
 
     public function testEverySeverityHasAStyle(): void
     {
-        $bundle = implode('', array_map('file_get_contents', glob(__DIR__ . '/../../vendor/t3g/symfony-template-bundle/src/Resources/public/app.*.css') ?: []));
-        $tags = (string) file_get_contents(__DIR__ . '/../../assets/css/module/_tags.scss');
+        $files = glob(__DIR__ . '/../../vendor/t3g/symfony-template-bundle/src/Resources/public/app.*.css') ?: [];
+        $bundle = implode('', array_map('file_get_contents', $files));
         foreach (ReviewTypeEnum::cases() as $type) {
-            self::assertStringContainsString('.review-type-' . $type->severity() . '{', $bundle, $type->name . ' has no card style');
             if ('default' !== $type->severity()) {
-                self::assertMatchesRegularExpression('/\\.tag-label-' . preg_quote($type->severity(), '/') . '[\\s,{]/', $tags, $type->name . ' has no tag style');
+                self::assertStringContainsString(
+                    '.tag-label-' . $type->severity(),
+                    $bundle,
+                    $type->name . ' has no tag style',
+                );
             }
         }
     }

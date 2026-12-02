@@ -6,13 +6,23 @@
 
     Parameters: id (unique on the page), filter (the key in "filters[...]"), url, label
 #}
-<div class="person-search js-person-search" data-filter="{{ filter }}" data-url="{{ url }}">
+<div class="search-field js-person-search" data-filter="{{ filter }}" data-url="{{ url }}">
     <label class="visually-hidden" for="{{ id }}">{{ label }}</label>
-    <div class="person-search-field">
-        <span class="person-search-icon" aria-hidden="true">{{ icon('actions-search') }}</span>
-        <input type="search" id="{{ id }}" class="form-control form-control-sm person-search-input" placeholder="{{ label }}" autocomplete="off" spellcheck="false"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-results">
+    <div class="search-field-box">
+        <span class="search-field-icon" aria-hidden="true">{{ icon('actions-search') }}</span>
+        <input
+            type="search"
+            id="{{ id }}"
+            class="form-control form-control-sm search-field-input"
+            placeholder="{{ label }}"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="{{ id }}-results"
+        >
     </div>
-    <ul class="person-search-results" id="{{ id }}-results" role="listbox" aria-label="{{ label }}" hidden></ul>
-    <p class="person-search-message" aria-live="polite" hidden></p>
+    <ul class="search-field-results" id="{{ id }}-results" role="listbox" aria-label="{{ label }}" hidden></ul>
+    <p class="search-field-message" aria-live="polite" hidden></p>
 </div>

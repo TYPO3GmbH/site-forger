@@ -11,21 +11,21 @@
     : type starts with 'video/' ? 'actions-file-video'
     : type starts with 'text/' ? 'actions-file-text'
     : 'actions-file' %}
-<a class="overview-list-item" href="{{ file.url }}" target="_blank" rel="noopener"
+<a class="row-list-item" href="{{ file.url }}" target="_blank" rel="noopener"
    title="{{ file.description ?: file.filename }}">
-    <span class="overview-list-item-main">
-        <span class="overview-list-item-title">
-            {#- -#}<span class="overview-list-item-id" title="{{ type ?: 'File' }}">{{ icon(fileIcon) }}</span>
+    <span class="row-list-main">
+        <span class="row-list-title">
+            {#- -#}<span class="row-list-id" title="{{ type ?: 'File' }}">{{ icon(fileIcon) }}</span>
             {#- -#}{{ file.filename }}
         {#- -#}</span>
-        <span class="overview-list-item-meta">
+        <span class="row-list-meta">
             <span title="Size">{{ format.bytes(file.size) }}</span>
             {% if file.description is not empty %}<span title="Description">{{ file.description }}</span>{% endif %}
             {{ user.inline(file.author, role: 'Added by') }}
         </span>
     </span>
     {% if file.createdOn is not null %}
-        <time class="overview-list-item-date" datetime="{{ file.createdOn|date('c') }}"
-              title="Added {{ file.createdOn|date('Y-m-d H:i') }}">{{ relativetime(date(file.createdOn)) }}</time>
+        <span class="row-list-aside"><time datetime="{{ file.createdOn|date('c') }}"
+              title="Added {{ file.createdOn|date('Y-m-d H:i') }}">{{ relativetime(date(file.createdOn)) }}</time></span>
     {% endif %}
 </a>

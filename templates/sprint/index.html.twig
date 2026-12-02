@@ -1,6 +1,4 @@
 {% extends 'base.html.twig' %}
-{# Over the whole width, as its content: the title too, see base.html.twig #}
-{% set wide = true %}
 {% block title %}{{ boardInfo is not empty ? boardInfo : categoryName }} - Boards{% endblock %}
 {# The board below its category, as the menu has the category only #}
 {% block breadcrumb %}
@@ -36,7 +34,7 @@
             'url': path('sprint_delete_confirm', {'uuid': uuid}),
             'title': 'Delete the board',
             'icon': 'actions-delete',
-            'class': 'sprint-board-delete',
+            'class': 'is-danger',
             'confirm': {
                 'title': 'Delete the board ' ~ boardInfo ~ '?',
                 'text': (issueBoard ? 'Its issues stay in Forge' : 'Its changes stay in Gerrit')
@@ -50,7 +48,7 @@
     {# The head and the columns on one white ground, below the gray band of the breadcrumb. The parts that change
        with the cards load again every minute, see assets/ts/sprint/live-board.ts #}
     <div
-        class="sprint-board-page"
+        class="kanban-page pt-0"
         id="sprint-board-page"
         data-board-refresh="{{ path('sprint_columns', here|merge({'view': view, 'sort': sort.value})) }}"
     >

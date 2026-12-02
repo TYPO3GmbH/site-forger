@@ -18,7 +18,7 @@
                 <p class="page-intro-summary"><strong>{{ total }}</strong> open issues by the month they were created: how old the open issues are.</p>
             </header>
 
-            <nav class="chips month-trackers" aria-label="Trackers">
+            <nav class="chips mb-4" aria-label="Trackers">
                 {% for item in trackers %}
                     {% set plural = item.tracker.label == 'Story' ? 'Stories' : item.tracker.label ~ 's' %}
                     <a href="{{ path('issues_by_month', item.toggle) }}" class="chip{{ item.included ? ' is-active' }}" aria-pressed="{{ item.included ? 'true' : 'false' }}" title="{{ item.included ? 'Leave out' : 'Take in' }} the {{ plural|lower }}">{{ plural }}</a>
@@ -29,7 +29,7 @@
                 {% include '_partials/alert.html.twig' with {'message': 'No open issue of these trackers.', 'style': 'info'} only %}
             {% else %}
                 <div class="count-table-frame">
-                    <table class="count-table month-table">
+                    <table class="count-table">
                         <thead>
                             <tr>
                                 <th scope="col">Year</th>
@@ -46,7 +46,7 @@
                                     <th scope="row"><a href="{{ yearUrl }}" title="Show the open issues created in {{ row.year }}">{{ row.year }}</a></th>
                                     {% for month in row.months %}
                                         {% set shade = shade(month.total, maximum) %}
-                                        <td class="is-count month-shade-{{ shade }}">
+                                        <td class="is-count{{ shade > 0 ? ' heat-' ~ shade }}">
                                             {%- if month.total > 0 -%}
                                                 <a href="{{ path('search_search', {'filters': {'created': {'range': month.filter}}|merge(trackerFilter is empty ? {} : {'tracker': trackerFilter})}) }}" title="{{ monthNames[loop.index0] }} {{ row.year }}: {% for status, count in month.statuses %}{{ status }} {{ count }}{{ not loop.last ? ', ' }}{% endfor %}">{{ month.total }}</a>
                                             {%- else -%}
@@ -60,9 +60,9 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="month-legend" aria-hidden="true">
+                <p class="heat-legend" aria-hidden="true">
                     Fewer
-                    {% for step in 1..constant('App\\Report\\MonthOverview::SHADES') %}<span class="month-legend-step month-shade-{{ step }}"></span>{% endfor %}
+                    {% for step in 1..constant('App\\Report\\MonthOverview::SHADES') %}<span class="heat-legend-step heat-{{ step }}"></span>{% endfor %}
                     More
                 </p>
             {% endif %}

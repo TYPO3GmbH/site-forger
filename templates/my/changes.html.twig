@@ -10,8 +10,8 @@
     {% set filterParams = baseParams %}
     {% set baseParams = baseParams|merge(isDefaultSort ? {} : {'sort': sort.value}) %}
 
-    <section class="mywork-section" aria-labelledby="changes-title">
-        <header class="mywork-section-header">
+    <section class="page-section" aria-labelledby="changes-title">
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
             {# The tab names the list #}
             <h2 id="changes-title" class="visually-hidden">Reviews</h2>
             {{ my.search('my_changes', query, baseParams, 'Subject, number, Change-Id or topic', includeClosed, 'Also merged and abandoned reviews') }}
@@ -27,24 +27,26 @@
         </header>
 
         {% if changes is empty %}
-            <div class="mywork-empty">
+            <div class="empty-state">
                 {% if query is not empty %}
                     None of your {{ includeClosed ? '' : 'open ' }}reviews{{ selected is not null ? ' that are ' ~ labels[selected]|lower }} matches “{{ query }}”.
                 {% elseif selected is not null %}
                     No reviews are {{ labels[selected]|lower }}.
                 {% else %}
                     {{ includeClosed ? 'You have no reviews.' : 'You have no open reviews.' }}
-                    <p class="mywork-empty-hint">Forger looks for the Gerrit changes owned by <strong>{{ email }}</strong> or <strong>{{ name }}</strong>.</p>
+                    <p class="empty-state-hint">Forger looks for the Gerrit changes owned by <strong>{{ email }}</strong> or <strong>{{ name }}</strong>.</p>
                 {% endif %}
             </div>
         {% else %}
             {% include 'my/_review_rows.html.twig' with {'changes': changes} only %}
             {% if total > shown %}
-                <p class="mywork-note">Showing the first {{ shown }} of {{ total }} reviews, sorted by {{ sort.label|lower }}.</p>
+                <p class="text-muted small mt-3 mb-0">
+                    Showing the first {{ shown }} of {{ total }} reviews, sorted by {{ sort.label|lower }}.
+                </p>
             {% endif %}
         {% endif %}
         {% if hidden > 0 and selected is null %}
-            <p class="mywork-note">
+            <p class="text-muted small mt-3 mb-0">
                 {{ hidden }} merged or abandoned {{ hidden == 1 ? 'review is' : 'reviews are' }} hidden.
                 <a href="{{ path('my_changes', baseParams|merge({'state': 'all'})) }}">Show</a>
             </p>

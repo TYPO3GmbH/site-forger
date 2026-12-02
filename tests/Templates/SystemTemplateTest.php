@@ -38,7 +38,7 @@ final class SystemTemplateTest extends KernelTestCase
         self::assertStringContainsString('Version 3: 88, current', $text);
         self::assertStringContainsString('Version 2: 12, the backfill lifts them', $text);
         self::assertStringContainsString('Look at: Setup, Imports', $html);
-        self::assertStringContainsString('<code class="system-list-name">FORGE_ACCESS_TOKEN</code>', $html);
+        self::assertStringContainsString('<code class="row-list-title">FORGE_ACCESS_TOKEN</code>', $html);
     }
 
     public function testAnIndexTellsTheVersionsOfItsEvents(): void
@@ -81,9 +81,9 @@ final class SystemTemplateTest extends KernelTestCase
         self::assertStringContainsString('href="#system-setup"', $html);
         self::assertStringContainsString('id="system-setup"', $html);
         // The documents of all indices, and the outdated ones
-        self::assertStringContainsString('<span class="system-tile-value">78,786</span>', $html);
-        self::assertStringContainsString('<span class="system-tile-value">12 outdated</span>', $html);
-        self::assertStringContainsString('<span class="system-tile-value">25 %</span>', $html);
+        self::assertStringContainsString('<span class="stat-tile-value">78,786</span>', $html);
+        self::assertStringContainsString('<span class="stat-tile-value">12 outdated</span>', $html);
+        self::assertStringContainsString('<span class="stat-tile-value">25 %</span>', $html);
         self::assertStringContainsString('style="width: 25%"', $html);
     }
 
@@ -100,8 +100,8 @@ final class SystemTemplateTest extends KernelTestCase
             'sweep' => ['round' => $round, 'share' => 0.8, 'result' => SystemCheckEnum::ATTENTION],
         ]);
 
-        self::assertStringContainsString('<span class="system-figure-value">80 %</span>', $html);
-        self::assertMatchesRegularExpression('#<dt>Missing</dt>\s*<dd class="runs-numeric">499</dd>#', $html);
+        self::assertStringContainsString('<span class="stat-figure-value">80 %</span>', $html);
+        self::assertMatchesRegularExpression('#<dt>Missing</dt>\s*<dd>499</dd>#', $html);
         self::assertStringContainsString('No round has finished yet', $html);
         self::assertStringContainsString('Gerrit round at 80 %', $html);
         self::assertStringContainsString('What does this mean?', $html);
@@ -114,14 +114,14 @@ final class SystemTemplateTest extends KernelTestCase
         $html = $this->render([], ['forge' => $forge]);
 
         self::assertMatchesRegularExpression(
-            '#<span class="system-figure-value">75 %</span>\s*'
-            . '<span class="system-figure-label">of the issues match Forge#',
+            '#<span class="stat-figure-value">75 %</span>\s*'
+            . '<span class="stat-figure-label">of the issues match Forge#',
             $html,
         );
-        self::assertMatchesRegularExpression('#<dt>Differ</dt>\s*<dd class="runs-numeric">15,000</dd>#', $html);
+        self::assertMatchesRegularExpression('#<dt>Differ</dt>\s*<dd>15,000</dd>#', $html);
         self::assertStringContainsString('style="width: 75%"', $html);
         self::assertStringContainsString('<dt>Ranges compared</dt>', $html);
-        self::assertMatchesRegularExpression('#<dt>Missing, last run</dt>\s*<dd class="runs-numeric">250</dd>#', $html);
+        self::assertMatchesRegularExpression('#<dt>Missing, last run</dt>\s*<dd>250</dd>#', $html);
     }
 
     public function testOneIssueOffIsNotAHundredPercent(): void
@@ -130,7 +130,7 @@ final class SystemTemplateTest extends KernelTestCase
 
         $html = $this->render([], ['forge' => $forge]);
 
-        self::assertStringContainsString('<span class="system-figure-value">99 %</span>', $html);
+        self::assertStringContainsString('<span class="stat-figure-value">99 %</span>', $html);
     }
 
     public function testTheClusterNamesItsHealthNodesAndShardsInALine(): void
@@ -138,7 +138,9 @@ final class SystemTemplateTest extends KernelTestCase
         $html = $this->render([]);
 
         self::assertStringContainsString('Version 8.19.0', $html);
-        self::assertMatchesRegularExpression('/Green\s+· 1 node\s+· 0 unassigned\s+shards/u', $html);
+        self::assertStringContainsString('<span>Green</span>', $html);
+        self::assertStringContainsString('<span>1 node</span>', $html);
+        self::assertMatchesRegularExpression('/<span>0 unassigned\s+shards<\/span>/', $html);
         // Only a single yellow node needs the explanation
         self::assertStringNotContainsString('A single node is always', $html);
     }
@@ -156,8 +158,8 @@ final class SystemTemplateTest extends KernelTestCase
         $html = $this->render([], ['setup' => [$setting]]);
 
         $membersUrl = 'https://forge.typo3.org/projects/typo3cms-core/settings/members';
-        self::assertStringContainsString('<span class="system-list-detail">Logged in as typo3com_bamboo.', $html);
-        self::assertStringContainsString('<span class="system-list-problem">The account is no member', $html);
+        self::assertStringContainsString('<span class="row-list-note">Logged in as typo3com_bamboo.', $html);
+        self::assertStringContainsString('<span class="row-list-note text-danger">The account is no member', $html);
         self::assertStringContainsString('href="' . $membersUrl . '"', $html);
     }
 
@@ -168,7 +170,7 @@ final class SystemTemplateTest extends KernelTestCase
             self::index('user_english', 'outdated', SystemCheckEnum::ATTENTION),
         ]]);
 
-        self::assertStringContainsString('<code class="system-list-name">issue_english</code>', $html);
+        self::assertStringContainsString('<code class="row-list-title">issue_english</code>', $html);
         self::assertStringContainsString('39,393 documents', $html);
         self::assertSame(1, substr_count($html, 'Run app:elasticsearch:setup to rebuild the index.'));
         self::assertStringNotContainsString('Matches the configuration', $html);

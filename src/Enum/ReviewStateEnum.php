@@ -37,11 +37,16 @@ enum ReviewStateEnum: string
     }
 
     /**
-     * The key of the state for styling, the same wherever the state is shown: "status-pill-<severity>".
+     * The tone of the state for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
-        return $this->value;
+        return match ($this) {
+            self::READY => 'info',
+            self::WORK_IN_PROGRESS => 'warning',
+            self::MERGED => 'success',
+            self::ABANDONED => 'neutral',
+        };
     }
 
     public function status(): ReviewStatusEnum

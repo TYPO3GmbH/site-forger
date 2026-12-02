@@ -3,7 +3,7 @@
  # is assigned to the logged-in user.
  # Expects: issues (list of issue documents), name (the name of the logged-in user)
  #}
-<ul class="mywork-list">
+<ul class="row-list row-list-panel">
     {% for issue in issues %}
         <li>{% include '_partials/row/issue.html.twig' with {'issue': issue, 'size': 'l', 'viewer': name} only %}</li>
     {% endfor %}

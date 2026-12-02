@@ -11,7 +11,7 @@
 {% set categoriesNote = selection.categories is empty
     ? 'Issues of all categories'
     : 'Issues in ' ~ selection.categories|join(', ') %}
-<div class="overview-lists">
+<div class="panel-cards is-top-aligned">
     {% include list with {
         'id': 'interests-reviewable',
         'title': 'Ready for you to review',

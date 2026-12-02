@@ -27,7 +27,7 @@
     {% set events = (forge.events ?? 0) + (gerrit.events ?? 0) %}
     {% set forgeLast = forge.last ?? null ? forge.last|date('Y') : 0 %}
     {% set last = max(forgeLast, gerrit.last ?? null ? gerrit.last|date('Y') : 0) %}
-    <span class="people-did">
+    <span class="identity-note">
         {%- if events > 0 -%}
             {{ events|number_format(0, '.', ',') }} {{ events == 1 ? 'event' : 'events' }}, last {{ last }}
         {%- else -%}
@@ -40,13 +40,13 @@
  # One decision on one suggestion, a form of its own: each link and each "no" is confirmed on its own.
  #}
 {% macro decide(pair, action, label, title, reason, limit, token) %}
-    <form class="people-decide" method="post" action="{{ path('management_people_' ~ action ~ '_suggestion') }}">
+    <form class="d-inline" method="post" action="{{ path('management_people_' ~ action ~ '_suggestion') }}">
         <input type="hidden" name="_token" value="{{ token }}">
         <input type="hidden" name="pair" value="{{ pair }}">
         <input type="hidden" name="reason" value="{{ reason.value }}">
         <input type="hidden" name="limit" value="{{ limit }}">
         <button type="submit" title="{{ title }}"
-                class="btn btn-sm {{ action == 'link' ? 'btn-default' : 'btn-link' }}">
+                class="btn btn-xs {{ action == 'link' ? 'btn-default' : 'btn-link' }}">
             {{- label -}}
         </button>
     </form>
@@ -74,28 +74,33 @@
     {% set key = source == 'Forge' ? 'forge:' ~ user.forgeId : 'gerrit:' ~ user.gerritId %}
     {% set askedOn = source == 'Forge' ? user.fetchedOn : user.gerritLookedUpOn %}
     <tr>
-        <td>{{ _self.who(user, _self.did(user, activity)) }}</td>
-        <td class="people-forge">
-            <a class="people-source-link" target="_blank" rel="noopener" title="The account on {{ source }}"
+        <td class="align-top">{{ _self.who(user, _self.did(user, activity)) }}</td>
+        <td class="align-top">
+            <a class="font-monospace text-nowrap"
+               target="_blank"
+               rel="noopener"
+               title="The account on {{ source }}"
                href="{{ source == 'Forge' ? forge_user_url(user.forgeId) : gerrit_user_url(user.gerritId) }}">
                 {{- key }} {{ icon('actions-window-open') -}}
             </a>
-            <span class="people-did">{{ _self.answer(user) }}</span>
+            <small class="text-muted d-block">{{ _self.answer(user) }}</small>
             {% if requested[user.id] is defined %}
-                <span class="people-did">Waits for {{ source }}</span>
+                <small class="text-muted d-block">Waits for {{ source }}</small>
             {% endif %}
         </td>
-        <td class="people-asked">{{ askedOn ? askedOn|date('M j, Y, H:i', 'UTC') ~ ' UTC' }}</td>
-        <td class="people-actions">
-            <form class="people-decide" method="post"
+        <td class="align-top text-muted small text-nowrap">
+            {{- askedOn ? askedOn|date('M j, Y, H:i', 'UTC') ~ ' UTC' -}}
+        </td>
+        <td class="is-action align-top">
+            <form class="d-inline" method="post"
                   action="{{ path('management_people_refresh', {'key': user.id}) }}">
                 <input type="hidden" name="_token" value="{{ token }}">
                 <input type="hidden" name="source" value="{{ source|lower }}">
-                <button type="submit" class="btn btn-sm btn-default" title="Ask {{ source }} for {{ key }} again">
+                <button type="submit" class="btn btn-xs btn-default" title="Ask {{ source }} for {{ key }} again">
                     {{- icon('actions-refresh') }} Ask {{ source }}
                 </button>
             </form>
-            <a class="btn btn-sm btn-link" title="Link {{ user.id }} to its person"
+            <a class="btn btn-xs btn-link" title="Link {{ user.id }} to its person"
                href="{{ path('management_people_show', {'key': user.id}) }}#people-link">
                 Link
             </a>
@@ -104,14 +109,16 @@
 {% endmacro %}
 
 {% macro who(document, extra = null) %}
-    <a class="people-who" href="{{ path('management_people_show', {'key': document.id}) }}">
+    <div class="identity">
         {{ user_avatar(document.asPerson, 32) }}
-        <span class="people-who-text">
-            <span class="people-who-name">{{ document.displayName ?: document.id }}</span>
-            {% if document.displayName %}<code class="people-who-key">{{ document.id }}</code>{% endif %}
+        <span class="identity-text">
+            <a class="identity-name" href="{{ path('management_people_show', {'key': document.id}) }}">
+                {{- document.displayName ?: document.id -}}
+            </a>
+            {% if document.displayName %}<code class="identity-key">{{ document.id }}</code>{% endif %}
+            {{ extra }}
         </span>
-    </a>
-    {{ extra }}
+    </div>
 {% endmacro %}
 
 {% block body %}
@@ -128,56 +135,62 @@
                 </p>
             </header>
 
-            <form class="people-search" method="get" action="{{ path('management_people') }}">
-                <input type="hidden" name="person" value="">
-                <forger-person-search
-                    search-url="{{ path('activity_people') }}"
-                    label="Find a person"
-                    placeholder="Find a person by name or username"
-                    show-keys
-                    submit
-                ></forger-person-search>
-            </form>
+            <div class="row">
+                <form class="col-md-8 col-lg-6 mb-4" method="get" action="{{ path('management_people') }}">
+                    <input type="hidden" name="person" value="">
+                    <forger-person-search
+                        search-url="{{ path('activity_people') }}"
+                        label="Find a person"
+                        placeholder="Find a person by name or username"
+                        show-keys
+                        submit
+                    ></forger-person-search>
+                </form>
+            </div>
 
-            <h2 class="people-heading">Accounts</h2>
-            <nav class="chips people-reasons" aria-label="Accounts to check and accounts linked">
-                {% for item in reasons %}
-                    {% set active = view == 'suggestions' and item == reason %}
-                    <a href="{{ path('management_people', {'reason': item.value}) }}" title="{{ item.description }}"
-                       class="chip{{ active ? ' is-active' }}"{% if active %} aria-current="true"{% endif %}>
-                        {{ item.label }} <span class="chip-count">{{ counts[item.value] }}</span>
+            <div class="section-heading is-small has-action">
+                    <h2 class="section-title">Accounts</h2>
+                <nav class="chips" aria-label="Accounts to check and accounts linked">
+                    {% for item in reasons %}
+                        {% set active = view == 'suggestions' and item == reason %}
+                        <a href="{{ path('management_people', {'reason': item.value}) }}" title="{{ item.description }}"
+                           class="chip{{ active ? ' is-active' }}"{% if active %} aria-current="true"{% endif %}>
+                            {{ item.label }} <span class="chip-count">{{ counts[item.value] }}</span>
+                        </a>
+                    {% endfor %}
+                    <a href="{{ path('management_people', {'view': 'no-username'}) }}"
+                       title="The Forge accounts without a username that no link maps"
+                       class="chip{{ view == 'no-username' ? ' is-active' }}"
+                       {%- if view == 'no-username' %} aria-current="true"{% endif %}>
+                        No username <span class="chip-count">{{ withoutUsernameCount }}</span>
                     </a>
-                {% endfor %}
-                <a href="{{ path('management_people', {'view': 'no-username'}) }}"
-                   title="The Forge accounts without a username that no link maps"
-                   class="chip{{ view == 'no-username' ? ' is-active' }}"
-                   {%- if view == 'no-username' %} aria-current="true"{% endif %}>
-                    No username <span class="chip-count">{{ withoutUsernameCount }}</span>
-                </a>
-                <a href="{{ path('management_people', {'view': 'linked'}) }}" title="The accounts linked already"
-                   class="chip{{ view == 'linked' ? ' is-active' }}"
-                   {%- if view == 'linked' %} aria-current="true"{% endif %}>
-                    Linked <span class="chip-count">{{ linkedCount }}</span>
-                </a>
-            </nav>
+                    <a href="{{ path('management_people', {'view': 'linked'}) }}" title="The accounts linked already"
+                       class="chip{{ view == 'linked' ? ' is-active' }}"
+                       {%- if view == 'linked' %} aria-current="true"{% endif %}>
+                        Linked <span class="chip-count">{{ linkedCount }}</span>
+                    </a>
+                </nav>
+            </div>
 
             {% if view == 'linked' %}
                 {{ block('linked') }}
             {% elseif view == 'no-username' %}
                 {{ block('without_username') }}
             {% else %}
-            <p class="people-lead">{{ reason.description }}. Check the names and the activity before you link one.</p>
+            <p class="text-muted small mb-3">
+                {{ reason.description }}. Check the names and the activity before you link one.
+            </p>
 
             {% if suggestions is empty %}
                 {% include '_partials/alert.html.twig' with {'message': 'Nothing to check.', 'style': 'info'} only %}
             {% else %}
                 <div>
                     <div class="count-table-frame">
-                        <table class="count-table people-table">
+                        <table class="data-table is-list">
                             <thead>
                                 <tr>
                                     <th scope="col">Account</th>
-                                    <th scope="col" class="people-match"><span class="visually-hidden">Names</span></th>
+                                    <th scope="col"><span class="visually-hidden">Names</span></th>
                                     <th scope="col">May belong to</th>
                                     <th scope="col"><span class="visually-hidden">Actions</span></th>
                                 </tr>
@@ -187,23 +200,32 @@
                                     {% set account = suggestion.account %}
                                     {% set person = suggestion.person %}
                                     {% set pair = account.id ~ ' ' ~ person.id %}
-                                    <tr class="{{ suggestion.sameName ? 'is-same' : 'is-other' }}">
-                                        <td>{{ people.who(account, people.did(account, activity)) }}</td>
-                                        <td class="people-match">
+                                    <tr{{ suggestion.sameName ? '' : ' class="table-warning"' }}>
+                                        <td class="align-top">
+                                            {{- people.who(account, people.did(account, activity)) -}}
+                                        </td>
+                                        <td class="align-top">
                                             {% if suggestion.sameName %}
-                                                <span class="people-match-same" title="The names match">=</span>
+                                                <span class="match-badge is-same" title="The names match">=</span>
                                             {% else %}
-                                                <span class="people-match-other" title="The names differ">≠</span>
+                                                <span class="match-badge is-other" title="The names differ">≠</span>
                                             {% endif %}
                                         </td>
-                                        <td>
-                                            {{ people.who(person) }}
-                                            <a class="people-source-link" href="{{ typo3_profile_url(person.id) }}"
-                                               target="_blank" rel="noopener" title="The profile on my.typo3.org">
-                                                my.typo3.org {{ icon('actions-window-open') }}
-                                            </a>
+                                        <td class="align-top">
+                                            {% set profile %}
+                                                <span class="identity-note">
+                                                    <a class="font-monospace text-nowrap"
+                                                       href="{{ typo3_profile_url(person.id) }}"
+                                                       target="_blank"
+                                                       rel="noopener"
+                                                       title="The profile on my.typo3.org">
+                                                        {{- 'my.typo3.org' }} {{ icon('actions-window-open') -}}
+                                                    </a>
+                                                </span>
+                                            {% endset %}
+                                            {{ people.who(person, profile) }}
                                         </td>
-                                        <td class="people-actions">
+                                        <td class="is-action align-top">
                                             {% set link = account.id ~ ' counts as ' ~ person.id %}
                                             {% set dismiss = account.id ~ ' is not ' ~ person.id %}
                                             {{ people.decide(pair, 'link', 'Link', link, reason, limit, pairToken) }}
@@ -222,8 +244,8 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="people-picked">
-                        <span class="people-lead">{{ suggestions|length }} of {{ total }}</span>
+                    <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                        <span class="text-muted small">{{ suggestions|length }} of {{ total }}</span>
                         {% if total > suggestions|length %}
                             <a href="{{ path('management_people', {'reason': reason.value, 'limit': limit + more}) }}">
                                 Show {{ min(more, total - suggestions|length) }} more
@@ -242,16 +264,16 @@
  #}
 {% block linked %}
     {% import _self as people %}
-    <p class="people-lead">The accounts linked to a person, the latest first. Each counts as the person's.</p>
+    <p class="text-muted small mb-3">The accounts linked to a person, the latest first. Each counts as the person's.</p>
     {% if links is empty %}
         {% include '_partials/alert.html.twig' with {'message': 'No account is linked yet.', 'style': 'info'} only %}
     {% else %}
         <div class="count-table-frame">
-            <table class="count-table people-table">
+            <table class="data-table is-list">
                 <thead>
                     <tr>
                         <th scope="col">Account</th>
-                        <th scope="col" class="people-match"><span class="visually-hidden">Counts as</span></th>
+                        <th scope="col"><span class="visually-hidden">Counts as</span></th>
                         <th scope="col">Counts as</th>
                         <th scope="col">Linked</th>
                         <th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -262,22 +284,24 @@
                         {% set account = entry.link.account %}
                         {% set person = entry.link.person %}
                         <tr>
-                            <td>
+                            <td class="align-top">
                                 {% if entry.account %}
                                     {{ people.who(entry.account) }}
                                 {% else %}
-                                    <code>{{ account }}</code> <span class="people-none">not in the index</span>
+                                    <code>{{ account }}</code>
+                                    <span class="text-muted fst-italic">not in the index</span>
                                 {% endif %}
                             </td>
-                            <td class="people-match">{{ icon('actions-arrow-right') }}</td>
-                            <td>
+                            <td class="align-top">{{ icon('actions-arrow-right') }}</td>
+                            <td class="align-top">
                                 {% if entry.person %}
                                     {{ people.who(entry.person) }}
                                 {% else %}
-                                    <code>{{ person }}</code> <span class="people-none">not in the index</span>
+                                    <code>{{ person }}</code>
+                                    <span class="text-muted fst-italic">not in the index</span>
                                 {% endif %}
                                 {% if entry.contradicted %}
-                                    <span class="people-contradicted">
+                                    <span class="d-flex align-items-center gap-1 small text-warning-emphasis mt-1 ms-5">
                                         {{ icon('actions-exclamation-triangle') }}
                                         The sources say {{ account }} is
                                         <a href="{{ path('management_people_show', {'key': entry.contradicted}) }}">
@@ -286,17 +310,17 @@
                                     </span>
                                 {% endif %}
                             </td>
-                            <td class="people-linked-by">
+                            <td class="align-top">
                                 {{ entry.link.linkedBy }}
-                                <span class="people-did">{{ entry.link.linkedAt|date('M j, Y') }}</span>
+                                <small class="text-muted d-block">{{ entry.link.linkedAt|date('M j, Y') }}</small>
                             </td>
-                            <td class="people-actions">
+                            <td class="is-action align-top">
                                 <form method="post"
                                       action="{{ path('management_people_unlink', {'key': person}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
                                     <input type="hidden" name="account" value="{{ account }}">
                                     <input type="hidden" name="back" value="linked">
-                                    <button type="submit" class="btn btn-sm btn-link"
+                                    <button type="submit" class="btn btn-xs btn-link"
                                             title="Count {{ account }} as its own person again">Unlink</button>
                                 </form>
                             </td>
@@ -314,7 +338,7 @@
  #}
 {% block without_username %}
     {% import _self as people %}
-    <p class="people-lead">
+    <p class="text-muted small mb-3">
         The accounts of Forge and Gerrit without a TYPO3 username that no link maps: they count as people of their
         own. Ask their source for the username, or link an account to its person.
         {% if requested is not empty %}
@@ -332,7 +356,7 @@
     {% else %}
         {% set token = csrf_token(csrfTokenId) %}
         <div class="count-table-frame">
-            <table class="count-table people-table">
+            <table class="data-table is-list">
                 <thead>
                     <tr>
                         <th scope="col">Account</th>
@@ -348,17 +372,17 @@
                 ] %}
                     {% set users = withoutUsername|filter(user => groups[user.id] == group.key) %}
                     {% if users is not empty %}
-                        <tbody>
-                            <tr class="people-group">
-                                <th scope="rowgroup" colspan="3">{{ group.label }}</th>
-                                <td class="people-actions">
-                                    <form class="people-decide" method="post"
+                        <tbody class="is-group">
+                            <tr>
+                                <th scope="rowgroup" colspan="3" class="fw-semibold">{{ group.label }}</th>
+                                <td class="is-action">
+                                    <form class="d-inline" method="post"
                                           action="{{ path('management_people_request_accounts') }}">
                                         <input type="hidden" name="_token" value="{{ token }}">
                                         <input type="hidden" name="group" value="{{ group.key }}">
                                         {% set title = 'Let "Update users" ask ' ~ group.source
                                             ~ ' for each account of the group' %}
-                                        <button type="submit" class="btn btn-sm btn-default" title="{{ title }}">
+                                        <button type="submit" class="btn btn-xs btn-default" title="{{ title }}">
                                             {{- icon('actions-refresh') }} Ask {{ group.source }} for all
                                         </button>
                                     </form>
@@ -372,8 +396,8 @@
                 {% endfor %}
             </table>
         </div>
-        <div class="people-picked">
-            <span class="people-lead">{{ withoutUsername|length }} of {{ withoutUsernameCount }}</span>
+        <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+            <span class="text-muted small">{{ withoutUsername|length }} of {{ withoutUsernameCount }}</span>
             {% if withoutUsernameCount > withoutUsername|length %}
                 <a href="{{ path('management_people', {'view': 'no-username', 'limit': limit + more}) }}">
                     Show {{ min(more, withoutUsernameCount - withoutUsername|length) }} more

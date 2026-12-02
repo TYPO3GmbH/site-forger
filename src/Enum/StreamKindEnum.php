@@ -77,7 +77,7 @@ enum StreamKindEnum: string
     }
 
     /**
-     * The key of its color: the custom property "--stream-<key>" of assets/css/module/_stream.scss.
+     * The key of its color: the key in assets/ts/activity/colors.ts.
      */
     public function colorKey(): string
     {

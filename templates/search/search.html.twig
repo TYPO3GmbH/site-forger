@@ -32,7 +32,7 @@
                         </form>
                     </div>
                     <div class="section-main">
-                        <div class="results-toolbar">
+                        <div class="list-toolbar">
                             {% if totalResults > 0 %}
                                 {% include '_partials/pagination.html.twig' with {
                                     'resultsTotal': totalResults,
@@ -65,7 +65,7 @@
                             'arguments': listArguments
                         } only %}
                         {% if query is not empty %}
-                            <p class="search-report">
+                            <p class="d-flex align-items-center gap-1 mt-3 mb-0 text-muted small">
                                 {{ icon('actions-debug') }} Not what you look for?
                                 <a href="{{ path('report_issue', {'query': query}) }}">Report an issue</a>
                             </p>

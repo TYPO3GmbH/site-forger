@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4c890992f6c1d5c39533d6ac7a08d6dd",
+    "content-hash": "3fcd199134180065ad4e4fd88debea4e",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -8632,16 +8632,16 @@
         },
         {
             "name": "t3g/symfony-template-bundle",
-            "version": "7.1.1",
+            "version": "8.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3GmbH/symfony-template-bundle.git",
-                "reference": "2086134ab03463df4a5d0726e1269eba46b8fd6e"
+                "reference": "6f7a7f9cd4e217c7c8420574a4d41efa94877442"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/2086134ab03463df4a5d0726e1269eba46b8fd6e",
-                "reference": "2086134ab03463df4a5d0726e1269eba46b8fd6e",
+                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/6f7a7f9cd4e217c7c8420574a4d41efa94877442",
+                "reference": "6f7a7f9cd4e217c7c8420574a4d41efa94877442",
                 "shasum": ""
             },
             "require": {
@@ -8696,10 +8696,10 @@
             ],
             "support": {
                 "issues": "https://github.com/TYPO3GmbH/symfony-template-bundle/issues",
-                "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/7.1.1"
+                "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/8.0.1"
             },
-            "time": "2026-12-01T09:28:01+00:00",
-            "published-time": "2026-12-01T09:28:15+00:00"
+            "time": "2026-12-02T14:33:32+00:00",
+            "published-time": "2026-12-02T14:36:48+00:00"
         },
         {
             "name": "tecnickcom/tc-lib-barcode",

@@ -16,7 +16,7 @@
             <span class="title-field-text" data-title-field-text{{ open ? ' hidden' }}>{{ field.vars.value }}</span>
             <button
                 type="button"
-                class="sprint-board-tool title-field-edit"
+                class="icon-tool title-field-edit"
                 data-title-field-edit
                 title="Rename the board"
                 {{- open ? ' hidden' }}
@@ -25,7 +25,7 @@
             </button>
             <input
                 type="text"
-                class="board-form-name"
+                class="title-field-input"
                 id="{{ field.vars.id }}"
                 name="{{ field.vars.full_name }}"
                 value="{{ field.vars.value }}"
@@ -83,7 +83,7 @@
         <div class="container">
             {{ form_start(form, {'attr': {
                 'id': 'board-form',
-                'class': 'board-form',
+                'class': 'form-layout form-compact form-no-optional',
                 'data-sprint-wizard': '',
                 'data-preview-url': path('sprint_wizard_preview', {'type': sprint.type.value}),
                 'novalidate': 'novalidate',
@@ -115,19 +115,19 @@
             {% endif %}
 
             {# The settings on the left, the issues they find and the button to save on the right, always in view #}
-            <div class="board-form-main">
-                <section class="board-form-section" aria-labelledby="board-form-board">
-                    <h2 class="board-form-section-title" id="board-form-board">Board</h2>
+            <div class="form-layout-main">
+                <section class="form-section" aria-labelledby="board-form-board">
+                    <h2 class="form-section-title" id="board-form-board">Board</h2>
                     {# The address of the board follows its name, see SprintBoardRepository::identifierFor() #}
                     {# A new board chooses its type: two cards that lead to the form of each. A board there is
                        already shows its type only, the filters of one type mean nothing to the other #}
                     {% set typeIcons = {'issues': 'actions-viewmode-tiles', 'reviews': 'actions-code-pull-request'} %}
-                    <div class="board-access-choices board-type-choices">
+                    <div class="choice-cards choice-cards-primary mb-4">
                         {% for type in enum_cases('App\\Enum\\BoardTypeEnum') %}
                             {% set active = type == sprint.type %}
                             {% if sprint.id is null %}
                                 <a
-                                    class="board-access-choice{{ active ? ' is-active' }}"
+                                    class="choice-card{{ active ? ' is-active' }}"
                                     href="{{ path('sprint_create', {
                                         'category': sprint.category.identifier ?? null,
                                         'type': type.value,
@@ -137,10 +137,10 @@
                                     {{ _self.typeCard(type, typeIcons[type.value]) }}
                                 </a>
                             {% elseif active %}
-                                <div class="board-access-choice is-active is-fixed">
+                                <div class="choice-card is-active is-fixed">
                                     {{ _self.typeCard(type, typeIcons[type.value]) }}
                                 </div>
-                                <p class="board-form-hint board-type-fixed">
+                                <p class="form-hint align-self-center m-0">
                                     The type of a board stays as it is. For the other type, add a new board.
                                 </p>
                             {% endif %}
@@ -162,15 +162,15 @@
                 {% if sprint.type.value == 'reviews' %}
                     {% include 'sprint/_board_form_reviews.html.twig' %}
                 {% else %}
-                    <section class="board-form-section" aria-labelledby="board-form-issues">
-                        <h2 class="board-form-section-title" id="board-form-issues">Issues</h2>
-                        <p class="board-form-hint">
+                    <section class="form-section" aria-labelledby="board-form-issues">
+                        <h2 class="form-section-title" id="board-form-issues">Issues</h2>
+                        <p class="form-hint">
                             An issue is on the board if it matches every filter you set. Within a filter, any value is
                             enough.
                         </p>
                         {{ form_errors(form.query) }}
                         {% include 'sprint/_board_form_issue_filters.html.twig' with {'query': form.query} only %}
-                        <div class="board-form-grid board-form-order">
+                        <div class="form-grid mt-3">
                             {{ form_row(form.cardSort) }}
                             {{ form_row(form.firstView) }}
                         </div>
@@ -181,17 +181,17 @@
 
             </div>
 
-            <aside class="board-form-side">
-                <section class="board-form-section board-form-preview" aria-labelledby="board-form-preview">
-                    <h2 class="board-form-section-title" id="board-form-preview">On the board now</h2>
+            <aside class="form-layout-side">
+                <section class="form-section" aria-labelledby="board-form-preview">
+                    <h2 class="form-section-title" id="board-form-preview">On the board now</h2>
                     {# What the filters find right now, loaded again as they change #}
-                    <div data-wizard-preview aria-live="polite">
-                        <p class="board-form-hint">
+                    <div class="live-region" data-wizard-preview aria-live="polite">
+                        <p class="form-hint">
                             The preview needs JavaScript. The filters are checked when you save.
                         </p>
                     </div>
                 </section>
-                <div class="board-form-actions">
+                <div class="form-layout-actions">
                     {{ form_widget(form.submit) }}
                     <a class="btn btn-default" href="{{ back }}">Cancel</a>
                 </div>
@@ -203,10 +203,10 @@
 
 {# The card of a type of board: its icon, its name and what it shows #}
 {% macro typeCard(type, typeIcon) %}
-    <span class="board-access-tile" aria-hidden="true">{{ icon(typeIcon) }}</span>
-    <span class="board-access-text">
+    <span class="choice-card-tile" aria-hidden="true">{{ icon(typeIcon) }}</span>
+    <span class="choice-card-text">
         <strong>{{ type.label }}</strong>
         <small>{{ type.description }}</small>
     </span>
-    <span class="board-access-check" aria-hidden="true">{{ icon('actions-check') }}</span>
+    <span class="choice-card-check" aria-hidden="true">{{ icon('actions-check') }}</span>
 {% endmacro %}

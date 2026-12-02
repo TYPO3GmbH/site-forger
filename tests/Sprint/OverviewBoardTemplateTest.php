@@ -46,8 +46,8 @@ final class OverviewBoardTemplateTest extends KernelTestCase
         self::assertStringContainsString('href="/boards/core/sprint-42"', $html);
         self::assertStringContainsString('50%', $html);
         self::assertStringContainsString('5 of 10 issues done', $html);
-        self::assertMatchesRegularExpression('/sprint-board-state-review"\s+style="flex-grow: 2"/', $html);
-        self::assertDoesNotMatchRegularExpression('/sprint-board-state-blocked"\s+style/', $html);
+        self::assertMatchesRegularExpression('/board-state-review"\s+style="flex-grow: 2"/', $html);
+        self::assertDoesNotMatchRegularExpression('/board-state-blocked"\s+style/', $html);
         // The states in the order of the columns of the board, an empty one dimmed
         self::assertMatchesRegularExpression(
             '/is-empty">\s*<strong>\s*<span[^>]*blocked[^>]*><\/span>0<\/strong>\s*Blocked/',
@@ -61,7 +61,7 @@ final class OverviewBoardTemplateTest extends KernelTestCase
         $html = $this->render(new BoardCount(0, 0, 0, 0));
 
         self::assertStringContainsString('No issues match this board.', $html);
-        self::assertStringNotContainsString('overview-segments', $html);
+        self::assertStringNotContainsString('segment-bar', $html);
     }
 
     public function testBoardWithUnreadableQuery(): void
@@ -74,8 +74,8 @@ final class OverviewBoardTemplateTest extends KernelTestCase
         $html = $this->render(null, ['missesBoth' => 3, 'missesTesting' => 1, 'blocked' => 0]);
 
         self::assertStringContainsString('4 open changes', $html);
-        self::assertMatchesRegularExpression('/review-board-state-missesBoth"\s+style="flex-grow: 3"/', $html);
-        self::assertDoesNotMatchRegularExpression('/review-board-state-blocked"\s+style/', $html);
+        self::assertMatchesRegularExpression('/board-state-unchecked"\s+style="flex-grow: 3"/', $html);
+        self::assertDoesNotMatchRegularExpression('/board-state-blocked"\s+style/', $html);
         self::assertStringNotContainsString('issues', $html);
     }
 
@@ -84,7 +84,7 @@ final class OverviewBoardTemplateTest extends KernelTestCase
         $html = $this->render(null, []);
 
         self::assertStringContainsString('No open change matches this board.', $html);
-        self::assertStringNotContainsString('overview-segments', $html);
+        self::assertStringNotContainsString('segment-bar', $html);
     }
 
     /**

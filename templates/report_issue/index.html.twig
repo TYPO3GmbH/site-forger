@@ -21,7 +21,7 @@
     {% set current = matches is null ? 1 : 2 %}
     {% set steps = ['Describe it', 'Check known issues', 'Report it in Forge'] %}
     {% frame %}
-        <section class="overview report-issue" aria-labelledby="report-issue-title">
+        <section aria-labelledby="report-issue-title">
             <div class="hero-layout">
                 <div class="hero">
                     <h1 class="hero-title" id="report-issue-title">Report an issue</h1>
@@ -29,35 +29,38 @@
                         Found a bug in the TYPO3 Core, or have an idea? Tell us in a few words.
                         We first look for a known issue: a comment there helps more than a second report.
                     </p>
-                    <ol class="report-issue-steps">
+                    <ol class="steps mt-4">
                         {% for step in steps %}
                             {% set state = loop.index < current ? 'is-done' : (loop.index == current ? 'is-current') %}
                             <li
-                                class="report-issue-step {{ state }}"
+                                class="step {{ state }}"
                                 {{- state == 'is-current' ? ' aria-current="step"' }}
                             >
-                                <span class="report-issue-step-number" aria-hidden="true">
+                                <span class="step-number" aria-hidden="true">
                                     {{- state == 'is-done' ? icon('actions-check') : loop.index -}}
                                 </span>
                                 {{ step }}
                             </li>
                         {% endfor %}
                     </ol>
-                    <form class="report-issue-form" action="{{ path('report_issue') }}" method="get">
-                        <fieldset class="report-issue-kinds">
+                    <form class="mt-4" action="{{ path('report_issue') }}" method="get">
+                        <fieldset class="choice-cards choice-cards-primary mb-4">
                             <legend class="visually-hidden">What is it?</legend>
                             {% for value, label in kinds %}
-                                <label class="report-issue-kind">
+                                <label class="choice-card">
                                     <input type="radio" name="kind" value="{{ value }}"{{ value == kind ? ' checked' }}>
-                                    {{ icon(value == 'bug' ? 'actions-debug' : 'actions-lightbulb') }}
-                                    <span>{{ label }}</span>
+                                    <span class="choice-card-tile" aria-hidden="true">
+                                        {{- icon(value == 'bug' ? 'actions-debug' : 'actions-lightbulb') -}}
+                                    </span>
+                                    <span class="choice-card-text"><strong>{{ label }}</strong></span>
+                                    <span class="choice-card-check" aria-hidden="true">{{ icon('actions-check') }}</span>
                                 </label>
                             {% endfor %}
                         </fieldset>
                         <label class="form-label" for="report-issue-query">In a few words</label>
-                        <div class="report-issue-field">
+                        <div class="d-flex flex-column flex-sm-row gap-2">
                             <input
-                                class="form-control"
+                                class="form-control flex-grow-1 w-auto"
                                 id="report-issue-query"
                                 type="text"
                                 name="query"
@@ -71,7 +74,7 @@
                         </div>
                     </form>
                     {# On a phone the card below would push the matches down, so a line stands in for it #}
-                    <p class="report-issue-security-short">
+                    <p class="d-flex d-sm-none gap-2 align-items-start text-muted small mt-3 mb-0">
                         {{ icon('actions-shield') }}
                         <span>
                             A security issue? Do not report it in public.
@@ -80,14 +83,14 @@
                     </p>
                 </div>
                 {# A security issue must not reach the public Forge, so its way stands beside the form #}
-                <aside class="info-card report-issue-security" aria-labelledby="report-issue-security">
+                <aside class="info-card d-none d-sm-flex h-auto align-self-start" aria-labelledby="report-issue-security">
                     <span class="info-card-tile" aria-hidden="true">{{ icon('actions-shield') }}</span>
                     <h2 class="info-card-title" id="report-issue-security">Found a security issue?</h2>
                     <p class="info-card-text">
                         Do not report it in Forge: everybody can read it there.
                         Write to the TYPO3 Security Team instead. They answer in confidence.
                     </p>
-                    <a class="btn btn-default" href="mailto:security@typo3.org">
+                    <a class="btn btn-default align-self-start" href="mailto:security@typo3.org">
                         {{- icon('actions-envelope') }} security@typo3.org
                     </a>
                     <a
@@ -105,7 +108,7 @@
 
     {% if matches is not null %}
         {% frame with {'color': 'white'} %}
-            <section class="overview" aria-labelledby="report-issue-matches">
+            <section aria-labelledby="report-issue-matches">
                 {% set all = {'query': query} %}
                 {{ section.heading(
                     matches.total > 0 ? 'Is it one of these?' : 'No known issue matches',
@@ -128,36 +131,35 @@
                 {% endif %}
 
                 {# The way to Forge after the matches, as a band over the whole width: what to write on the left, the
-                   button on the right; on a phone one below the other #}
-                <div class="report-issue-new">
-                    <div class="report-issue-new-text">
-                        <h3 class="report-issue-new-title">
+                   button on the right #}
+                <div class="notice notice-info mt-4">
+                    <span class="notice-icon" aria-hidden="true">{{ icon('actions-info-circle') }}</span>
+                    <div class="notice-body">
+                        <h3 class="notice-title">
                             {{ matches.total > 0 ? 'None of them? Report it in Forge' : 'Report it in Forge' }}
                         </h3>
                         <p>The form opens with your words as the subject. Add to them:</p>
-                        <ul class="report-issue-checklist">
+                        <ul class="mb-0 ps-3">
                             {% for item in [
                                 'The TYPO3 and PHP version',
                                 'The steps to reproduce it',
                                 'What you expected, and what happened',
                                 'A screenshot or the error message',
                             ] %}
-                                <li>{{ icon('actions-check') }} {{ item }}</li>
+                                <li>{{ item }}</li>
                             {% endfor %}
                         </ul>
                     </div>
-                    <div class="report-issue-new-action">
-                        <a
-                            class="btn btn-primary"
-                            href="{{ forge_new_issue_url(query, tracker) }}"
-                            target="_blank"
-                            rel="noopener"
-                        >
-                            {{- icon('actions-window-open') }} Report it in Forge
-                        </a>
-                        <p class="report-issue-hint">With your TYPO3 account</p>
-                    </div>
+                    <a
+                        class="btn btn-primary notice-action"
+                        href="{{ forge_new_issue_url(query, tracker) }}"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        {{- icon('actions-window-open') }} Report it in Forge
+                    </a>
                 </div>
+                <p class="text-muted small mt-2">With your TYPO3 account</p>
             </section>
         {% endframe %}
     {% endif %}

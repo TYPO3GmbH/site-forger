@@ -47,21 +47,18 @@ enum IssueStatusEnum: int
     }
 
     /**
-     * The key of the state for styling, the same wherever the state is shown: "status-pill-<severity>".
+     * The tone of the state for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
         return match ($this) {
-            self::NEW => 'new',
-            self::ACCEPTED => 'accepted',
-            self::IN_PROGRESS => 'in-progress',
-            self::UNDER_REVIEW => 'under-review',
-            self::NEEDS_FEEDBACK => 'needs-feedback',
-            self::ON_HOLD => 'on-hold',
-            self::POSTPONED => 'postponed',
-            self::RESOLVED => 'resolved',
-            self::CLOSED => 'closed',
-            self::REJECTED => 'rejected',
+            self::NEW => 'danger',
+            self::ACCEPTED, self::IN_PROGRESS => 'info',
+            self::UNDER_REVIEW => 'warning',
+            self::NEEDS_FEEDBACK => 'purple',
+            self::ON_HOLD, self::POSTPONED, self::REJECTED => 'neutral',
+            self::RESOLVED => 'success',
+            self::CLOSED => 'dark',
         };
     }
 

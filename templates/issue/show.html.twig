@@ -31,7 +31,7 @@
                 <header class="detail-header">
                     <div class="detail-header-main">
                         <div class="detail-tags">
-                            <span class="detail-kind kind-issue">{{ icon('actions-list') }}Issue</span>
+                            <span class="row-list-kind row-accent-orange">{{ icon('actions-list') }}Issue</span>
                             <span class="tag-label tag-label-{{ tracker.severity ?? 'default' }}">{{ tracker.label ?? issue.tracker.name ?? 'Issue' }}</span>
                             {{ status.issue(issue.status.name ?? null) }}
                             {{ status.issueActivity(issue) }}
@@ -45,9 +45,9 @@
                         </p>
                     </div>
                     <div class="detail-actions">
-                        <a class="btn btn-sm btn-default" href="{{ forge_issue_url(issue.id) }}" target="issue{{ issue.id }}">{{ icon('actions-window-open') }} Open in Forge</a>
+                        <a class="btn btn-xs btn-default" href="{{ forge_issue_url(issue.id) }}" target="issue{{ issue.id }}">{{ icon('actions-window-open') }} Open in Forge</a>
                         <a
-                            class="btn btn-sm btn-default"
+                            class="btn btn-xs btn-default"
                             href="{{ forge_issue_edit_url(issue.id) }}"
                             target="issue{{ issue.id }}"
                             title="Comment or change the issue in Forge, after you logged in there"
@@ -57,7 +57,7 @@
                         {# The marked and the similar open issues, see DuplicateGroups #}
                         {% set duplicateCount = duplicates.offered ?? 0 %}
                         {% if duplicateCount > 0 %}
-                            <a class="btn btn-sm btn-primary duplicates-button" href="{{ path('issue_duplicates', {'id': issue.id}) }}">
+                            <a class="btn btn-xs btn-primary" href="{{ path('issue_duplicates', {'id': issue.id}) }}">
                                 {{- icon('actions-duplicates') }} Possible duplicates <span class="detail-count">{{ duplicateCount }}</span>
                             </a>
                         {% endif %}
@@ -86,7 +86,7 @@
                                 </ul>
                             {% endif %}
                             {% if unknownChanges is not empty %}
-                                <p class="detail-empty">
+                                <p class="detail-empty mt-3">
                                     Linked, but not in Forger:
                                     {% for number in unknownChanges %}
                                         <a href="{{ gerrit_change_url(number) }}" target="gerrit{{ number }}">Change {{ number }}</a>{{ not loop.last ? ', ' }}
@@ -103,9 +103,9 @@
                             {% set openChanges = changes|filter(item => not item.change.state.isClosed) %}
                             {% set closed = issue.statusEnum.isClosed ?? false %}
                             {% if not closed and openChanges is empty and unknownChanges is empty %}
-                                <div class="detail-start">
-                                    <h3 class="detail-start-title">Fix this issue</h3>
-                                    <p class="detail-hint">
+                                <div class="border-top border-light-subtle pt-3 mt-3">
+                                    <h3 class="detail-section-title">Fix this issue</h3>
+                                    <p class="detail-empty mb-3">
                                         Start the commit message of your patch with this.
                                         Add what the patch does, and the versions it goes to in "Releases:".
                                         {% if changes is not empty %}
@@ -116,7 +116,7 @@
                                             {{- 'How to create a patch' -}}
                                         </a>
                                     </p>
-                                    <dl class="detail-commands">
+                                    <dl class="fact-list">
                                         {{ copy.text('Commit message', issue_commit_message(issue)) }}
                                     </dl>
                                 </div>
@@ -124,7 +124,7 @@
                         </section>
 
                         {% if (subtasks ?? []) is not empty %}
-                            <section class="detail-section" aria-labelledby="subtasks-title">
+                            <section class="detail-section is-flush" aria-labelledby="subtasks-title">
                                 <h2 id="subtasks-title" class="detail-section-title">Subtasks <span class="detail-count">{{ subtasks|length }}</span></h2>
                                 <ul class="row-list">
                                     {% for subtask in subtasks %}
@@ -136,7 +136,7 @@
 
                         {# The relations of Forge other than duplicates, see Relations::relatedIssuesOf() #}
                         {% if (relatedIssues ?? []) is not empty %}
-                            <section class="detail-section" aria-labelledby="related-issues-title">
+                            <section class="detail-section is-flush" aria-labelledby="related-issues-title">
                                 <h2 id="related-issues-title" class="detail-section-title">Related issues <span class="detail-count">{{ relatedIssues|length }}</span></h2>
                                 <ul class="row-list">
                                     {% for item in relatedIssues %}
@@ -147,7 +147,7 @@
                         {% endif %}
 
                         {% if issue.attachments is not empty %}
-                            <section class="detail-section" aria-labelledby="attachments-title">
+                            <section class="detail-section is-flush" aria-labelledby="attachments-title">
                                 <h2 id="attachments-title" class="detail-section-title">
                                     {#- -#}Files <span class="detail-count">{{ issue.attachments|length }}</span>
                                 {#- -#}</h2>
@@ -162,7 +162,7 @@
                         {% endif %}
 
                         {% if history is not empty %}
-                            <section class="detail-section timeline" aria-labelledby="history-title">
+                            <section class="detail-section timeline is-folded" aria-labelledby="history-title">
                                 {{ timeline.header('history-title', 'History', history|length, botCount, 'Gerrit') }}
                                 {# In the order of Forge, the last ones open, the earlier ones on a click #}
                                 {% set recent = 25 %}
@@ -170,7 +170,7 @@
                                 {% if earlier > 0 %}
                                     {% set earlierEntries = history|slice(0, earlier) %}
                                     {% set earlierOfPeople = earlierEntries|filter(journal => not journal.isByBot)|length %}
-                                    <details class="timeline-earlier{{ earlierOfPeople == 0 ? ' is-bots-only' }}">
+                                    <details class="timeline-earlier{{ earlierOfPeople == 0 ? ' is-minor-only' }}">
                                         {{ timeline.earlier(earlierOfPeople, earlier) }}
                                         {{ _self.history(earlierEntries, issue.attachments, issue.id) }}
                                     </details>
@@ -222,7 +222,7 @@
     <ol class="timeline-list">
         {% for journal in journals %}
             {% set changes = journal.changes %}
-            <li class="timeline-entry{{ journal.isByBot ? ' is-bot' }}">
+            <li class="timeline-entry{{ journal.isByBot ? ' is-minor' }}">
                 <span class="timeline-avatar" aria-hidden="true">{{ user_avatar(journal.author, 32) }}</span>
                 <div class="timeline-body">
                     <p class="timeline-line">
@@ -254,7 +254,7 @@
                             {% endif %}
                         {% endif %}
                         {% if journal.isByBot and journal.change is null and journal.notes is not empty %}
-                            <span class="timeline-note">{{ journal.notes|autolink }}</span>
+                            <span class="text-muted text-break">{{ journal.notes|autolink }}</span>
                         {% endif %}
                     </p>
                     {% if journal.hasComment %}

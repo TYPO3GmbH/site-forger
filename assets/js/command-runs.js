@@ -228,23 +228,22 @@ import { fetchHtml, fetchJson } from './request.js';
      * Success hides by itself, the others stay until closed.
      */
     function notice(type, text) {
-        let container = document.querySelector('.runs-toasts');
+        let container = document.querySelector('.toast-stack');
         if (!container) {
             container = document.createElement('div');
-            container.className = 'runs-toasts';
+            container.className = 'toast-stack';
             container.setAttribute('aria-live', 'polite');
             document.body.append(container);
         }
         const item = document.createElement('div');
-        item.className = 'runs-toast runs-toast-' + type;
+        item.className = 'toast-note toast-note-' + type;
         item.setAttribute('role', type === 'danger' ? 'alert' : 'status');
         const message = document.createElement('span');
         message.textContent = text;
         const close = document.createElement('button');
         close.type = 'button';
-        close.className = 'runs-toast-close';
+        close.className = 'toast-note-close';
         close.setAttribute('aria-label', 'Close');
-        close.textContent = '×';
         close.addEventListener('click', function () {
             hideNotice(item);
         });
@@ -274,19 +273,21 @@ import { fetchHtml, fetchJson } from './request.js';
      */
     function confirmAction(dialog, form) {
         const detail = form.dataset.runsConfirmDetail || '';
-        const submit = dialog.querySelector('.runs-confirm-submit');
+        const submit = dialog.querySelector('[data-runs-confirm-submit]');
         const target = dialog.querySelector('form');
-        dialog.querySelector('.runs-confirm-title').textContent = form.dataset.runsConfirm;
-        dialog.querySelector('.runs-confirm-detail').textContent = detail;
-        dialog.querySelector('.runs-confirm-detail').hidden = detail === '';
+        dialog.querySelector('.confirm-dialog-title').textContent = form.dataset.runsConfirm;
+        dialog.querySelector('.confirm-dialog-text').textContent = detail;
+        dialog.querySelector('.confirm-dialog-text').hidden = detail === '';
         // The icon of the button on the page, and its label
         const icon = form.querySelector('button .icon');
+        dialog.querySelector('.confirm-dialog-tile').replaceChildren(...(icon ? [icon.cloneNode(true)] : []));
         const label = document.createElement('span');
         label.textContent = form.dataset.runsConfirmLabel;
         submit.replaceChildren(...(icon ? [icon.cloneNode(true), label] : [label]));
-        submit.className = 'runs-queue-button runs-confirm-submit runs-queue-button-' + form.dataset.runsConfirmStyle;
+        submit.className = 'btn btn-' + form.dataset.runsConfirmStyle;
+        dialog.classList.toggle('confirm-dialog-primary', form.dataset.runsConfirmStyle === 'primary');
         target.action = form.action;
-        dialog.querySelector('.runs-confirm-fields').replaceChildren(
+        dialog.querySelector('[data-runs-confirm-fields]').replaceChildren(
             ...Array.from(form.querySelectorAll('input[type="hidden"]'), function (input) {
                 return input.cloneNode();
             })

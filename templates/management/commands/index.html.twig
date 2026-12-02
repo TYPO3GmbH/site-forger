@@ -4,7 +4,7 @@
 
 {#
  # What the cron jobs did, see App\Controller\CommandRunController.
- # Status colors come from the status pills in assets/css/module/_status.scss, the layout from _command-runs.scss.
+ # The parts are components of the template bundle, the behaviour is in assets/js/command-runs.js.
  #}
 
 {% macro duration(seconds) %}
@@ -23,18 +23,18 @@
     {%- if date -%}
         <time datetime="{{ date|date('c') }}" title="{{ date|date('Y-m-d H:i:s') }}">{{ _self.duration(now.timestamp - date.timestamp) }} ago</time>
     {%- else -%}
-        <span class="runs-muted">never</span>
+        <span class="text-muted">never</span>
     {%- endif -%}
 {% endmacro %}
 
 {% macro status(run, now) %}
     {% set state = run.status(now) %}
-    <span class="status-pill status-pill-{{ state.severity }}">{{ state.label }}</span>
+    <span class="status status-{{ state.severity }}">{{ state.label }}</span>
 {% endmacro %}
 
 {# A job of the schedule to run now, see CommandRunController::queue() #}
 {# A job by what it does, its command below #}
-{% macro job(job, labels) %}<span class="runs-job-label">{{ labels[job] ?? job }}</span><code class="runs-job-command">{{ job }}</code>{% endmacro %}
+{% macro job(job, labels) %}<span class="code-name-label">{{ labels[job] ?? job }}</span><code class="code-name-code">{{ job }}</code>{% endmacro %}
 
 {# A button that posts a job (or none, for all) to an action of CommandRunController, once confirmed in the dialog below, see command-runs.js #}
 {% macro action(route, label, job, token, title = null, style = null, parameters = {}, confirm = null) %}
@@ -44,25 +44,26 @@
         'management_command_runs_pause': 'actions-pause',
         'management_command_runs_cancel': 'actions-ban',
     }[route] ?? null %}
-    <form class="runs-queue" method="post" action="{{ path(route, parameters) }}"
+    <form class="d-inline m-0" method="post" action="{{ path(route, parameters) }}"
           data-runs-confirm="{{ confirm ?? (label ~ (job ? ': ' ~ job) ~ '?') }}"
           data-runs-confirm-detail="{{ title }}"
           data-runs-confirm-label="{{ label }}"
           data-runs-confirm-style="{{ style == 'danger' ? 'danger' : 'primary' }}">
         <input type="hidden" name="job" value="{{ job }}">
         <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
-        <button type="submit" class="runs-queue-button{{ style ? ' runs-queue-button-' ~ style }}"{% if title %} title="{{ title }}"{% endif %}>{% if actionIcon %}{{ icon(actionIcon) }}{% endif %}<span>{{ label }}</span></button>
+        {% set buttonClass = {'primary': 'btn-xs btn-primary', 'danger': 'btn-xs btn-danger', 'pause': 'btn-pill'}[style] ?? 'btn-xs btn-default' %}
+        <button type="submit" class="btn {{ buttonClass }}"{% if title %} title="{{ title }}"{% endif %}>{% if actionIcon %}{{ icon(actionIcon) }}{% endif %}<span>{{ label }}</span></button>
     </form>
 {% endmacro %}
 
 {# What can be done with a job of the schedule now: run it, pause it, resume it #}
 {% macro jobActions(job, state, token) %}
     {% set ownPause = state.pauses[job] ?? null %}
-    <span class="runs-actions-group">
+    <span class="d-inline-flex gap-2 align-items-center">
         {% if job in state.runningJobs %}
-            <span class="runs-muted runs-nowrap">Running</span>
+            <span class="text-muted text-nowrap">Running</span>
         {% elseif job in state.queuedJobs %}
-            <span class="runs-muted runs-nowrap">Queued</span>
+            <span class="text-muted text-nowrap">Queued</span>
         {% elseif not state.pauseAll and not ownPause %}
             {{ _self.action('management_command_runs_queue', 'Run now', job, token, 'Starts ' ~ job ~ ' within a minute') }}
         {% endif %}
@@ -78,10 +79,10 @@
 {% macro skippedItem(item) %}
     {%- if item.type == 'change' -%}
         <a href="{{ gerrit_change_url(item.id) }}" target="_blank" rel="noopener" title="The change on Gerrit">Change {{ item.id }}</a>
-        <a class="runs-skipped-local" href="{{ change_path(item.id) }}">in Forger</a>
+        <a class="ms-1 text-muted" href="{{ change_path(item.id) }}">in Forger</a>
     {%- elseif item.id matches '/^\\d+$/' -%}
         <a href="{{ forge_issue_url(item.id) }}" target="_blank" rel="noopener" title="The issue on Forge">#{{ item.id }}</a>
-        <a class="runs-skipped-local" href="{{ issue_path(item.id) }}">in Forger</a>
+        <a class="ms-1 text-muted" href="{{ issue_path(item.id) }}">in Forger</a>
     {%- else -%}
         {{ item.id }}
     {%- endif -%}
@@ -99,33 +100,33 @@
 
 {% macro logEntries(run, entries) %}
     {% import '_macros/more.html.twig' as toggles %}
-        <div class="runs-log">
-            <ol class="runs-log-entries">
+        <div class="log-view">
+            <ol class="log-view-entries">
                 {% for entry in entries|slice(0, 12) %}{{ _self.logEntry(entry) }}{% endfor %}
             </ol>
             {% if entries|length > 12 %}
                 {% set more = entries|length - 12 %}
-                <ol class="runs-log-entries show-more-rows">
+                <ol class="log-view-entries show-more-rows">
                     {% for entry in entries|slice(12) %}{{ _self.logEntry(entry) }}{% endfor %}
                 </ol>
                 {{ toggles.toggle('Show ' ~ more ~ ' more ' ~ (more == 1 ? 'entry' : 'entries'), true) }}
             {% endif %}
             {% if run.warningsNotLogged > 0 %}
-                <p class="runs-log-truncated">and {{ run.warningsNotLogged|number_format(0, '.', ',') }} more warnings, not logged</p>
+                <p class="log-view-truncated">and {{ run.warningsNotLogged|number_format(0, '.', ',') }} more warnings, not logged</p>
             {% endif %}
         </div>
 {% endmacro %}
 
 {% macro logEntry(entry) %}
-    <li class="runs-log-entry is-{{ entry.level }}">
-        <time class="runs-log-time" datetime="{{ entry.at }}" title="{{ entry.at|date('Y-m-d H:i:s') }}">{{ entry.at|date('H:i:s') }}</time>
-        <span class="runs-log-level">{{ entry.level|upper }}</span>
-        <div class="runs-log-body">
-            <span class="runs-log-message">{{ entry.message }}</span>
-            {% if entry.item is defined %}<span class="runs-log-item">{{ _self.skippedItem(entry.item) }}</span>{% endif %}
-            {% if entry.step is defined %}<span class="runs-log-step">{{ entry.step }}</span>{% endif %}
+    <li class="log-view-entry is-{{ entry.level }}">
+        <time class="log-view-time" datetime="{{ entry.at }}" title="{{ entry.at|date('Y-m-d H:i:s') }}">{{ entry.at|date('H:i:s') }}</time>
+        <span class="log-view-level">{{ entry.level|upper }}</span>
+        <div class="log-view-body">
+            <span class="log-view-message">{{ entry.message }}</span>
+            {% if entry.item is defined %}<span class="log-view-ref">{{ _self.skippedItem(entry.item) }}</span>{% endif %}
+            {% if entry.step is defined %}<span class="log-view-step">{{ entry.step }}</span>{% endif %}
             {% if entry.exception is defined %}
-                <details class="runs-log-exception">
+                <details class="log-view-exception">
                     <summary><code>{{ entry.exception.class }}</code> in <code>{{ entry.exception.location }}</code></summary>
                     <pre>{{ _self.exception(entry.exception) }}</pre>
                 </details>
@@ -149,34 +150,49 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
     {% set parts = run.messageParts(now) %}
     {% set logged = run.log is not empty %}
     {% if (parts.error and not logged) or state.value == 'aborted' %}
-        <div class="runs-error">
-            <p class="runs-error-title">
-                {% if parts.errorType %}<code class="runs-error-type">{{ parts.errorType }}</code>{% endif %}
-                {{ state.value == 'aborted' ? 'No end recorded and no heartbeat for 15 minutes: killed, out of memory or a restart of the server.' : 'The run ended with an error.' }}
-            </p>
-            {% if parts.error %}
-                {% if parts.error|length > 300 or '\n' in parts.error %}
-                    <details class="runs-error-text">
-                        {% set firstLine = parts.error|split("\n")|first %}
-                        <summary>{{ firstLine|length > 300 ? firstLine|slice(0, 299) ~ '…' : firstLine }}</summary>
-                        <pre>{{ parts.error }}</pre>
-                    </details>
-                {% else %}
-                    <p class="runs-error-text">{{ parts.error }}</p>
+        <div class="notice notice-danger is-tinted">
+            <div class="notice-body">
+                <p class="notice-title">
+                    {% if parts.errorType %}<code class="notice-code">{{ parts.errorType }}</code>{% endif %}
+                    {% if state.value == 'aborted' %}
+                        No end recorded and no heartbeat for 15 minutes:
+                        killed, out of memory or a restart of the server.
+                    {% else %}
+                        The run ended with an error.
+                    {% endif %}
+                </p>
+                {% if parts.error %}
+                    {% if parts.error|length > 300 or '\n' in parts.error %}
+                        <details class="notice-detail">
+                            {% set firstLine = parts.error|split("\n")|first %}
+                            <summary>
+                                {{- firstLine|length > 300 ? firstLine|slice(0, 299) ~ '…' : firstLine -}}
+                            </summary>
+                            <pre>{{ parts.error }}</pre>
+                        </details>
+                    {% else %}
+                        <p class="notice-detail">{{ parts.error }}</p>
+                    {% endif %}
                 {% endif %}
-            {% endif %}
+            </div>
         </div>
     {% endif %}
     {% if logged %}
         {{ _self.log(run) }}
     {% elseif parts.warnings is not empty %}
         {# A run from before the skipped items were recorded: its first warnings #}
-        <div class="runs-warnings">
-            <p class="runs-warnings-title">{{ (parts.warnings|length + parts.moreWarnings) }} {{ parts.warnings|length + parts.moreWarnings == 1 ? 'item was' : 'items were' }} skipped because of an error, the run went on</p>
-            <ul>
-                {% for warning in parts.warnings %}<li>{{ warning }}</li>{% endfor %}
-            </ul>
-            {% if parts.moreWarnings > 0 %}<p class="runs-muted">and {{ parts.moreWarnings }} more</p>{% endif %}
+        {% set skipped = parts.warnings|length + parts.moreWarnings %}
+        <div class="notice notice-warning is-tinted">
+            <div class="notice-body">
+                <p class="notice-title">
+                    {{ skipped }} {{ skipped == 1 ? 'item was' : 'items were' }}
+                    skipped because of an error, the run went on
+                </p>
+                <ul>
+                    {% for warning in parts.warnings %}<li>{{ warning }}</li>{% endfor %}
+                </ul>
+                {% if parts.moreWarnings > 0 %}<p class="text-muted">and {{ parts.moreWarnings }} more</p>{% endif %}
+            </div>
         </div>
     {% endif %}
 {% endmacro %}
@@ -189,13 +205,13 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
     {% for step in steps %}
         {% if step.state == 'current' %}{% set current = step %}{% set number = loop.index %}{% endif %}
     {% endfor %}
-    <div class="runs-progress">
-        <div class="runs-progress-label">
+    <div class="step-progress">
+        <div class="step-progress-label">
             <span>
-                {% if current and steps|length > 1 %}<span class="runs-progress-phase">Step {{ number }} of {{ steps|length }}</span>{% endif %}
+                {% if current and steps|length > 1 %}<span class="step-progress-caption">Step {{ number }} of {{ steps|length }}</span>{% endif %}
                 {{ current ? current.name : 'Starting' }}
             </span>
-            <span class="runs-numeric">{{ _self.stepCount(current) }}</span>
+            <span class="is-numeric">{{ _self.stepCount(current) }}</span>
         </div>
         {{ _self.segments(steps) }}
     </div>
@@ -217,13 +233,13 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
     {% for step in steps %}
         {% if step.state == 'current' %}{% set current = step %}{% set number = loop.index %}{% endif %}
     {% endfor %}
-    <div class="runs-segments" role="progressbar" aria-label="Steps of the run"
+    <div class="progress-segments" role="progressbar" aria-label="Steps of the run"
          aria-valuetext="{{ current ? 'Step ' ~ number ~ ' of ' ~ steps|length ~ ', ' ~ current.name ~ (current.percent is not null ? ', ' ~ current.percent ~ ' %') : 'Starting' }}">
         {% for step in steps is empty ? [null] : steps %}
             {% set state = step ? step.state : 'current' %}
             {% set fill = state == 'done' ? 100 : (state in ['current', 'stopped'] ? (step ? step.percent : null) : 0) %}
-            <span data-runs-key="{{ step ? step.name : 'start' }}" class="runs-segment is-{{ state }}{{ state == 'current' and fill is null ? ' is-indeterminate' }}"{% if step %} title="{{ step.name }}"{% endif %}>
-                <span class="runs-segment-fill" style="width: {{ fill ?? 100 }}%"></span>
+            <span data-runs-key="{{ step ? step.name : 'start' }}" class="progress-segment is-{{ state }}{{ state == 'current' and fill is null ? ' is-indeterminate' }}"{% if step %} title="{{ step.name }}"{% endif %}>
+                <span class="progress-segment-fill" style="width: {{ fill ?? 100 }}%"></span>
             </span>
         {% endfor %}
     </div>
@@ -231,8 +247,8 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
 
 {# The steps of a running run: the bar of its steps, then each of them: those it went through, the one it is in with its speed, those still to come; with usual, the duration of its successful runs, also when the whole run ends #}
 {% macro steps(run, declared, now, usual = null) %}
-    <p class="runs-progress-run">
-        <span class="runs-progress-run-label">Whole run</span>
+    <p class="step-progress-total">
+        <span class="step-progress-caption">Whole run</span>
         {% set stepEndsAt = run.phaseEndsAt %}
         {% if usual %}
             {% set usualEnd = run.startedAt.modify('+' ~ usual ~ ' seconds') %}
@@ -242,30 +258,30 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
             {% else %}
                 <span>expected to end around <strong>{{ usualEnd|date('H:i') }}</strong></span>
             {% endif %}
-            <span class="runs-muted">usually takes {{ _self.duration(usual) }}</span>
+            <span class="text-muted">usually takes {{ _self.duration(usual) }}</span>
         {% elseif stepEndsAt %}
             <span>not before <strong>{{ stepEndsAt|date('H:i') }}</strong></span>
-            <span class="runs-muted">there was no successful run yet</span>
+            <span class="text-muted">there was no successful run yet</span>
         {% else %}
-            <span class="runs-muted">no estimate, there was no successful run yet</span>
+            <span class="text-muted">no estimate, there was no successful run yet</span>
         {% endif %}
     </p>
     {% set steps = run.steps(declared, now) %}
     {{ _self.segments(steps) }}
     {% if steps is not empty %}
-        <ol class="runs-steps">
+        <ol class="step-list">
             {% for step in steps %}
-                <li data-runs-key="{{ step.name }}" class="runs-step is-{{ step.state }}"{% if step.state == 'current' %} aria-current="step"{% endif %}>
-                    <span class="runs-step-marker" aria-hidden="true">
+                <li data-runs-key="{{ step.name }}" class="step-list-item is-{{ step.state }}"{% if step.state == 'current' %} aria-current="step"{% endif %}>
+                    <span class="step-list-marker" aria-hidden="true">
                         {% if step.state == 'done' %}{{ icon('actions-check') }}
                         {% elseif step.state == 'stopped' %}{{ icon('actions-exclamation') }}
                         {% elseif step.state == 'skipped' %}{{ icon('actions-minus') }}
                         {% else %}{{ loop.index }}{% endif %}
                     </span>
-                    <div class="runs-step-body">
-                        <div class="runs-step-head">
-                            <span class="runs-step-name">{{ step.name }}</span>
-                            <span class="runs-step-meta runs-numeric">
+                    <div class="step-list-body">
+                        <div class="step-list-head">
+                            <span class="step-list-name">{{ step.name }}</span>
+                            <span class="step-list-meta">
                                 {% if step.state == 'current' %}
                                     {{ _self.stepCount(step) }}
                                 {% elseif step.state == 'done' %}
@@ -281,13 +297,13 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                         </div>
                         {% if step.state == 'current' %}
                             {% if step.waiting %}
-                                <div class="runs-step-waiting">{{ icon('actions-clock') }}<span>{{ step.waiting }}</span></div>
+                                <span class="step-list-waiting">{{ icon('actions-clock') }}<span>{{ step.waiting }}</span></span>
                             {% else %}
                                 {# The speed of the step, and when it is done at that speed #}
                                 {% set perMinute = run.progressPerMinute %}
                                 {% if perMinute is not null %}
                                     {% set endsAt = run.phaseEndsAt %}
-                                    <div class="runs-progress-eta runs-muted">
+                                    <div class="step-list-eta">
                                         <span>{{ perMinute >= 10 ? perMinute|number_format(0, '.', ',') : perMinute|number_format(1, '.', ',') }} per minute</span>
                                         {% if endsAt %}
                                             <span>about {{ _self.duration(max(0, endsAt.timestamp - run.heartbeatAt.timestamp)) }} left in this step, done around {{ endsAt|date('H:i') }}</span>
@@ -296,7 +312,7 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                                         {% endif %}
                                     </div>
                                 {% elseif step.current is not null %}
-                                    <div class="runs-progress-eta runs-muted"><span>Measuring the speed of this step…</span></div>
+                                    <div class="step-list-eta"><span>Measuring the speed of this step…</span></div>
                                 {% endif %}
                             {% endif %}
                         {% endif %}
@@ -311,44 +327,48 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
     {% import _self as runs %}
 
     {# Refreshed all the time, to see the jobs start, run and finish, unless switched off #}
-    <div class="content-section content-section-small runs" data-runs-page data-runs-refresh="{{ refreshSeconds }}">
+    <div class="content-section content-section-small" data-runs-page data-runs-refresh="{{ refreshSeconds }}">
         <div class="container">
 
-            <div class="runs-intro">
-                <p>
+            <div class="page-intro has-actions">
+                <p class="page-intro-summary">
                     The runs of the jobs of the schedule, of the last {{ retention }}
                     and at most {{ constant('App\\CommandRun\\CommandRunRecorder::MAX_RUNS_PER_JOB') }} per job.
                     A job is overdue when a planned run did not start, or three planned runs in a row did not succeed.
                 </p>
-                <div class="runs-intro-actions">
+                <div class="page-intro-actions">
                 {% if not pauseAll %}
                     {{ runs.action('management_command_runs_pause', 'Pause all', '', jobsToken, 'Starts no job until resumed, running ones stop and start again then', 'pause') }}
                 {% endif %}
-                    <label class="runs-refresh" title="Reloads the runs every {{ refreshSeconds }} seconds">
-                        <span class="runs-refresh-dot" aria-hidden="true"></span>
-                        <span class="runs-refresh-text">Live <span class="runs-muted">· every {{ refreshSeconds }} s</span></span>
-                        <input type="checkbox" class="runs-refresh-switch" role="switch" data-runs-refresh-toggle checked>
+                    <label class="live-toggle" title="Reloads the runs every {{ refreshSeconds }} seconds">
+                        <span class="live-toggle-dot" aria-hidden="true"></span>
+                        <span class="live-toggle-text">Live <span class="text-muted">· every {{ refreshSeconds }} s</span></span>
+                        <input type="checkbox" class="switch" role="switch" data-runs-refresh-toggle checked>
                     </label>
                 </div>
             </div>
 
             {% if pauseAll %}
-                <section class="runs-paused" role="status">
-                    <span class="runs-paused-icon" aria-hidden="true">{{ icon('actions-pause') }}</span>
-                    <div class="runs-paused-body">
-                        <p class="runs-paused-title">All jobs are paused <span class="runs-muted">since {{ pauseAll.pausedAt|date('H:i') }}, {{ pauseAll.reason }}</span></p>
-                        <p class="runs-muted">No job starts, planned ones wait in the queue. Interrupted jobs start again once resumed.</p>
+                <div class="notice notice-purple" role="status">
+                    <span class="notice-icon" aria-hidden="true">{{ icon('actions-pause') }}</span>
+                    <div class="notice-body">
+                        <p class="notice-title">All jobs are paused <span class="text-muted">since {{ pauseAll.pausedAt|date('H:i') }}, {{ pauseAll.reason }}</span></p>
+                        <p class="text-muted">No job starts, planned ones wait in the queue. Interrupted jobs start again once resumed.</p>
                     </div>
-                    {{ runs.action('management_command_runs_resume', 'Resume all', '', jobsToken, null, 'primary') }}
-                </section>
+                    <div class="notice-action">
+                        {{ runs.action('management_command_runs_resume', 'Resume all', '', jobsToken, null, 'primary') }}
+                    </div>
+                </div>
             {% endif %}
 
             {# What starts next, below what runs now #}
             {% set nextRuns %}
-            <section class="runs-section">
-                <h2 class="runs-heading">Next runs</h2>
-                <div class="runs-table-card">
-                    <table class="runs-table">
+            <section class="page-section">
+                <header class="section-heading is-small">
+                    <h2 class="section-title">Next runs</h2>
+                </header>
+                <div class="count-table-frame">
+                    <table class="data-table is-list">
                         <thead>
                         <tr>
                             <th scope="col">When</th>
@@ -360,7 +380,7 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                         <tbody>
                         {% for queuedJob in queued %}
                             <tr data-runs-key="queued-{{ queuedJob.job }}">
-                                <td class="runs-nowrap">
+                                <td class="text-nowrap">
                                     {% if pauseAll or pauses[queuedJob.job] is defined %}
                                         once resumed
                                     {% elseif blockedBy[queuedJob.job] is defined %}
@@ -369,30 +389,30 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                                         within a minute
                                     {% endif %}
                                 </td>
-                                <td class="runs-job">{{ runs.job(queuedJob.job, labels) }}</td>
-                                <td class="runs-muted">{{ queuedJob.queuedBy }}, {{ runs.ago(queuedJob.queuedAt, now) }}</td>
-                                <td class="runs-actions">
+                                <td class="code-name">{{ runs.job(queuedJob.job, labels) }}</td>
+                                <td class="text-muted">{{ queuedJob.queuedBy }}, {{ runs.ago(queuedJob.queuedAt, now) }}</td>
+                                <td class="is-action">
                                     {% if pauses[queuedJob.job] is defined %}
                                         {{ runs.action('management_command_runs_resume', 'Resume', queuedJob.job, jobsToken, 'Paused ' ~ pauses[queuedJob.job].reason) }}
                                     {% elseif pauseAll %}
-                                        <span class="runs-muted runs-nowrap">All paused</span>
+                                        <span class="text-muted text-nowrap">All paused</span>
                                     {% endif %}
                                 </td>
                             </tr>
                         {% endfor %}
                         {% for planned in next %}
                             <tr data-runs-key="next-{{ planned.job }}">
-                                <td class="runs-nowrap">
+                                <td class="text-nowrap">
                                     {{ planned.at ? planned.at|date('D H:i') : '–' }}
                                     {% if pauseAll or pauses[planned.job] is defined %}
-                                        <span class="runs-muted d-block">paused</span>
+                                        <span class="text-muted d-block">paused</span>
                                     {% elseif blockedBy[planned.job] is defined %}
-                                        <span class="runs-muted d-block">waits for “{{ labels[blockedBy[planned.job]] }}”</span>
+                                        <span class="text-muted d-block">waits for “{{ labels[blockedBy[planned.job]] }}”</span>
                                     {% endif %}
                                 </td>
-                                <td class="runs-job">{{ runs.job(planned.job, labels) }}</td>
-                                <td class="runs-muted">{{ planned.schedule }}</td>
-                                <td class="runs-actions">{{ runs.jobActions(planned.job, {'runningJobs': runningJobs, 'queuedJobs': queuedJobs, 'pauses': pauses, 'pauseAll': pauseAll}, jobsToken) }}</td>
+                                <td class="code-name">{{ runs.job(planned.job, labels) }}</td>
+                                <td class="text-muted">{{ planned.schedule }}</td>
+                                <td class="is-action">{{ runs.jobActions(planned.job, {'runningJobs': runningJobs, 'queuedJobs': queuedJobs, 'pauses': pauses, 'pauseAll': pauseAll}, jobsToken) }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -407,69 +427,71 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
             {% else %}
 
                 {% if overdue is not empty %}
-                    <section class="runs-notice" role="alert">
-                        <span class="runs-notice-icon" aria-hidden="true">!</span>
-                        <div class="runs-notice-body">
-                            <p class="runs-notice-title">
+                    <div class="notice notice-danger" role="alert">
+                        <span class="notice-icon" aria-hidden="true">{{ icon('actions-exclamation-circle') }}</span>
+                        <div class="notice-body">
+                            <p class="notice-title">
                                 {{ overdue|length }} {{ overdue|length == 1 ? 'job is' : 'jobs are' }} overdue
-                                <span class="runs-muted">The data {{ overdue|length == 1 ? 'it imports' : 'they import' }} may be out of date.</span>
+                                <span class="text-muted">The data {{ overdue|length == 1 ? 'it imports' : 'they import' }} may be out of date.</span>
                             </p>
-                            <ul class="runs-notice-list">
+                            <ul class="notice-list">
                                 {% for overview in overdue %}
                                     <li>
-                                        <a class="runs-job" href="{{ path('management_command_runs', {'job': overview.job}) }}#runs" data-runs-link data-runs-reveal>{{ runs.job(overview.job, labels) }}</a>
-                                        <span class="runs-muted">Last start {{ runs.ago(overview.lastRun.startedAt, now) }} · last success {{ runs.ago(overview.lastSuccess ? overview.lastSuccess.startedAt : null, now) }} · planned {{ overview.schedule }}</span>
+                                        <a class="code-name" href="{{ path('management_command_runs', {'job': overview.job}) }}#runs" data-runs-link data-runs-reveal>{{ runs.job(overview.job, labels) }}</a>
+                                        <span class="text-muted">Last start {{ runs.ago(overview.lastRun.startedAt, now) }} · last success {{ runs.ago(overview.lastSuccess ? overview.lastSuccess.startedAt : null, now) }} · planned {{ overview.schedule }}</span>
                                     </li>
                                 {% endfor %}
                             </ul>
                         </div>
-                    </section>
+                    </div>
                 {% endif %}
 
-                <div class="runs-stats">
-                    <div class="runs-stat">
-                        <span class="runs-stat-label">Jobs</span>
-                        <span class="runs-stat-value">{{ jobs|length }}</span>
-                        <span class="runs-stat-note">Ran in the last {{ retention }}</span>
+                <div class="stat-tiles mb-4">
+                    <div class="stat-tile">
+                        <span class="stat-tile-label">Jobs</span>
+                        <span class="stat-tile-value">{{ jobs|length }}</span>
+                        <span class="stat-tile-note">Ran in the last {{ retention }}</span>
                     </div>
-                    <div class="runs-stat">
-                        <span class="runs-stat-label">Running now</span>
-                        <span class="runs-stat-value{{ running is not empty ? ' runs-tone-running' }}">{{ running|length }}</span>
-                        <span class="runs-stat-note">With a heartbeat in the last {{ runs.duration(constant('App\\Entity\\CommandRun::HEARTBEAT_TIMEOUT')) }}</span>
+                    <div class="stat-tile">
+                        <span class="stat-tile-label">Running now</span>
+                        <span class="stat-tile-value{{ running is not empty ? ' stat-tile-value-info' }}">{{ running|length }}</span>
+                        <span class="stat-tile-note">With a heartbeat in the last {{ runs.duration(constant('App\\Entity\\CommandRun::HEARTBEAT_TIMEOUT')) }}</span>
                     </div>
-                    <div class="runs-stat">
-                        <span class="runs-stat-label">Overdue</span>
-                        <span class="runs-stat-value{{ overdue is not empty ? ' runs-tone-danger' }}">{{ overdue|length }}</span>
-                        <span class="runs-stat-note">Jobs without a recent successful run</span>
+                    <div class="stat-tile">
+                        <span class="stat-tile-label">Overdue</span>
+                        <span class="stat-tile-value{{ overdue is not empty ? ' stat-tile-value-danger' }}">{{ overdue|length }}</span>
+                        <span class="stat-tile-note">Jobs without a recent successful run</span>
                     </div>
-                    <div class="runs-stat">
-                        <span class="runs-stat-label">Failed runs</span>
-                        <span class="runs-stat-value{{ failedRuns > 0 ? ' runs-tone-warning' }}">{{ failedRuns }}</span>
-                        <span class="runs-stat-note">Failed or aborted, last {{ retention }}</span>
+                    <div class="stat-tile">
+                        <span class="stat-tile-label">Failed runs</span>
+                        <span class="stat-tile-value{{ failedRuns > 0 ? ' stat-tile-value-warning' }}">{{ failedRuns }}</span>
+                        <span class="stat-tile-note">Failed or aborted, last {{ retention }}</span>
                     </div>
                 </div>
 
                 {% if running is not empty %}
-                    <section class="runs-section">
-                        <h2 class="runs-heading">Running now</h2>
-                        <div class="runs-running">
+                    <section class="page-section">
+                        <header class="section-heading is-small">
+                            <h2 class="section-title">Running now</h2>
+                        </header>
+                        <div class="record-cards record-cards-fill">
                             {% for run in running %}
-                                <article data-runs-key="run-{{ run.id }}" class="runs-card runs-card-running">
-                                    <header class="runs-card-header">
-                                        <span class="runs-job">{{ runs.job(run.job, labels) }}</span>
-                                        <span class="runs-card-badges">{{ runs.status(run, now) }}</span>
+                                <article data-runs-key="run-{{ run.id }}" class="record-card is-running">
+                                    <header class="record-card-head">
+                                        <span class="code-name">{{ runs.job(run.job, labels) }}</span>
+                                        <span class="record-card-badges">{{ runs.status(run, now) }}</span>
                                     </header>
                                     {{ runs.steps(run, steps[run.job] ?? [], now, usualDurations[run.job] ?? null) }}
                                     {{ runs.log(run) }}
-                                    <dl class="runs-facts runs-facts-running">
-                                        <div><dt>Started</dt><dd>{{ runs.ago(run.startedAt, now) }} <span class="runs-muted">at {{ run.startedAt|date('H:i') }}</span></dd></div>
+                                    <dl class="fact-list is-small fact-list-fit">
+                                        <div><dt>Started</dt><dd>{{ runs.ago(run.startedAt, now) }} <span class="text-muted">at {{ run.startedAt|date('H:i') }}</span></dd></div>
                                         <div><dt>Heartbeat</dt><dd>{{ runs.ago(run.heartbeatAt, now) }}</dd></div>
-                                        <div><dt>Documents</dt><dd class="runs-numeric">{% if run.documents > 0 %}{{ run.documents|number_format(0, '.', ',') }}{% else %}–<span class="runs-muted"> none written yet</span>{% endif %}</dd></div>
-                                        <div><dt>Warnings</dt><dd class="runs-numeric">{{ run.warnings }}</dd></div>
+                                        <div><dt>Documents</dt><dd>{% if run.documents > 0 %}{{ run.documents|number_format(0, '.', ',') }}{% else %}–<span class="text-muted"> none written yet</span>{% endif %}</dd></div>
+                                        <div><dt>Warnings</dt><dd>{{ run.warnings }}</dd></div>
                                     </dl>
-                                    <footer class="runs-card-actions">
+                                    <footer class="record-card-foot">
                                         {% if run.stopping %}
-                                            <span class="runs-stopping" role="status">{{ icon('spinner-circle') }}<span>Stopping within seconds: {{ run.stopReason }}</span></span>
+                                            <span class="pending-note" role="status">{{ icon('spinner-circle') }}<span>Stopping within seconds: {{ run.stopReason }}</span></span>
                                         {% else %}
                                             {{ runs.action('management_command_runs_pause', 'Pause', run.job, jobsToken, 'Stops the run, it starts again once resumed') }}
                                             {{ runs.action('management_command_runs_cancel', 'Cancel', '', jobsToken, 'Stops the run, it does not start again', 'danger', {'id': run.id}, 'Cancel: ' ~ run.job ~ ', run ' ~ run.id ~ '?') }}
@@ -483,30 +505,32 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
 
                 {{ nextRuns }}
 
-                <section class="runs-section">
-                    <h2 class="runs-heading">Jobs</h2>
-                    <div class="runs-jobs">
+                <section class="page-section">
+                    <header class="section-heading is-small">
+                        <h2 class="section-title">Jobs</h2>
+                    </header>
+                    <div class="record-cards">
                         {% for overview in jobs %}
                             {% set last = overview.lastRun %}
-                            <article data-runs-key="job-{{ overview.job }}" class="runs-card{{ overview.needsAttention(now) ? ' is-overdue' }}{{ job == overview.job ? ' is-selected' }}">
-                                <header class="runs-card-header">
-                                    <a class="runs-job" href="{{ path('management_command_runs', {'job': overview.job}) }}#runs" data-runs-link data-runs-reveal>{{ runs.job(overview.job, labels) }}</a>
+                            <article data-runs-key="job-{{ overview.job }}" class="record-card{{ overview.needsAttention(now) ? ' is-danger' }}{{ job == overview.job ? ' is-selected' }}">
+                                <header class="record-card-head">
+                                    <a class="code-name" href="{{ path('management_command_runs', {'job': overview.job}) }}#runs" data-runs-link data-runs-reveal>{{ runs.job(overview.job, labels) }}</a>
                                     {% if overview.overdue %}
-                                        <span class="status-pill status-pill-run-failed">Overdue</span>
+                                        <span class="status status-danger">Overdue</span>
                                     {% else %}
                                         {{ runs.status(last, now) }}
                                     {% endif %}
                                 </header>
-                                <dl class="runs-facts">
+                                <dl class="fact-list is-small fact-list-4">
                                     <div><dt>Last start</dt><dd>{{ runs.ago(last.startedAt, now) }}</dd></div>
                                     <div><dt>Last success</dt><dd>{{ runs.ago(overview.lastSuccess ? overview.lastSuccess.startedAt : null, now) }}</dd></div>
-                                    <div><dt>Schedule</dt><dd>{{ overview.schedule }}<span class="runs-muted d-block">next {{ overview.nextRun ? overview.nextRun|date('D H:i') : '–' }}</span></dd></div>
-                                    <div><dt>Failed</dt><dd class="runs-numeric">{{ overview.failures }} of {{ overview.runs|length }}</dd></div>
+                                    <div><dt>Schedule</dt><dd>{{ overview.schedule }}<span class="text-muted d-block">next {{ overview.nextRun ? overview.nextRun|date('D H:i') : '–' }}</span></dd></div>
+                                    <div><dt>Failed</dt><dd>{{ overview.failures }} of {{ overview.runs|length }}</dd></div>
                                 </dl>
-                                <ol class="runs-history" aria-label="Latest runs, oldest first">
+                                <ol class="history-bars" aria-label="Latest runs, oldest first">
                                     {% for run in overview.history %}
                                         {% set state = run.status(now) %}
-                                        <li class="runs-history-item status-pill-{{ state.severity }}" title="{{ run.startedAt|date('Y-m-d H:i') }}: {{ state.label }}, {{ run.documents|number_format(0, '.', ',') }} documents"><span class="visually-hidden">{{ run.startedAt|date('Y-m-d H:i') }}: {{ state.label }}</span></li>
+                                        <li class="history-bar history-bar-{{ state.severity }}{{ state.value == 'locked' ? ' is-low' }}" title="{{ run.startedAt|date('Y-m-d H:i') }}: {{ state.label }}, {{ run.documents|number_format(0, '.', ',') }} documents"><span class="visually-hidden">{{ run.startedAt|date('Y-m-d H:i') }}: {{ state.label }}</span></li>
                                     {% endfor %}
                                 </ol>
                             </article>
@@ -514,62 +538,62 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                     </div>
                 </section>
 
-                <section class="runs-section" id="runs" data-runs-list>
-                    <div class="runs-list-header">
-                        <h2 class="runs-heading">
+                <section class="page-section live-region" id="runs" data-runs-list>
+                    <header class="section-heading is-small has-action">
+                        <h2 class="section-title">
                             {% if job %}Runs of “{{ labels[job] ?? job }}”{% else %}Latest runs{% endif %}
                         </h2>
-                        <nav class="runs-filters" aria-label="Filter the runs">
+                        <nav class="chips" aria-label="Filter the runs">
                             {% if job %}
-                                <a class="runs-filter" href="{{ path('management_command_runs', {'problems': problemsOnly ? 1 : null}) }}#runs" data-runs-link>All jobs</a>
+                                <a class="chip" href="{{ path('management_command_runs', {'problems': problemsOnly ? 1 : null}) }}#runs" data-runs-link>All jobs</a>
                             {% endif %}
-                            <a class="runs-filter{{ not problemsOnly ? ' is-active' }}" href="{{ path('management_command_runs', {'job': job}) }}#runs" data-runs-link{% if not problemsOnly %} aria-current="true"{% endif %}>All runs</a>
-                            <a class="runs-filter{{ problemsOnly ? ' is-active' }}" href="{{ path('management_command_runs', {'job': job, 'problems': 1}) }}#runs" data-runs-link{% if problemsOnly %} aria-current="true"{% endif %}>Problems only</a>
+                            <a class="chip{{ not problemsOnly ? ' is-active' }}" href="{{ path('management_command_runs', {'job': job}) }}#runs" data-runs-link{% if not problemsOnly %} aria-current="true"{% endif %}>All runs</a>
+                            <a class="chip{{ problemsOnly ? ' is-active' }}" href="{{ path('management_command_runs', {'job': job, 'problems': 1}) }}#runs" data-runs-link{% if problemsOnly %} aria-current="true"{% endif %}>Problems only</a>
                         </nav>
-                    </div>
+                    </header>
 
                     {% if runs is empty %}
                         {% include '_partials/alert.html.twig' with {'message': problemsOnly ? 'No failed, aborted or warning runs.' : 'No runs.', 'style': 'success'} %}
                     {% else %}
-                        <div class="runs-table-card">
-                            <table class="runs-table">
+                        <div class="count-table-frame">
+                            <table class="data-table is-list">
                                 <thead>
                                 <tr>
                                     <th scope="col">Started</th>
                                     {% if not job %}<th scope="col">Job</th>{% endif %}
                                     <th scope="col">Status</th>
-                                    <th scope="col" class="runs-numeric">Duration</th>
-                                    <th scope="col" class="runs-numeric">Documents</th>
-                                    <th scope="col" class="runs-numeric">Warnings</th>
-                                    <th scope="col" class="runs-log-cell" aria-label="Log"></th>
+                                    <th scope="col" class="is-numeric">Duration</th>
+                                    <th scope="col" class="is-numeric">Documents</th>
+                                    <th scope="col" class="is-numeric">Warnings</th>
+                                    <th scope="col" class="is-toggle" aria-label="Log"></th>
                                 </tr>
                                 </thead>
                                 {% for run in runs %}
-                                    <tbody data-runs-key="run-{{ run.id }}" class="runs-row">
+                                    <tbody data-runs-key="run-{{ run.id }}" class="is-group">
                                     <tr>
-                                        <td class="runs-nowrap" title="{{ run.host }}, pid {{ run.pid }}">{{ run.startedAt|date('Y-m-d H:i:s') }}</td>
-                                        {% if not job %}<td class="runs-job">{{ runs.job(run.job, labels) }}</td>{% endif %}
-                                        <td class="runs-nowrap">
+                                        <td class="text-nowrap" title="{{ run.host }}, pid {{ run.pid }}">{{ run.startedAt|date('Y-m-d H:i:s') }}</td>
+                                        {% if not job %}<td class="code-name">{{ runs.job(run.job, labels) }}</td>{% endif %}
+                                        <td class="text-nowrap">
                                             {% set state = run.status(now) %}
                                             {{ runs.status(run, now) }}
                                             {% if state.stoppedOnPurpose %}
                                                 {% set reason = run.messageParts(now).reason %}
-                                                {% if reason %}<span class="runs-muted runs-reason">{{ reason|replace({'Interrupted: ': ''}) }}</span>{% endif %}
+                                                {% if reason %}<span class="status-note is-block">{{ reason|replace({'Interrupted: ': ''}) }}</span>{% endif %}
                                             {% elseif run.exitCode is not null and run.exitCode != 0 %}
-                                                <span class="runs-muted">exit {{ run.exitCode }}</span>
+                                                <span class="status-note">exit {{ run.exitCode }}</span>
                                             {% endif %}
                                         </td>
-                                        <td class="runs-numeric runs-nowrap">{{ runs.duration(run.duration) }}</td>
-                                        <td class="runs-numeric">{{ run.documents|number_format(0, '.', ',') }}</td>
-                                        <td class="runs-numeric">{{ run.warnings }}</td>
+                                        <td class="is-numeric text-nowrap">{{ runs.duration(run.duration) }}</td>
+                                        <td class="is-numeric">{{ run.documents|number_format(0, '.', ',') }}</td>
+                                        <td class="is-numeric">{{ run.warnings }}</td>
                                         {% set parts = run.messageParts(now) %}
                                         {# A log of notes only waits behind the button, a warning or an error shows #}
                                         {% set folded = run.hasNotesOnly
                                             and not parts.error
                                             and state.value not in ['running', 'aborted'] %}
-                                        <td class="runs-log-cell">
+                                        <td class="is-toggle">
                                             {% if folded %}
-                                                <details class="runs-log-toggle">
+                                                <details class="row-toggle">
                                                     <summary title="Show the log of the run">
                                                         {% set notes = run.log|length %}
                                                         {{- notes }} {{ notes == 1 ? 'note' : 'notes' -}}
@@ -584,7 +608,7 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                                         or run.log is not empty
                                         or state.value in ['running', 'aborted'] %}
                                     {% if hasDetail %}
-                                        <tr class="runs-detail{{ folded ? ' runs-detail-folded' }}">
+                                        <tr class="is-detail{{ folded ? ' is-folded' }}">
                                             <td colspan="{{ job ? 6 : 7 }}">
                                                 {% if run.status(now).value == 'running' %}
                                                     {{ runs.progress(run, steps[run.job] ?? [], now) }}
@@ -598,7 +622,7 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
                             </table>
                         </div>
                         {% if runs|length >= limit and limit < maxLimit %}
-                            <p class="runs-more"><a href="{{ path('management_command_runs', {'job': job, 'problems': problemsOnly ? 1 : null, 'limit': maxLimit}) }}#runs" data-runs-link>Show the latest {{ maxLimit }} runs</a></p>
+                            <p class="show-more-link"><a href="{{ path('management_command_runs', {'job': job, 'problems': problemsOnly ? 1 : null, 'limit': maxLimit}) }}#runs" data-runs-link>Show the latest {{ maxLimit }} runs</a></p>
                         {% endif %}
                     {% endif %}
                 </section>
@@ -607,14 +631,17 @@ Caused by {{ _self.exception(exception.previous) }}{% endif %}
     </div>
 
     {# Asks before an action on a job, outside the content the refresh replaces. The script fills in the action, the job and the token of the button. #}
-    <dialog class="runs-confirm" id="runs-confirm" aria-labelledby="runs-confirm-title" aria-describedby="runs-confirm-detail">
-        <form method="post" class="runs-confirm-form">
-            <h2 class="runs-confirm-title" id="runs-confirm-title"></h2>
-            <p class="runs-confirm-detail" id="runs-confirm-detail"></p>
-            <div class="runs-confirm-fields"></div>
-            <div class="runs-confirm-buttons">
-                <button type="button" class="runs-queue-button runs-confirm-back" data-runs-confirm-close>Back</button>
-                <button type="submit" class="runs-queue-button runs-confirm-submit"></button>
+    <dialog class="confirm-dialog" id="runs-confirm" aria-labelledby="runs-confirm-title" aria-describedby="runs-confirm-detail">
+        <form method="post" class="confirm-dialog-form">
+            <span class="confirm-dialog-tile" aria-hidden="true"></span>
+            <div>
+                <h2 class="confirm-dialog-title" id="runs-confirm-title"></h2>
+                <p class="confirm-dialog-text" id="runs-confirm-detail"></p>
+            </div>
+            <div data-runs-confirm-fields hidden></div>
+            <div class="confirm-dialog-buttons">
+                <button type="button" class="btn btn-default" data-runs-confirm-close>Back</button>
+                <button type="submit" class="btn btn-primary" data-runs-confirm-submit></button>
             </div>
         </form>
     </dialog>

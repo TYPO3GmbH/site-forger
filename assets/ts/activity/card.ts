@@ -14,20 +14,20 @@ import {
 import type { ActivityStatistics, Interval, Split } from './types';
 
 /**
- * Chart or table, in the same place, see ".overview-view-toggle" in _dashboard.scss.
+ * Chart or table, in the same place.
  */
 export function tableSwitch(label: string, table: boolean, show: (table: boolean) => void): TemplateResult {
     return html`
-        <span class="overview-view-toggle" role="group" aria-label="View of ${label}">
+        <span class="toggle-group toggle-group-sm" role="group" aria-label="View of ${label}">
             <button
                 type="button"
-                class=${table ? '' : 'is-active'}
+                class="toggle-item"
                 aria-pressed=${table ? 'false' : 'true'}
                 @click=${() => show(false)}
             >Chart</button>
             <button
                 type="button"
-                class=${table ? 'is-active' : ''}
+                class="toggle-item"
                 aria-pressed=${table ? 'true' : 'false'}
                 @click=${() => show(true)}
             >Table</button>
@@ -125,14 +125,14 @@ export abstract class StatisticsCard extends LightElement {
         const current = this.data().window.interval;
 
         return html`
-            <div class="stream-segmented" role="group" aria-label="Length of a bar">
+            <div class="toggle-group toggle-group-sm" role="group" aria-label="Length of a bar">
                 ${intervals.map(value => {
                     // The interval by the length of the window needs no parameter
                     const change = this.intervalChange(value === this.statistics.window.interval ? null : value);
 
                     return html`
                         <a
-                            class="stream-segment${current === value ? ' is-active' : ''}"
+                            class="toggle-item${current === value ? ' is-active' : ''}"
                             href=${this.href(change)}
                             aria-current=${current === value ? 'true' : nothing}
                             @click=${(event: MouseEvent) => handledByPage(event, this, change)}

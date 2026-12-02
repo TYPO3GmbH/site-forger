@@ -1379,6 +1379,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         menu?: array{
  *             class?: scalar|Param|null, // Default: "T3G\\Bundle\\TemplateBundle\\Menu\\MenuBuilder"
  *         },
+ *         breadcrumb?: array{ // The trail above the content, see the block "breadcrumb" of the layout.
+ *             enabled?: bool|Param, // Show the trail of the current menu item on pages without a block "breadcrumb". // Default: false
+ *             menus?: list<scalar|Param|null>,
+ *             home_label?: scalar|Param|null, // The label of the first item, which links to the route "routes.home". // Default: "Home"
+ *         },
  *         assets?: array{
  *             encore_entrypoint?: scalar|Param|null, // Default: false
  *         },

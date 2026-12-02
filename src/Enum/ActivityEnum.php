@@ -47,11 +47,16 @@ enum ActivityEnum
     }
 
     /**
-     * The key of the stage for styling: "status-pill-<severity>".
+     * The tone of the stage for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
-        return 'activity-' . strtolower($this->name);
+        return match ($this) {
+            self::FRESH => 'success',
+            self::QUIET => 'info',
+            self::STALE => 'warning',
+            self::ORPHANED => 'danger',
+        };
     }
 
     public function icon(): string

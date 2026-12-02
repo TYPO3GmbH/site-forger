@@ -2,6 +2,7 @@
  # The changes the filters of the form of a board of reviews find right now, see SprintController::previewSprint().
  # Expects: hasFilter, and with a filter cards (the changes by group, see ReviewBoards::cards())
  #}
+{% import '_macros/board_state.html.twig' as boardState %}
 {% set titles = {
     'missesBoth': 'Unchecked',
     'missesCodeReview': 'Needs code review',
@@ -24,19 +25,22 @@
     } only %}
 {% else %}
     {# Like a card of the overview: how many, by column of the board in its colors, then some changes #}
-    <p class="board-preview-total"><strong>{{ total }}</strong> open {{ total == 1 ? 'change' : 'changes' }}</p>
-    <span class="overview-segments" aria-hidden="true">
+    <p class="stat-figure is-large">
+        <span class="stat-figure-value">{{ total }}</span>
+        <span class="stat-figure-label">open {{ total == 1 ? 'change' : 'changes' }}</span>
+    </p>
+    <span class="segment-bar" aria-hidden="true">
         {% for group, changes in cards|filter(changes => changes|length > 0) %}
             <span
-                class="overview-segment review-board-state-{{ group }}"
+                class="segment board-state-{{ boardState.review(group) }}"
                 style="flex-grow: {{ changes|length }}"
             ></span>
         {% endfor %}
     </span>
-    <ul class="board-preview-columns">
+    <ul class="legend is-list">
         {% for group, changes in cards %}
-            <li class="{{ changes|length == 0 ? 'is-empty' }}">
-                <span class="overview-legend-swatch review-board-state-{{ group }}"></span>
+            <li class="legend-item{{ changes|length == 0 ? ' is-empty' }}">
+                <span class="legend-swatch board-state-{{ boardState.review(group) }}"></span>
                 {{ titles[group] ?? group }}
                 <strong>{{ changes|length }}</strong>
             </li>
@@ -49,16 +53,16 @@
             {% if shown|length < 6 %}{% set shown = shown|merge([{'change': change, 'group': group}]) %}{% endif %}
         {% endfor %}
     {% endfor %}
-    <h3 class="board-preview-title">Some of them</h3>
-    <ul class="board-preview-issues">
+    <h3 class="group-title is-tight">Some of them</h3>
+    <ul class="link-list">
         {% for row in shown %}
             <li>
                 {# A new tab, the form keeps its settings #}
                 <a href="{{ change_path(row.change.id) }}" target="change{{ row.change.id }}">
-                    <span class="board-preview-issue-id">{{ row.change.id }}</span>
+                    <span class="link-list-id">{{ row.change.id }}</span>
                     {{ row.change.subject }}
                 </a>
-                <span class="board-preview-issue-meta">
+                <span class="link-list-meta">
                     {{- [row.change.branch, titles[row.group] ?? row.group]
                         |filter(part => part is not empty)|join(' · ') -}}
                 </span>
@@ -66,6 +70,6 @@
         {% endfor %}
     </ul>
     {% if total > shown|length %}
-        <p class="board-preview-more">And {{ total - shown|length }} more.</p>
+        <p class="link-list-more">And {{ total - shown|length }} more.</p>
     {% endif %}
 {% endif %}

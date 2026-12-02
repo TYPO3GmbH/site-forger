@@ -6,21 +6,22 @@
  # Expects: board (SprintBoard), count (BoardCount, null for a board of reviews or if the query of the board cannot
  #          be read), changes (change count by group, see ReviewBoards::counts(), null for a board of issues)
  #}
+{% import '_macros/board_state.html.twig' as boardState %}
 {% set states = {'blocked': 'Blocked', 'open': 'Open', 'review': 'Review', 'closed': 'Done'} %}
 {% set colors = {'blocked': 'blocked', 'open': 'open', 'review': 'review', 'closed': 'done'} %}
 <a
-    class="sprint-overview-card"
+    class="board-card"
     href="{{ path('sprint', {'category': board.category.identifier, 'board': board.identifier}) }}"
 >
-    <span class="sprint-overview-card-head">
-        <span class="sprint-overview-card-name">
+    <span class="board-card-head">
+        <span class="board-card-name">
             {# A board of reviews says so: its figures are changes, not issues #}
             {% if changes is not null %}{{ icon('actions-code-pull-request') }} {% endif %}
             {{- board.name -}}
 
         </span>
         {% if count is not null and count.total > 0 %}
-            <span class="sprint-overview-card-percent">{{ count.percentage }}%</span>
+            <span class="board-card-percent">{{ count.percentage }}%</span>
         {% endif %}
     </span>
     {% if changes is not null %}
@@ -33,25 +34,25 @@
             'blocked': 'Blocked',
         } %}
         {% set total = changes|reduce((sum, group) => sum + group, 0) %}
-        <span class="sprint-overview-card-note">
+        <span class="board-card-note">
             {{- total == 0
                 ? 'No open change matches this board.'
                 : total ~ ' open ' ~ (total == 1 ? 'change' : 'changes') -}}
         </span>
         {% if total > 0 %}
-            <span class="overview-segments" aria-hidden="true">
+            <span class="segment-bar" aria-hidden="true">
                 {% for group in groups|keys|filter(group => (changes[group] ?? 0) > 0) %}
                     <span
-                        class="overview-segment review-board-state-{{ group }}"
+                        class="segment board-state-{{ boardState.review(group) }}"
                         style="flex-grow: {{ changes[group] }}"
                     ></span>
                 {% endfor %}
             </span>
-            <span class="sprint-overview-card-legend">
+            <span class="board-card-legend">
                 {% for group, label in groups %}
-                    <span class="sprint-overview-card-state{{ (changes[group] ?? 0) == 0 ? ' is-empty' }}">
+                    <span class="board-card-state{{ (changes[group] ?? 0) == 0 ? ' is-empty' }}">
                         <strong>
-                            <span class="overview-legend-swatch review-board-state-{{ group }}"></span>
+                            <span class="legend-swatch board-state-{{ boardState.review(group) }}"></span>
                             {{- changes[group] ?? 0 -}}
                         </strong>
                         {{ label }}
@@ -60,24 +61,24 @@
             </span>
         {% endif %}
     {% elseif count is null %}
-        <span class="sprint-overview-card-note">The query of this board cannot be read.</span>
+        <span class="board-card-note">The query of this board cannot be read.</span>
     {% elseif count.total == 0 %}
-        <span class="sprint-overview-card-note">No issues match this board.</span>
+        <span class="board-card-note">No issues match this board.</span>
     {% else %}
-        <span class="sprint-overview-card-note">{{ count.closed }} of {{ count.total }} issues done</span>
-        <span class="overview-segments" aria-hidden="true">
+        <span class="board-card-note">{{ count.closed }} of {{ count.total }} issues done</span>
+        <span class="segment-bar" aria-hidden="true">
             {% for state in states|keys|filter(state => attribute(count, state) > 0) %}
                 <span
-                    class="overview-segment sprint-board-state-{{ colors[state] }}"
+                    class="segment board-state-{{ colors[state] }}"
                     style="flex-grow: {{ attribute(count, state) }}"
                 ></span>
             {% endfor %}
         </span>
-        <span class="sprint-overview-card-legend">
+        <span class="board-card-legend">
             {% for state, label in states %}
-                <span class="sprint-overview-card-state{{ attribute(count, state) == 0 ? ' is-empty' }}">
+                <span class="board-card-state{{ attribute(count, state) == 0 ? ' is-empty' }}">
                     <strong>
-                        <span class="overview-legend-swatch sprint-board-state-{{ colors[state] }}"></span>
+                        <span class="legend-swatch board-state-{{ colors[state] }}"></span>
                         {{- attribute(count, state) -}}
                     </strong>
                     {{ label }}
@@ -87,9 +88,11 @@
     {% endif %}
     {% if board.restricted %}
         {% set members = board.members|length %}
-        <span class="restricted-notice is-compact">
-            {{ icon('actions-lock') }}
-            <span>Restricted · shared with {{ members }} {{ members == 1 ? 'person' : 'people' }}</span>
+        <span class="notice notice-warning is-compact">
+            <span class="notice-icon" aria-hidden="true">{{ icon('actions-lock') }}</span>
+            <span class="notice-body">
+                Restricted · shared with {{ members }} {{ members == 1 ? 'person' : 'people' }}
+            </span>
         </span>
     {% endif %}
 </a>

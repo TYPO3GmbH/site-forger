@@ -22,11 +22,11 @@
 {% set conflict = change.conflict %}
 {% set lines %}
     {% if change.insertions is not null and change.deletions is not null %}
-        <span class="overview-list-size" title="Lines added and removed"><span class="is-added">+{{ change.insertions }}</span> <span class="is-removed">&minus;{{ change.deletions }}</span></span>
+        <span class="change-size" title="Lines added and removed"><span class="is-added">+{{ change.insertions }}</span> <span class="is-removed">&minus;{{ change.deletions }}</span></span>
     {% endif %}
 {% endset %}
 {% set pills %}
-    {% if conflict %}<span class="status-pill status-pill-conflict" title="Gerrit cannot merge it, it needs a rebase">Merge conflict</span>{% endif %}
+    {% if conflict %}<span class="status status-danger" title="Gerrit cannot merge it, it needs a rebase">Merge conflict</span>{% endif %}
     {{ status.unresolved(change) }}
 {% endset %}
 {# The avatar beside the name, so it is clear whom it shows #}
@@ -41,8 +41,8 @@
     {%- endif -%}
     {{- releases is not empty ? ', ' ~ releases|join(', ') }}</span>
 {%- endset %}
-{% set date %}<time class="overview-list-item-date" datetime="{{ to_datetime(change.updatedOn)|date('c') }}" title="Updated {{ change.updatedOn }}{{ change.createdOn is not null ? ', created ' ~ change.createdOn }}">{{ relativetime(to_datetime(change.updatedOn)) }}</time>{% endset %}
-{% set title %}<span class="overview-list-item-title"><span class="overview-list-item-id" title="Review">{{ icon('actions-code-pull-request') }}{{ change.id }}</span>{{ change.subject }}</span>{% endset %}
+{% set date %}<time datetime="{{ to_datetime(change.updatedOn)|date('c') }}" title="Updated {{ change.updatedOn }}{{ change.createdOn is not null ? ', created ' ~ change.createdOn }}">{{ relativetime(to_datetime(change.updatedOn)) }}</time>{% endset %}
+{% set title %}<span class="row-list-title"><span class="row-list-id" title="Review">{{ icon('actions-code-pull-request') }}{{ change.id }}</span>{{ change.subject }}</span>{% endset %}
 {# How it stands: the votes every row has, then the state unless ready, a merge conflict, the unresolved comments #}
 {% set standing %}
     {% if 'votes' not in known %}{{ status.votes(change) }}{% endif %}

@@ -83,12 +83,14 @@ export class ActivityNewcomersElement extends LightElement {
     protected override render(): TemplateResult {
         const people = this.people();
         const list = html`
-            ${this.error !== null ? html`<p class="stream-empty">${this.error}</p>` : nothing}
+            ${this.error !== null ? html`<p class="empty-state">${this.error}</p>` : nothing}
             ${this.data === null || people.length > 0 ? nothing : html`
-                <p class="stream-empty">Nobody reported a first issue or pushed a first change in this time.</p>
+                <p class="empty-state">Nobody reported a first issue or pushed a first change in this time.</p>
             `}
             ${people.length === 0 ? nothing : html`
-                <ul class="stream-rows">${this.shown(people).map(person => this.row(person))}</ul>
+                <ul class="activity-rows${this.compact ? '' : ' activity-rows-columns'}">
+                    ${this.shown(people).map(person => this.row(person))}
+                </ul>
                 ${this.moreButton(people)}
             `}
         `;
@@ -97,11 +99,11 @@ export class ActivityNewcomersElement extends LightElement {
         }
 
         return html`
-            <section class="stream-chart" aria-label="New contributors">
-                <header class="stream-chart-header">
+            <section class="chart-card" aria-label="New contributors">
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">New contributors</h3>
-                        <p class="stream-chart-note">
+                        <h3 class="chart-card-title">New contributors</h3>
+                        <p class="chart-card-note">
                             First issues, first changes and first merges. Who waits comes first.
                         </p>
                     </div>
@@ -147,7 +149,7 @@ export class ActivityNewcomersElement extends LightElement {
         return html`
             <button
                 type="button"
-                class="show-more stream-newcomers-more"
+                class="show-more mt-2"
                 aria-expanded=${this.expanded ? 'true' : 'false'}
                 @click=${() => { this.expanded = !this.expanded; }}
             >
@@ -175,7 +177,7 @@ export class ActivityNewcomersElement extends LightElement {
         const previous = { count: data.count, previous: data.previous, values: [], better: data.better };
 
         return html`
-            <dl class="stream-flow-totals">
+            <dl class="chart-card-totals">
                 <div>
                     <dt>New contributions</dt>
                     <dd>
@@ -230,7 +232,7 @@ export class ActivityNewcomersElement extends LightElement {
             avatar: person.avatar,
             head: html`
                 <a
-                    class="stream-event-who"
+                    class="activity-event-who"
                     href=${this.personUrl(person.key)}
                     title="All activity of ${person.name}"
                     @click=${(event: MouseEvent) => handledByPage(event, this, activityOf)}
@@ -240,7 +242,7 @@ export class ActivityNewcomersElement extends LightElement {
             title: newcomer.title,
             url: newcomer.forgerUrl,
             side: html`
-                <span class="status-pill status-pill-${state?.severity ?? 'ready'}">${newcomer.stateLabel}</span>
+                <span class="status status-${state?.severity ?? 'info'}">${newcomer.stateLabel}</span>
             `,
             note: `${formatDay(new Date(newcomer.date))}${since}${mergedBy}`,
             classes: newcomer.needsHelp ? ['needs-help'] : [],

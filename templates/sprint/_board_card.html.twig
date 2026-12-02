@@ -5,28 +5,29 @@
  # The subject links to the issue, the change to its page: two links, so the card itself is no link.
  # Expects: card (App\Sprint\Card)
  #}
+{% import '_macros/board_state.html.twig' as boardState %}
 {% import '_macros/status.html.twig' as status %}
 {% import '_macros/user.html.twig' as user %}
 {% set issue = card.issue %}
 {% set tracker = issue_tracker(issue.tracker.name ?? null) %}
-<article class="sprint-board-card">
-    <p class="sprint-board-card-head">
+<article class="kanban-card">
+    <p class="kanban-card-head">
         <span class="tag-label tag-label-{{ tracker.severity ?? 'default' }}">
             {{- tracker.label ?? issue.tracker.name ?? 'Issue' -}}
         </span>
-        <span class="sprint-board-card-id">#{{ issue.id }}</span>
+        <span class="kanban-card-id">#{{ issue.id }}</span>
         {% if issue.category.name is defined %}
-            <span class="sprint-board-card-category" title="Category">{{ issue.category.name }}</span>
+            <span class="kanban-card-category" title="Category">{{ issue.category.name }}</span>
         {% endif %}
     </p>
-    <h4 class="sprint-board-card-title">
+    <h4 class="kanban-card-title">
         <a href="{{ issue_path(issue.id) }}" title="{{ issue.subject }}">{{ issue.subject }}</a>
     </h4>
-    <p class="sprint-board-card-meta">
+    <p class="kanban-card-meta">
         {{ status.issue(issue.status.name ?? null) }}
         {{ status.issueMarks(issue, [], true) }}
         {% if issue.assignedTo is not null %}
-            <span class="sprint-board-card-assignee">{{ user.inline(issue.assignedTo, 24, role: 'Assigned to') }}</span>
+            {{ user.inline(issue.assignedTo, 24, role: 'Assigned to') }}
         {% endif %}
     </p>
     {% if card.change is not null %}
@@ -39,17 +40,17 @@
             'blocked': 'Blocked',
         } %}
         {% set group = card.reviewGroup %}
-        <a class="sprint-board-card-change" href="{{ change_path(card.change.id) }}" title="{{ card.change.subject }}">
-            <span class="sprint-board-card-change-state">
+        <a class="kanban-card-strip" href="{{ change_path(card.change.id) }}" title="{{ card.change.subject }}">
+            <span class="kanban-card-strip-state">
                 {% if group is not null %}
-                    <span class="overview-legend-swatch review-board-state-{{ group }}" aria-hidden="true"></span>
+                    <span class="legend-swatch board-state-{{ boardState.review(group) }}" aria-hidden="true"></span>
                     {{ groups[group] ?? group }}
                 {% else %}
                     {{ card.change.state.label }}
                 {% endif %}
             </span>
             {{ status.votes(card.change) }}
-            <span class="sprint-board-card-change-id">
+            <span class="kanban-card-strip-id">
                 {{ icon('actions-code-pull-request') }} Change {{ card.change.id }}
                 {%- if (card.change.branch ?? 'main') != 'main' %} · {{ card.change.branch }}{% endif %}
             </span>

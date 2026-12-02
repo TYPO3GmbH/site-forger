@@ -29,9 +29,10 @@ import { loadEditor } from './editor.js';
         filename: '[data-output="filename"]',
         paths: '[data-container="changelog-paths"]',
         pathTemplate: 'template[data-template="changelog-path"]',
-        result: '.rst-result',
         viewSwitch: '[data-view]',
         viewOnly: '[data-view-only]',
+        statusPill: '[data-output="status"]',
+        statusIcon: '[data-output="status-icon"]',
         statusSummary: '[data-output="status-summary"]',
         statusItems: '[data-container="status-items"]',
         reset: '[data-action="reset"]',
@@ -145,11 +146,7 @@ import { loadEditor } from './editor.js';
                 // The editor grows with its text, the column scrolls
                 const editor = createEditor(container, {minLines: 6, maxLines: Infinity});
                 editor.session.on('change', Rst.render);
-                editor.on('focus', function () {
-                    Rst.activeEditor = editor;
-                    container.classList.add('is-focused');
-                });
-                editor.on('blur', () => container.classList.remove('is-focused'));
+                editor.on('focus', () => Rst.activeEditor = editor);
                 editor.commands.addCommand({
                     name: 'bold',
                     bindKey: {win: 'Ctrl-B', mac: 'Command-B'},
@@ -302,13 +299,13 @@ import { loadEditor } from './editor.js';
             // Changelog/Howto.rst asks for at least two tags and, as a rule of thumb, no more than five
             const firstTopicTag = document.querySelector(Selectors.topicTags);
             if (document.querySelector(Selectors.topicTags + ':checked') === null) {
-                missing.push({label: 'A tag', field: firstTopicTag, highlight: firstTopicTag.parentElement});
+                missing.push({label: 'A tag', field: firstTopicTag, highlight: firstTopicTag.closest('.chips')});
             }
             if (document.querySelector(Selectors.extensionTag).value.length === 0) {
                 missing.push({label: 'Core extension', field: document.querySelector(Selectors.extensionTag)});
             }
             if (tags.length > MaximumTags) {
-                missing.push({label: `At most ${MaximumTags} tags (${tags.length})`, field: firstTopicTag, highlight: firstTopicTag.parentElement});
+                missing.push({label: `At most ${MaximumTags} tags (${tags.length})`, field: firstTopicTag, highlight: firstTopicTag.closest('.chips')});
             }
             if (tags.length > 0) {
                 blocks.push('..  index:: ' + tags.join(', '));
@@ -443,21 +440,22 @@ import { loadEditor } from './editor.js';
             container.replaceChildren(...paths);
         },
         renderStatus: function (missing) {
-            const status = document.querySelector(Selectors.result);
-            status.classList.toggle('is-complete', missing.length === 0);
-            status.classList.toggle('is-open', missing.length > 0);
-            document.querySelector(Selectors.statusSummary).textContent = missing.length === 0
-                ? '✓ Complete, ready for the patch'
+            const complete = missing.length === 0;
+            const pill = document.querySelector(Selectors.statusPill);
+            pill.classList.toggle('status-success', complete);
+            pill.classList.toggle('status-warning', !complete);
+            document.querySelector(Selectors.statusIcon).hidden = !complete;
+            document.querySelector(Selectors.statusSummary).textContent = complete
+                ? 'Complete, ready for the patch'
                 : 'Still missing:';
             document.querySelector(Selectors.statusItems).replaceChildren(...missing.map(function (item) {
                 const button = document.createElement('button');
                 button.type = 'button';
+                button.className = 'btn btn-xs btn-default';
                 button.textContent = item.label;
                 button.title = 'Go to ' + item.label;
                 button.addEventListener('click', () => Rst.goTo(item));
-                const listItem = document.createElement('li');
-                listItem.append(button);
-                return listItem;
+                return button;
             }));
         },
         /**
@@ -488,11 +486,11 @@ import { loadEditor } from './editor.js';
             }
             const element = item.editor ? item.editor.container : (item.highlight ?? item.field);
             Rst.scrollIntoPanel(element);
-            element.classList.remove('rst-attention');
+            element.classList.remove('is-attention');
             // Restart the animation
             void element.offsetWidth;
-            element.classList.add('rst-attention');
-            element.addEventListener('animationend', () => element.classList.remove('rst-attention'), {once: true});
+            element.classList.add('is-attention');
+            element.addEventListener('animationend', () => element.classList.remove('is-attention'), {once: true});
             if (item.editor) {
                 item.editor.focus();
             } else {
@@ -503,7 +501,7 @@ import { loadEditor } from './editor.js';
          * Scrolls the column of the element, the page itself stays where it is
          */
         scrollIntoPanel: function (element) {
-            const scroller = element.closest('.rst-panel-scroll');
+            const scroller = element.closest('.panel-card-body');
             if (scroller === null) {
                 return;
             }

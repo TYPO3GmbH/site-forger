@@ -16,7 +16,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const NAMED_WEEKDAYS = [0, 2, 4];
 
 /**
- * The steps of the ramp above "none": "--stream-heat-1" to "--stream-heat-7" of assets/css/module/_stream.scss.
+ * The steps of the ramp above "none": ".heatmap-1" to ".heatmap-7" of the template bundle.
  */
 const LEVELS = 7;
 
@@ -72,7 +72,7 @@ export class ActivityCalendarElement extends LightElement {
         );
 
         return html`
-            <p class="stream-calendar-summary">
+            <p class="calendar-heatmap-summary">
                 <strong>${formatNumber(total)}</strong> events on <strong>${formatNumber(active)}</strong> days
                 ${busiest === null || busiest.count === 0 ? nothing : html`
                     · busiest ${fullDay.format(utc(busiest.date))} with <strong>${formatNumber(busiest.count)}</strong>
@@ -84,24 +84,24 @@ export class ActivityCalendarElement extends LightElement {
 
     private calendarGrid(days: Day[], max: number): TemplateResult {
         return html`
-            <div class="stream-calendar-scroll">
-                <div class="stream-calendar" style="--weeks: ${WEEKS}" aria-hidden="true">
+            <div class="calendar-heatmap-scroll">
+                <div class="calendar-heatmap" style="--weeks: ${WEEKS}" aria-hidden="true">
                     ${monthsOf(days).map(month => html`
-                        <span class="stream-calendar-month" style="grid-column: ${month.week + 2}">${month.name}</span>
+                        <span class="calendar-heatmap-month" style="grid-column: ${month.week + 2}">${month.name}</span>
                     `)}
                     ${NAMED_WEEKDAYS.map(weekday => html`
-                        <span class="stream-calendar-weekday" style="grid-row: ${weekday + 2}">
+                        <span class="calendar-heatmap-weekday" style="grid-row: ${weekday + 2}">
                             ${WEEKDAYS[weekday]}
                         </span>
                     `)}
                     ${days.map(day => this.cell(day, max))}
                 </div>
             </div>
-            <div class="stream-calendar-foot">
-                <p class="stream-heatmap-legend" aria-hidden="true">
+            <div class="calendar-heatmap-foot">
+                <p class="heatmap-legend" aria-hidden="true">
                     Fewer
                     ${Array.from({ length: LEVELS + 1 }, (_, step) => html`
-                        <span class="stream-heatmap-swatch stream-heat-${step}"></span>
+                        <span class="heatmap-swatch heatmap-${step}"></span>
                     `)}
                     More
                 </p>
@@ -114,7 +114,7 @@ export class ActivityCalendarElement extends LightElement {
      */
     protected override updated(changed: PropertyValues<this>): void {
         if (changed.has('calendar')) {
-            const scroll = this.querySelector('.stream-calendar-scroll');
+            const scroll = this.querySelector('.calendar-heatmap-scroll');
             scroll?.scrollTo({ left: scroll.scrollWidth });
         }
     }
@@ -132,7 +132,7 @@ export class ActivityCalendarElement extends LightElement {
 
         return html`
             <a
-                class="stream-calendar-day stream-heat-${level}"
+                class="calendar-heatmap-day heatmap-${level}"
                 style="grid-row: ${day.weekday + 2}; grid-column: ${day.week + 2}"
                 href=${href}
                 tabindex="-1"
@@ -147,8 +147,8 @@ export class ActivityCalendarElement extends LightElement {
         days.forEach(day => months.set(day.date.slice(0, 7), (months.get(day.date.slice(0, 7)) ?? 0) + day.count));
 
         return html`
-            <div class="stream-table-scroll" tabindex="0">
-                <table class="overview-data-table">
+            <div class="data-table-scroll" tabindex="0">
+                <table class="data-table">
                     <thead><tr><th scope="col">Month</th><th scope="col">Events</th></tr></thead>
                     <tbody>
                         ${Array.from(months.entries()).reverse().map(([month, count]) => html`

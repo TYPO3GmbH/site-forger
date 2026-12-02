@@ -5,12 +5,12 @@
  # the description, then in one line the tracker and the status, the author, category and versions, then the
  # activity and the marks. The update and the assignee in a column on the right, the same in every row.
  #}
-<a class="overview-list-item kind-issue overview-list-item-detailed" href="{{ issue_path(issue.id) }}" title="{{ issue.subject }}">
-    <span class="overview-list-item-main">
+<a class="row-list-item row-accent-orange row-list-item-detailed" href="{{ issue_path(issue.id) }}" title="{{ issue.subject }}">
+    <span class="row-list-main">
         {{ title }}
         {% set teaser = (issue.description ?? null)|forgeTeaser(teaserLength ?? 240) %}
-        {% if teaser is not empty %}<span class="overview-list-item-teaser">{{ teaser }}</span>{% endif %}
-        <span class="overview-list-item-meta">
+        {% if teaser is not empty %}<span class="row-list-teaser">{{ teaser }}</span>{% endif %}
+        <span class="row-list-meta">
             {{ trackerTag }}
             {{ statusPill }}
             {{ author }}
@@ -20,15 +20,15 @@
             {{ status.issueActivity(issue) }}
             {{ marks }}
         </span>
-        {% if note is defined and note is not empty %}<span class="overview-list-item-note">{{ note }}</span>{% endif %}
+        {% if note is defined and note is not empty %}<span class="row-list-note">{{ note }}</span>{% endif %}
     </span>
-    <span class="overview-list-column">
+    <span class="row-list-column">
         {{ date }}
         {% set assignee = issue.assignedTo.name ?? null %}
         {% if viewer is defined and viewer is not empty and (assignee is null or assignee == viewer) %}
-            <span class="overview-list-column-line" title="Assigned to">{{ assignee is null ? 'Unassigned' : 'Assigned to you' }}</span>
+            <span class="row-list-column-line" title="Assigned to">{{ assignee is null ? 'Unassigned' : 'Assigned to you' }}</span>
         {% elseif assignee is not null %}
-            <span class="overview-list-column-line">{{ user.inline(issue.assignedTo, role: 'Assigned to') }}</span>
+            <span class="row-list-column-line">{{ user.inline(issue.assignedTo, role: 'Assigned to') }}</span>
         {% endif %}
     </span>
 </a>

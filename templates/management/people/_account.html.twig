@@ -18,22 +18,22 @@
 {% endmacro %}
 
 {% macro ask(document, source, label, title, token) %}
-    <form class="people-ask" method="post" action="{{ path('management_people_refresh', {'key': document.id}) }}">
+    <form class="d-inline" method="post" action="{{ path('management_people_refresh', {'key': document.id}) }}">
         <input type="hidden" name="_token" value="{{ token }}">
         <input type="hidden" name="source" value="{{ source }}">
-        <button type="submit" class="btn btn-sm btn-link" title="{{ title }}">
+        <button type="submit" class="btn btn-xs btn-link p-0 align-baseline" title="{{ title }}">
             {{- icon('actions-refresh') }} {{ label -}}
         </button>
     </form>
 {% endmacro %}
 
 {% macro external(url, label, title) %}
-    <a class="people-source-link" href="{{ url }}" target="_blank" rel="noopener" title="{{ title }}">
+    <a class="font-monospace text-nowrap" href="{{ url }}" target="_blank" rel="noopener" title="{{ title }}">
         {{- label }} {{ icon('actions-window-open') -}}
     </a>
 {% endmacro %}
 
-<dl class="people-accounts">
+<dl class="fact-list is-aligned">
     <div>
         <dt>TYPO3 account</dt>
         <dd>
@@ -46,7 +46,7 @@
                 {% if document.accountName %} · {{ document.accountName }}{% endif %}
                 {% if document.typo3LoginOn %} · last login here {{ document.typo3LoginOn|date('M j, Y') }}{% endif %}
             {% else %}
-                <span class="people-none">No username known</span>
+                <span class="text-muted fst-italic">No username known</span>
             {% endif %}
         </dd>
     </div>
@@ -61,8 +61,10 @@
                 ) }}
                 · {{ document.forgeName ?: 'no name' }}
                 · {{ _self.did(activity['forge:' ~ document.forgeId] ?? null) }}
-                {% if not document.fetchedOn %}· <span class="people-none">Forge not asked yet</span>{% endif %}
-                {% if document.gone %}· <span class="people-none">unknown to Forge</span>{% endif %}
+                {% if not document.fetchedOn %}
+                    · <span class="text-muted fst-italic">Forge not asked yet</span>
+                {% endif %}
+                {% if document.gone %}· <span class="text-muted fst-italic">unknown to Forge</span>{% endif %}
                 {{ _self.ask(
                     document,
                     'forge',
@@ -71,7 +73,7 @@
                     csrf_token(csrfTokenId),
                 ) }}
             {% else %}
-                <span class="people-none">No account</span>
+                <span class="text-muted fst-italic">No account</span>
             {% endif %}
         </dd>
     </div>
@@ -87,7 +89,7 @@
                 · {{ document.gerritName ?: 'no name' }}
                 · {{ _self.did(activity['gerrit:' ~ document.gerritId] ?? null) }}
             {% else %}
-                <span class="people-none">No account</span>
+                <span class="text-muted fst-italic">No account</span>
             {% endif %}
             {% if document.username %}
                 {{ _self.ask(

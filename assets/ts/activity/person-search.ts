@@ -45,6 +45,10 @@ export class PersonSearch extends LightElement {
      * admins tell the accounts of one name apart by it, see App\Controller\PeopleController.
      */
     @property({ type: Boolean, attribute: 'show-keys' }) showKeys = false;
+    /**
+     * The search sits in a panel of its own: the suggestions are part of the panel and not a layer over the page.
+     */
+    @property({ type: Boolean }) embedded = false;
 
     @state() private term = '';
     @state() private people: FoundPerson[] = [];
@@ -75,16 +79,17 @@ export class PersonSearch extends LightElement {
 
     protected override render(): TemplateResult {
         const open = this.term.trim().length >= MIN_LENGTH && this.searched;
+        const variant = this.embedded ? 'is-embedded' : 'is-overlay';
         const activeId = this.active < 0 ? '' : `${this.listId}-${this.active}`;
 
         return html`
-            <div class="person-search${this.loading ? ' is-loading' : ''}">
+            <div class="search-field ${variant}${this.loading ? ' is-loading' : ''}">
                 <label class="visually-hidden" for="${this.listId}-input">${this.label}</label>
-                <span class="person-search-field">
-                    <span class="person-search-icon" aria-hidden="true">${icon('actions-search')}</span>
+                <span class="search-field-box">
+                    <span class="search-field-icon" aria-hidden="true">${icon('actions-search')}</span>
                     <input
                         id="${this.listId}-input"
-                        class="form-control form-control-sm person-search-input"
+                        class="form-control search-field-input"
                         type="search"
                         autocomplete="off"
                         role="combobox"
@@ -108,15 +113,15 @@ export class PersonSearch extends LightElement {
      */
     private renderList(): TemplateResult {
         if (this.people.length === 0) {
-            return html`<p class="person-search-message" role="status">Nobody found.</p>`;
+            return html`<p class="search-field-message" role="status">Nobody found.</p>`;
         }
 
         return html`
-            <ul class="person-search-results" id=${this.listId} role="listbox" aria-label=${this.label}>
+            <ul class="search-field-results" id=${this.listId} role="listbox" aria-label=${this.label}>
                 ${this.people.map((person, index) => html`
                     <li
                         id="${this.listId}-${index}"
-                        class="person-search-option${index === this.active ? ' is-active' : ''}"
+                        class="search-field-option${index === this.active ? ' is-active' : ''}"
                         role="option"
                         aria-selected=${index === this.active ? 'true' : 'false'}
                         @mousedown=${(event: MouseEvent) => event.preventDefault()}
@@ -124,10 +129,17 @@ export class PersonSearch extends LightElement {
                         @click=${() => this.pick(person)}
                     >
                         ${person.avatar === null
-                            ? html`<span class="person-search-avatar">${initials(person.name)}</span>`
-                            : html`<img class="person-search-avatar" src=${person.avatar} alt="" loading="lazy">`}
-                        <span class="person-search-name">${highlighted(person.name, this.found)}</span>
-                        ${this.showKeys ? html`<span class="person-search-key">${person.key}</span>` : nothing}
+                            ? html`<span class="avatar-initials">${initials(person.name)}</span>`
+                            : html`<img
+                                class="avatar"
+                                src=${person.avatar}
+                                alt=""
+                                width="28"
+                                height="28"
+                                loading="lazy"
+                            >`}
+                        <span class="search-field-label">${highlighted(person.name, this.found)}</span>
+                        ${this.showKeys ? html`<span class="small text-muted">${person.key}</span>` : nothing}
                     </li>
                 `)}
             </ul>

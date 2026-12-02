@@ -3,20 +3,22 @@
  # Expects: issues (a SearchResult)
  #}
 {% import '_macros/status.html.twig' as status %}
-<section class="overview-list" aria-labelledby="overview-new-issues">
-    <header class="overview-list-header">
-        <h2 class="overview-list-title" id="overview-new-issues">New issues</h2>
-        <a class="overview-list-all" href="{{ path('search_search', {'sort': 'newest'}) }}">Show all</a>
+<section class="panel-card" aria-labelledby="overview-new-issues">
+    <header class="panel-card-head">
+        <h2 class="panel-card-title" id="overview-new-issues">New issues</h2>
+        <a class="panel-card-action" href="{{ path('search_search', {'sort': 'newest'}) }}">Show all</a>
     </header>
     {% if issues is empty %}
-        <p class="overview-list-empty">There are no open issues.</p>
+        <div class="panel-card-empty"><p>There are no open issues.</p></div>
     {% else %}
-        <ul class="overview-list-items">
-            {% for issue in issues %}
-                <li>
-                    {% include '_partials/row/issue.html.twig' with {'issue': issue, 'size': 's'} only %}
-                </li>
-            {% endfor %}
-        </ul>
+        <div class="panel-card-body">
+            <ul class="row-list">
+                {% for issue in issues %}
+                    <li>
+                        {% include '_partials/row/issue.html.twig' with {'issue': issue, 'size': 's'} only %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
     {% endif %}
 </section>

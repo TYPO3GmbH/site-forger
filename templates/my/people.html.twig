@@ -10,20 +10,23 @@
 {#
  # A form that follows the person or stops following it.
  #}
-{% macro followForm(person, csrfTokenId, follow) %}
-    <form method="post" action="{{ path('my_following_set') }}">
+{% macro followForm(person, csrfTokenId, follow, class = null) %}
+    <form method="post" action="{{ path('my_following_set') }}"{% if class %} class="{{ class }}"{% endif %}>
         <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
         <input type="hidden" name="person" value="{{ person.key }}">
         <input type="hidden" name="following" value="{{ follow ? 1 : 0 }}">
         {% if follow %}
-            <button type="submit" class="stream-follow" title="Follow {{ person.name }}">
-                {{ icon('actions-eye') }}<span class="stream-follow-label">Follow</span>
+            <button
+                type="submit"
+                class="btn btn-pill btn-toggle"
+                aria-pressed="false"
+                title="Follow {{ person.name }}"
+            >
+                {{ icon('actions-eye') }}Follow
             </button>
         {% else %}
             {% set stop = 'Stop following ' ~ person.name %}
-            <button type="submit" class="mywork-following-remove" title="{{ stop }}">
-                {{ icon('actions-close') }}<span class="visually-hidden">{{ stop }}</span>
-            </button>
+            <button type="submit" class="btn-close" title="{{ stop }}" aria-label="{{ stop }}"></button>
         {% endif %}
     </form>
 {% endmacro %}
@@ -40,17 +43,17 @@
 {% block body %}
     {% import _self as people_page %}
     {% import '_macros/section.html.twig' as section %}
-    <div class="content-section content-section-small mywork mywork-view-following">
+    <div class="content-section content-section-small">
         <div class="container">
-            <header class="mywork-people-head">
+            <header class="page-intro d-flex flex-wrap align-items-end justify-content-between gap-3">
                 <div>
-                    <h1 class="mywork-interest-title">People you follow</h1>
-                    <p class="mywork-people-lead">
+                    <h1 class="page-intro-title">People you follow</h1>
+                    <p class="page-intro-summary">
                         Following shows where they need help and what they did. Only you see whom you follow.
                     </p>
                 </div>
                 {% if people|length < limit %}
-                    <form class="mywork-following-add" method="post" action="{{ path('my_following_set') }}">
+                    <form class="mywork-following-add mb-0" method="post" action="{{ path('my_following_set') }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
                         <input type="hidden" name="following" value="1">
                         <input type="hidden" name="person" value="">
@@ -68,7 +71,7 @@
                 <p class="alert alert-danger" role="alert">{{ message }}</p>
             {% endfor %}
 
-            <section class="mywork-section" aria-labelledby="people-title">
+            <section class="page-section" aria-labelledby="people-title">
                 {{ section.heading(
                     'You follow ' ~ people|length ~ ' of ' ~ limit,
                     'people-title',
@@ -76,12 +79,12 @@
                     {'url': path('static_help') ~ '#person-cards', 'label': 'What the figures count'},
                 ) }}
                 {% if people is empty %}
-                    <p class="mywork-note">
+                    <p class="text-muted small mb-0">
                         You follow nobody yet. Search a person above, pick one of the new contributors below, or open
                         a person in the <a href="{{ path('activity_index') }}">activity</a> and choose “Follow”.
                     </p>
                 {% else %}
-                    <ul class="person-cards">
+                    <ul class="info-cards">
                         {% for person in people %}
                             <li>
                                 {% embed '_partials/person_card.html.twig' with {
@@ -102,32 +105,31 @@
             </section>
 
             {% if newcomers is not empty %}
-                <section class="mywork-section" aria-labelledby="people-newcomers-title">
+                <section class="page-section" aria-labelledby="people-newcomers-title">
                     {{ section.heading(
                         'New contributors',
                         'people-newcomers-title',
                         'Their first steps in the last 30 days. A mentor helps them most now.',
                     ) }}
-                    <ul class="mywork-suggestions is-grid is-quiet">
+                    <ul class="info-cards">
                         {% for person in newcomers %}
-                            <li class="mywork-suggestion">
-                                {% set activityUrl = path('activity_index', {'person': person.key}) %}
-                                <a class="mywork-suggestion-person" href="{{ activityUrl }}">
+                            <li class="info-card">
+                                <div class="info-card-head">
                                     {% if person.avatar %}
                                         <img class="avatar" src="{{ person.avatar }}" width="32" height="32"
                                              alt="" loading="lazy">
                                     {% endif %}
-                                    <span class="mywork-following-text">
-                                        <span class="mywork-following-person-name">{{ person.name }}</span>
-                                        <span class="mywork-following-meta">
+                                    <a class="info-card-who" href="{{ path('activity_index', {'person': person.key}) }}">
+                                        <span class="info-card-name">{{ person.name }}</span>
+                                        <span class="info-card-meta">
                                             {{- person.step -}}
                                             {%- if person.date is not null -%}
                                                 {{ ' · ' }}{{ relativetime(person.date) }}
                                             {%- endif -%}
                                         </span>
-                                    </span>
-                                </a>
-                                {{ people_page.followForm(person, csrfTokenId, true) }}
+                                    </a>
+                                    {{ people_page.followForm(person, csrfTokenId, true, 'info-card-action') }}
+                                </div>
                             </li>
                         {% endfor %}
                     </ul>

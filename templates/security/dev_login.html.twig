@@ -24,25 +24,24 @@
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>User</th>
-                            <th>Roles</th>
+                            <th>User and roles</th>
                             <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for identifier, user in users %}
                             <tr>
-                                <td>{{ user.name }} <code>{{ identifier }}</code></td>
                                 <td>
+                                    <div>{{ user.name }} <code>{{ identifier }}</code></div>
                                     {% for role in user.roles %}
                                         <span class="badge badge-secondary">{{ role }}</span>
                                     {% endfor %}
                                 </td>
-                                <td class="text-right">
+                                <td class="text-end">
                                     <form method="post" action="{{ path('dev_login') }}">
                                         <input type="hidden" name="identifier" value="{{ identifier }}">
                                         <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf_token_id) }}">
-                                        <button type="submit" class="btn btn-primary">Log in</button>
+                                        <button type="submit" class="btn btn-primary text-nowrap">Log in</button>
                                     </form>
                                 </td>
                             </tr>

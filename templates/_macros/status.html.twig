@@ -1,15 +1,15 @@
 {#
  # Status pills, shared by every list that shows issues or Gerrit changes, so a state looks the same
  # wherever it appears. Label and severity come from IssueStatusEnum, ReviewStateEnum and ActivityEnum,
- # the colors from assets/css/module/_status.scss.
+ # the colors from the tones of the template bundle.
  #}
 
 {% macro issue(statusName) %}
     {% set state = issue_status(statusName) %}
     {% if state %}
-        <span class="status-pill status-pill-{{ state.severity }}" title="Forge status">{{ state.label }}</span>
+        <span class="status status-{{ state.severity }}" title="Forge status">{{ state.label }}</span>
     {% elseif statusName %}
-        <span class="status-pill" title="Forge status">{{ statusName }}</span>
+        <span class="status" title="Forge status">{{ statusName }}</span>
     {% endif %}
 {% endmacro %}
 
@@ -22,7 +22,7 @@
     {% set positive = change.positiveVotes(label) %}
     {% set negative = change.negativeVotes(label) %}
     {% set summary = vote.value == 0 ? 'no votes' : vote.label ~ (vote.strong ? ' by a merger' : '') %}
-    <span class="status-pill status-pill-vote status-pill-{{ vote.severity }}" title="{{ label.label }}: {{ summary }} · {{ positive }} for, {{ negative }} against">{{ label.abbreviation }} {{ vote.label }}</span>
+    <span class="status status-{{ vote.severity }} is-vote{{ vote.strong ? ' is-solid' }}" title="{{ label.label }}: {{ summary }} · {{ positive }} for, {{ negative }} against">{{ label.abbreviation }} {{ vote.label }}</span>
 {% endmacro %}
 
 {#
@@ -45,7 +45,7 @@
 {% endmacro %}
 
 {% macro sizePill(size, title) %}
-    <span class="status-pill status-pill-size status-pill-{{ size.severity }}" title="{{ title }}">{{ size.label }}</span>
+    <span class="status status-{{ size.severity }} is-plain{{ size.solid ? ' is-solid' }}" title="{{ title }}">{{ size.label }}</span>
 {% endmacro %}
 
 {#
@@ -64,7 +64,7 @@
 {% macro review(change) %}
     {% if change.status %}
         {% set state = change.state %}
-        <span class="status-pill status-pill-{{ state.severity }}" title="Gerrit status">{{ state.label }}</span>
+        <span class="status status-{{ state.severity }}" title="Gerrit status">{{ state.label }}</span>
     {% endif %}
 {% endmacro %}
 
@@ -74,7 +74,7 @@
 {% macro unresolved(change) %}
     {% set count = change.unresolvedComments %}
     {% if count > 0 %}
-        <span class="status-pill status-pill-icon status-pill-label-need" title="{{ count }} unresolved {{ count == 1 ? 'comment' : 'comments' }}, the owner has to answer">{{ icon('actions-comment') }}{{ count }} unresolved</span>
+        <span class="status status-warning" title="{{ count }} unresolved {{ count == 1 ? 'comment' : 'comments' }}, the owner has to answer">{{ icon('actions-comment') }}{{ count }} unresolved</span>
     {% endif %}
 {% endmacro %}
 
@@ -104,7 +104,7 @@
 {% macro issueMarks(issue, except = [], iconOnly = false) %}
     {% for mark in issue.marks|filter(mark => mark.name|lower not in except) %}
         {% set title = (iconOnly ? mark.label ~ ': ') ~ mark.description %}
-        <span class="status-pill status-pill-icon status-pill-{{ mark.severity }}" title="{{ title }}">
+        <span class="status status-{{ mark.severity }}" title="{{ title }}">
             {{- icon(mark.icon) }}{% if iconOnly %}<span class="visually-hidden">{{ mark.label }}</span>{% else %}{{ mark.label }}{% endif -%}
         </span>
     {% endfor %}
@@ -119,6 +119,6 @@
         {% if createdOn is not null %}
             {% set tooltip = tooltip|merge(['created ' ~ to_datetime(createdOn)|date('Y-m-d H:i')]) %}
         {% endif %}
-        <span class="status-pill status-pill-icon status-pill-{{ stage.severity }}" title="{{ tooltip|join(' · ') }}">{{ icon(stage.icon) }}{{ stage.label }}</span>
+        <span class="status status-{{ stage.severity }}" title="{{ tooltip|join(' · ') }}">{{ icon(stage.icon) }}{{ stage.label }}</span>
     {% endif %}
 {% endmacro %}

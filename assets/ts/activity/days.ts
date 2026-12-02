@@ -35,7 +35,7 @@ const fullDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long
  *
  * While the pointer moves, the window so far shows. The arrow keys move through the days, "Page up" and "Page
  * down" through the months. The name of the month opens the months of its year, the year there opens the years: a
- * far day takes three clicks. See ".stream-daypicker" in assets/css/module/_stream.scss.
+ * far day takes three clicks. See ".daypicker" of the template bundle.
  */
 @customElement('forger-activity-days')
 export class ActivityDays extends LightElement {
@@ -104,22 +104,22 @@ export class ActivityDays extends LightElement {
             : year >= lastYear;
 
         return html`
-            <div class="stream-daypicker" @keydown=${this.onKey} @pointerleave=${() => { this.hover = null; }}>
-                <div class="stream-daypicker-ends" role="group" aria-label="The day the calendar sets">
+            <div class="daypicker" @keydown=${this.onKey} @pointerleave=${() => { this.hover = null; }}>
+                <div class="daypicker-ends" role="group" aria-label="The day the calendar sets">
                     ${this.endField('first', 'From', this.first, 'The first day')}
                     ${this.endField('last', 'To', this.last, 'Now')}
                 </div>
-                <div class="stream-daypicker-head">
+                <div class="daypicker-head">
                     <button
                         type="button"
-                        class="stream-daypicker-turn"
+                        class="daypicker-turn"
                         title=${this.view === 'days' ? 'The month before' : 'The year before'}
                         ?disabled=${this.view === 'years' || first}
                         @click=${() => this.turn(-months)}
                     >${icon('actions-chevron-start')}</button>
                     <button
                         type="button"
-                        class="stream-daypicker-title"
+                        class="daypicker-title"
                         title=${this.view === 'days' ? 'Pick a month' : 'Pick a year'}
                         ?disabled=${this.view === 'years'}
                         aria-live="polite"
@@ -127,25 +127,25 @@ export class ActivityDays extends LightElement {
                     >${this.view === 'years' ? 'Pick a year' : html`${title} ${icon('actions-chevron-down')}`}</button>
                     <button
                         type="button"
-                        class="stream-daypicker-turn"
+                        class="daypicker-turn"
                         title=${this.view === 'days' ? 'The next month' : 'The next year'}
                         ?disabled=${this.view === 'years' || last}
                         @click=${() => this.turn(months)}
                     >${icon('actions-chevron-end')}</button>
                 </div>
                 ${this.view === 'days' ? this.days() : this.view === 'months' ? this.months() : this.years()}
-                <div class="stream-daypicker-foot">
-                    <button type="button" class="stream-daypicker-quick" @click=${() => this.pick(this.today())}>
+                <div class="daypicker-foot">
+                    <button type="button" class="daypicker-quick" @click=${() => this.pick(this.today())}>
                         Today
                     </button>
                     <button
                         type="button"
-                        class="stream-daypicker-quick"
+                        class="daypicker-quick"
                         title="From the first to the last day of ${title}"
                         ?disabled=${this.view === 'years'}
                         @click=${this.pickAll}
                     >${this.view === 'days' ? 'Whole month' : 'Whole year'}</button>
-                    <button type="button" class="stream-daypicker-submit" @click=${this.submit}>Show</button>
+                    <button type="button" class="daypicker-submit" @click=${this.submit}>Show</button>
                 </div>
             </div>
         `;
@@ -158,9 +158,10 @@ export class ActivityDays extends LightElement {
         const other = end === 'first' ? this.last : this.first;
 
         return html`
-            <div class="stream-daypicker-end${this.end === end ? ' is-active' : ''}">
+            <div class="daypicker-end${this.end === end ? ' is-active' : ''}">
                 <button
                     type="button"
+                    class="daypicker-end-button"
                     aria-pressed=${this.end === end ? 'true' : 'false'}
                     @click=${() => {
                         this.end = end;
@@ -174,7 +175,7 @@ export class ActivityDays extends LightElement {
                 ${key === '' ? nothing : html`
                     <button
                         type="button"
-                        class="stream-daypicker-clear"
+                        class="daypicker-clear"
                         title="Empty: ${open.toLowerCase()}"
                         @click=${() => this.clear(end)}
                     >${icon('actions-close')}</button>
@@ -213,8 +214,8 @@ export class ActivityDays extends LightElement {
         });
 
         return html`
-            <div class="stream-daypicker-grid" role="group" aria-label="Days of ${monthName.format(this.month)}">
-                ${WEEKDAYS.map(name => html`<span class="stream-daypicker-weekday" aria-hidden="true">${name}</span>`)}
+            <div class="daypicker-grid" role="group" aria-label="Days of ${monthName.format(this.month)}">
+                ${WEEKDAYS.map(name => html`<span class="daypicker-weekday" aria-hidden="true">${name}</span>`)}
                 ${days.map(day => this.day(day))}
             </div>
         `;
@@ -224,7 +225,7 @@ export class ActivityDays extends LightElement {
         const year = this.month.getFullYear();
 
         return html`
-            <div class="stream-daypicker-choices" role="group" aria-label="Months of ${year}">
+            <div class="daypicker-choices" role="group" aria-label="Months of ${year}">
                 ${MONTHS.map((name, month) => html`
                     <button
                         type="button"
@@ -242,7 +243,7 @@ export class ActivityDays extends LightElement {
         const years = Array.from({ length: last - firstYear() + 1 }, (_, index) => last - index);
 
         return html`
-            <div class="stream-daypicker-choices is-years" role="group" aria-label="Years">
+            <div class="daypicker-choices is-years" role="group" aria-label="Years">
                 ${years.map(year => html`
                     <button
                         type="button"
@@ -270,7 +271,7 @@ export class ActivityDays extends LightElement {
         // An open end reaches as far as the calendar goes
         const between = (from !== '' || to !== '') && key > from && (to === '' || key < to);
         const classes = [
-            'stream-daypicker-day',
+            'daypicker-day',
             date.getMonth() === this.month.getMonth() ? '' : 'is-outside',
             key === from || key === to ? 'is-end' : '',
             between ? 'is-between' : '',

@@ -85,18 +85,18 @@ export class ActivityHours extends PatternSection<ActivityWeekHours> {
         const title = this.state.own === null ? 'When people are active' : 'When you are active';
 
         return html`
-            <section class="stream-chart" aria-label=${title}>
-                <header class="stream-chart-header">
+            <section class="chart-card" aria-label=${title}>
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">${title}</h3>
-                        <p class="stream-chart-note">
+                        <h3 class="chart-card-title">${title}</h3>
+                        <p class="chart-card-note">
                             Events per weekday and hour, in ${this.data?.window.timeZone ?? 'your time zone'}
                         </p>
                     </div>
-                    <div class="stream-segmented" role="group" aria-label="Time of the hours">
+                    <div class="toggle-group toggle-group-sm" role="group" aria-label="Time of the hours">
                         ${HOURS.map(hours => html`
                             <a
-                                class="stream-segment${this.state.hours === hours.value ? ' is-active' : ''}"
+                                class="toggle-item${this.state.hours === hours.value ? ' is-active' : ''}"
                                 href=${this.href({ hours: hours.value })}
                                 title=${hours.title}
                                 aria-current=${this.state.hours === hours.value ? 'true' : nothing}
@@ -105,7 +105,7 @@ export class ActivityHours extends PatternSection<ActivityWeekHours> {
                         `)}
                     </div>
                 </header>
-                ${this.error !== null ? html`<p class="stream-empty">${this.error}</p>` : nothing}
+                ${this.error !== null ? html`<p class="empty-state">${this.error}</p>` : nothing}
                 ${this.data === null ? nothing : html`
                     <forger-activity-heatmap
                         .weekHours=${this.data.weekHours}
@@ -138,34 +138,40 @@ export class ActivityYear extends PatternSection<ActivityCalendar> {
         const years = Array.from({ length: current - firstYear() + 1 }, (_, index) => current - index);
 
         return html`
-            <section class="stream-chart" aria-label="Over the year">
-                <header class="stream-chart-header">
+            <section class="chart-card" aria-label="Over the year">
+                <header class="chart-card-header">
                     <div>
-                        <h3 class="stream-chart-title">Over the year</h3>
-                        <p class="stream-chart-note">
+                        <h3 class="chart-card-title">Over the year</h3>
+                        <p class="chart-card-note">
                             Events per day, in ${this.data?.window.timeZone ?? 'your time zone'}
                         </p>
                     </div>
-                    <div class="stream-chart-controls">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
                         ${menu(
                             {
                                 label: String(this.state.year ?? 'Last 12 months'),
                                 name: 'Year',
                                 title: 'Pick a year',
                                 end: true,
-                                panel: 'stream-year-panel',
+                                small: true,
                             },
                             html`
-                                ${this.yearLink(null, 'Last 12 months')}
-                                <div class="stream-year-choices">
-                                    ${years.map(year => this.yearLink(year, String(year)))}
+                                <a
+                                    class="details-menu-item${this.state.year === null ? ' is-active' : ''}"
+                                    href=${this.href({ year: null })}
+                                    aria-current=${this.state.year === null ? 'true' : nothing}
+                                    data-menu-close
+                                    @click=${(event: MouseEvent) => handledByPage(event, this, { year: null })}
+                                >Last 12 months</a>
+                                <div class="details-menu-picks">
+                                    ${years.map(year => this.yearPick(year))}
                                 </div>
                             `,
                         )}
                         ${tableSwitch('Over the year', this.showTable, table => { this.showTable = table; })}
                     </div>
                 </header>
-                ${this.error !== null ? html`<p class="stream-empty">${this.error}</p>` : nothing}
+                ${this.error !== null ? html`<p class="empty-state">${this.error}</p>` : nothing}
                 ${this.data === null ? nothing : html`
                     <forger-activity-calendar
                         .calendar=${this.data}
@@ -181,17 +187,17 @@ export class ActivityYear extends PatternSection<ActivityCalendar> {
     /**
      * A year of the menu: a link that the page follows in place. The menu closes.
      */
-    private yearLink(year: number | null, label: string): TemplateResult {
+    private yearPick(year: number): TemplateResult {
         const active = this.state.year === year;
 
         return html`
             <a
-                class="stream-year-choice${active ? ' is-active' : ''}"
+                class="details-menu-pick${active ? ' is-active' : ''}"
                 href=${this.href({ year })}
                 aria-current=${active ? 'true' : nothing}
                 data-menu-close
                 @click=${(event: MouseEvent) => handledByPage(event, this, { year })}
-            >${label}</a>
+            >${year}</a>
         `;
     }
 }

@@ -1,0 +1,14 @@
+{#
+ # The key of the color of a group of the review board, see ReviewBoards::group(), in `.board-state-*` of the template
+ # bundle: from nothing yet to ready, then what holds a change back.
+ #}
+{% macro review(group) -%}
+    {{- {
+        'missesBoth': 'unchecked',
+        'missesCodeReview': 'open',
+        'missesTesting': 'wip',
+        'hasPlusOne': 'done',
+        'mergeConflict': 'conflict',
+        'blocked': 'blocked',
+    }[group] ?? 'unchecked' -}}
+{% endmacro %}

@@ -1,6 +1,11 @@
 {% extends 'base.html.twig' %}
 {% block title %}Help{% endblock %}
 {% block page_title %}Help{% endblock %}
+{% block page_summary %}
+    Forger shows the work on the TYPO3 Core in one place: the issues of Forge and the changes on Gerrit, sorted
+    into lists that answer <em>what needs a review?</em>, <em>what can be merged?</em> and <em>what has nobody
+    touched for months?</em>
+{% endblock %}
 
 {#
  # A tile linking to a page of Forger.
@@ -29,54 +34,44 @@
     ] %}
 
     <div class="content-section bg-transparent">
-        <div class="container help">
-            <nav class="help-toc" aria-label="Contents">
-                <div class="help-toc-title">On this page</div>
-                <ul>
+        <div class="container toc-layout">
+            <nav class="toc" aria-labelledby="help-toc-title">
+                <h2 class="toc-title" id="help-toc-title">On this page</h2>
+                <ul class="toc-list">
                     {% for section in sections %}
-                        <li><a href="#{{ section.id }}">{{ icon(section.icon) }}<span>{{ section.title }}</span></a></li>
+                        <li>
+                            <a class="toc-link" href="#{{ section.id }}">{{ icon(section.icon) }} {{ section.title }}</a>
+                        </li>
                     {% endfor %}
                 </ul>
             </nav>
 
-            <div class="help-content">
-                <div class="help-intro">
-                    <p>
-                        Forger shows the work on the TYPO3 Core in one place: the issues of Forge and the changes on Gerrit,
-                        sorted into lists that answer <em>what needs a review?</em>, <em>what can be merged?</em>
-                        and <em>what has nobody touched for months?</em>
-                    </p>
-                </div>
-
+            <div class="toc-layout-main">
                 {# Where the data comes from #}
-                <section id="data" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-database') }}</span>
-                        <h2>Where the data comes from</h2>
-                    </header>
-                    <div class="help-sources">
-                        <div class="help-source">
-                            <div class="help-source-title">Forge</div>
-                            <p>The issues of the project <a href="https://forge.typo3.org/projects/typo3cms-core" target="_blank" rel="noopener">TYPO3 Core</a>, without subprojects, private issues and private notes.</p>
+                <section id="data" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-database') }}</span>
+                    <h2 class="info-card-title">Where the data comes from</h2>
+                    <dl class="fact-tiles">
+                        <div>
+                            <dt>Forge</dt>
+                            <dd>The issues of the project <a href="https://forge.typo3.org/projects/typo3cms-core" target="_blank" rel="noopener">TYPO3 Core</a>, without subprojects, private issues and private notes.</dd>
                         </div>
-                        <div class="help-source">
-                            <div class="help-source-title">Gerrit</div>
-                            <p>The changes of <a href="https://review.typo3.org/q/project:Packages/TYPO3.CMS" target="_blank" rel="noopener">Packages/TYPO3.CMS</a> with their votes, patch sets and files.</p>
+                        <div>
+                            <dt>Gerrit</dt>
+                            <dd>The changes of <a href="https://review.typo3.org/q/project:Packages/TYPO3.CMS" target="_blank" rel="noopener">Packages/TYPO3.CMS</a> with their votes, patch sets and files.</dd>
                         </div>
-                    </div>
-                    <p class="help-muted">
+                    </dl>
+                    <p class="info-card-text">
                         Forger copies the data in regular imports, so a change shows up after the next one has run.
                         Every issue and change links to its original.
                     </p>
                 </section>
 
                 {# Dashboard #}
-                <section id="dashboard" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-viewmode-tiles') }}</span>
-                        <h2>Dashboard</h2>
-                    </header>
-                    <dl class="help-facts">
+                <section id="dashboard" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-viewmode-tiles') }}</span>
+                    <h2 class="info-card-title">Dashboard</h2>
+                    <dl class="fact-tiles">
                         <div><dt>Open issues</dt><dd>with those opened and closed in the last 30 days</dd></div>
                         <div><dt>Open Gerrit changes</dt><dd>mergeable, with a conflict or work in progress</dd></div>
                         <div><dt>Waiting over a month</dt><dd>ready for review, no update for 30 days</dd></div>
@@ -99,21 +94,19 @@
                         dashed line marks the median of a chart. Below, the open issues and changes over three years
                         and what was closed per year. Each chart switches to a table.
                     </p>
-                    <p class="help-muted">The history is worked out from when issues and changes were created and closed, so it is close to, not exactly, what Forge and Gerrit showed back then.</p>
+                    <p class="info-card-text">The history is worked out from when issues and changes were created and closed, so it is close to, not exactly, what Forge and Gerrit showed back then.</p>
                 </section>
 
                 {# My Work #}
-                <section id="my-work" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-user') }}</span>
-                        <h2>My Work</h2>
-                    </header>
+                <section id="my-work" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-user') }}</span>
+                    <h2 class="info-card-title">My Work</h2>
                     <p>
                         Log in with your TYPO3 account to see your own work. Forger finds it by the accounts, the
                         email address and the name of your account. You reach every part from "My Work" in the menu
                         and from the menu of your name.
                     </p>
-                    <ul class="help-points">
+                    <ul>
                         <li>
                             <strong>Overview</strong> shows a few of each list: your changes that wait for you, the
                             issues assigned to you, the work of your interests, and where the people you follow need
@@ -146,7 +139,7 @@
                         figures count as the <a href="{{ path('dashboard_statistics') }}">statistics</a> do, without
                         the events of bots. The name opens the activity of the person in the same time.
                     </p>
-                    <dl class="help-facts">
+                    <dl class="fact-tiles">
                         <div><dt>reviews</dt><dd>votes and comments in Gerrit</dd></div>
                         <div><dt>patch sets</dt><dd>new changes and new patch sets in Gerrit</dd></div>
                         <div><dt>issues</dt><dd>issues created on Forge</dd></div>
@@ -156,11 +149,9 @@
                 </section>
 
                 {# Reviews #}
-                <section id="reviews" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-code-pull-request') }}</span>
-                        <h2>Reviews</h2>
-                    </header>
+                <section id="reviews" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-code-pull-request') }}</span>
+                    <h2 class="info-card-title">Reviews</h2>
                     <p>
                         The lists show open changes, the ones updated last first. Each list can be sorted and searched by subject, commit message, number, Change-Id, topic and owner.
                         Work in progress only appears in its own list and in the search. The filter "File" finds the changes that touch a file, by its path, or any file of a folder.
@@ -181,11 +172,11 @@
                         The size of a change tells how long its review takes, like the difficulty of a game: the lines it adds and removes together, as Gerrit counts them.
                         The filter "Size" of the lists shows the changes of one or more sizes, "Smallest first" in their sort field puts the quick reviews on top.
                     </p>
-                    <div class="help-stages help-stages-sizes">
+                    <dl class="fact-tiles">
                         {% for size in enum_cases('App\\Enum\\ReviewSizeEnum') %}
-                            <div class="help-stage">
-                                {{ status.sizePill(size, size.description) }}
-                                <span class="help-stage-range">
+                            <div>
+                                <dt>{{ status.sizePill(size, size.description) }}</dt>
+                                <dd>
                                     {% if size.maximum is null %}
                                         over {{ size.minimum - 1 }} lines
                                     {% elseif size.minimum == 0 %}
@@ -193,45 +184,41 @@
                                     {% else %}
                                         {{ size.minimum }}–{{ size.maximum }} lines
                                     {% endif %}
-                                </span>
+                                </dd>
                             </div>
                         {% endfor %}
-                    </div>
+                    </dl>
                 </section>
 
                 {# Issues #}
-                <section id="issues" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-list') }}</span>
-                        <h2>Issues</h2>
-                    </header>
+                <section id="issues" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-list') }}</span>
+                    <h2 class="info-card-title">Issues</h2>
                     <div class="link-tiles">
                         {{ help.tile('search_search', 'actions-search', 'Search', 'Words find open issues and reviews, each in a tab. A number shows the issue and the change with it, and finds the changes that resolve the issue. The page of an issue shows its changes and finds its possible duplicates.') }}
-                        <div id="stale-issues" class="link-tile-anchor">
+                        <div id="stale-issues">
                             {{ help.tile('issues_stale', 'actions-clock', 'Stale issues', 'Open issues without activity for 60 days or more, the stages "Stale" and "Orphaned". Each says which changes it has, linked in the comments or resolving or naming the issue in their commit message.') }}
                         </div>
                         {{ help.tile('issues_duplicates', 'actions-duplicates', 'Possible duplicates', 'Pairs of open issues with much of their wording in common, checked from both sides, the most similar first. Pairs Forge already relates are left out.') }}
                         {{ help.tile('issues_by_category', 'actions-tag', 'By category', 'Open issues per category and tracker, the categories with the most first.') }}
                         {{ help.tile('issues_by_month', 'actions-calendar', 'By month', 'Open issues by the month they were created: how old the open issues are.') }}
                     </div>
-                    <p class="help-muted">Tick "Include closed" in the search to include resolved, closed and rejected issues, or merged and abandoned changes. Admins refresh an issue or a change from its page.</p>
+                    <p class="info-card-text">Tick "Include closed" in the search to include resolved, closed and rejected issues, or merged and abandoned changes. Admins refresh an issue or a change from its page.</p>
                 </section>
 
                 {# Activity #}
-                <section id="activity" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-clock') }}</span>
-                        <h2>Activity</h2>
-                    </header>
+                <section id="activity" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-clock') }}</span>
+                    <h2 class="info-card-title">Activity</h2>
                     <p>
                         Open changes and issues show how long ago they were last updated: a comment, a vote, a new patch set or a new status.
                         Bots on Gerrit only vote on uploaded patch sets, so they do not make a change look busy.
                     </p>
-                    <div class="help-stages">
+                    <dl class="fact-tiles">
                         {% for stage in enum_cases('App\\Enum\\ActivityEnum') %}
-                            <div class="help-stage">
-                                {{ status.activityPill(stage, null, null) }}
-                                <span class="help-stage-range">
+                            <div>
+                                <dt>{{ status.activityPill(stage, null, null) }}</dt>
+                                <dd>
                                     {% if stage.maximumDays is null %}
                                         over {{ stage.minimumDays }} days
                                     {% elseif stage.minimumDays == 0 %}
@@ -239,26 +226,30 @@
                                     {% else %}
                                         {{ stage.minimumDays }}–{{ stage.maximumDays }} days
                                     {% endif %}
-                                </span>
+                                </dd>
                             </div>
                         {% endfor %}
-                    </div>
-                    <ul class="help-points">
+                    </dl>
+                    <ul>
                         <li>Merged, abandoned, resolved, closed and rejected ones have no stage, and the "Activity" filter never counts them.</li>
                         <li>Issues "On Hold" or "Postponed" are open, so they get a stage like any other.</li>
                     </ul>
-                    <div class="help-callout">
-                        <strong>Not the same as "Stale issues".</strong>
-                        The stage is about time only. The list <a href="#stale-issues">Stale issues</a> shows issues under review without an open change.
+                    <div class="notice notice-info">
+                        <span class="notice-icon" aria-hidden="true">{{ icon('actions-info-circle') }}</span>
+                        <div class="notice-body">
+                            <p class="notice-title">Not the same as "Stale issues"</p>
+                            <p>
+                                The stage is about time only. The list <a href="#stale-issues">Stale issues</a> shows
+                                issues under review without an open change.
+                            </p>
+                        </div>
                     </div>
                 </section>
 
                 {# Boards #}
-                <section id="boards" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-line-columns') }}</span>
-                        <h2>Boards</h2>
-                    </header>
+                <section id="boards" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-line-columns') }}</span>
+                    <h2 class="info-card-title">Boards</h2>
                     <div class="link-tiles">
                         <div class="link-tile link-tile-static">
                             <span class="link-tile-icon">{{ icon('actions-viewmode-tiles') }}</span>
@@ -278,11 +269,9 @@
                 </section>
 
                 {# Tools #}
-                <section id="tools" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-briefcase') }}</span>
-                        <h2>Tools</h2>
-                    </header>
+                <section id="tools" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-briefcase') }}</span>
+                    <h2 class="info-card-title">Tools</h2>
                     <div class="link-tiles">
                         {{ help.tile('utilities_backport', 'actions-code-compare', 'Backports', 'Merged into main within a year, with a version in "Releases:" that has no backport yet.') }}
                         {{ help.tile('utilities_rst', 'actions-file-text', 'ReST helper', 'Writes the changelog file of a breaking change, deprecation or feature.') }}
@@ -290,11 +279,9 @@
                 </section>
 
                 {# Get involved #}
-                <section id="get-involved" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-heart') }}</span>
-                        <h2>Get involved</h2>
-                    </header>
+                <section id="get-involved" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-heart') }}</span>
+                    <h2 class="info-card-title">Get involved</h2>
                     <p>
                         <a href="{{ path('get_involved') }}">Get involved</a> is the place to start if you are new to
                         the TYPO3 Core. Its first steps, from the account to the first patch, link to the
@@ -305,12 +292,10 @@
                 </section>
 
                 {# Filters #}
-                <section id="filters" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-filter') }}</span>
-                        <h2>Filters and search</h2>
-                    </header>
-                    <ul class="help-points">
+                <section id="filters" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-filter') }}</span>
+                    <h2 class="info-card-title">Filters and search</h2>
+                    <ul>
                         <li>The number next to a filter value is how many results it has.</li>
                         <li>Values of one filter add up, different filters narrow each other down: <em>Stale or Orphaned, and on main</em>.</li>
                         <li>The "Type" filter of the review lists uses the tags in the subject, like BUGFIX, TASK, FEATURE, DOCS or !!! for a breaking change.</li>
@@ -341,11 +326,9 @@
                 </section>
 
                 {# API #}
-                <section id="api" class="help-section">
-                    <header class="help-section-header">
-                        <span class="help-section-icon">{{ icon('actions-code') }}</span>
-                        <h2>API</h2>
-                    </header>
+                <section id="api" class="info-card">
+                    <span class="info-card-tile" aria-hidden="true">{{ icon('actions-code') }}</span>
+                    <h2 class="info-card-title">API</h2>
                     <p>
                         The API gives the issues and changes of Forger as JSON, for scripts and tools. It is read only
                         and needs no login.
@@ -353,7 +336,7 @@
                         parameters and the fields they return,
                         the <a href="{{ path('app.api_doc_json') }}">OpenAPI document</a> describes them for tools.
                     </p>
-                    <ul class="help-points">
+                    <ul>
                         <li>
                             <strong>Data.</strong> The API has what the pages have. Forger imports Forge and Gerrit
                             every five minutes, so a new issue or patch set shows up after the next import. The

@@ -7,7 +7,7 @@
  #           guide, a page of the Contribution Guide on the task: url and label
  #}
 {% set shown = 3 %}
-<section class="info-card task-card" aria-labelledby="{{ id }}">
+<section class="info-card" aria-labelledby="{{ id }}">
     <span class="info-card-tile" aria-hidden="true">{{ icon(icon) }}</span>
     <h3 class="info-card-title" id="{{ id }}">{{ title }}</h3>
     <p class="info-card-text">
@@ -16,14 +16,14 @@
             <a href="{{ guide.url }}" target="_blank" rel="noopener">{{ guide.label }}</a>
         {% endif %}
     </p>
-    <p class="task-card-chips">
-        <span class="effort-chip effort-chip-time" title="What it takes">{{ chips.time }}</span>
-        <span class="effort-chip" title="What you need">{{ chips.skill }}</span>
+    <p class="chips">
+        <span class="chip is-meta is-time" title="What it takes">{{ chips.time }}</span>
+        <span class="chip is-meta" title="What you need">{{ chips.skill }}</span>
     </p>
     {% if items is empty %}
-        <p class="task-card-empty">{{ empty }}</p>
+        <p class="row-list-empty">{{ empty }}</p>
     {% else %}
-        <ul class="task-card-items">
+        <ul class="row-list is-flush">
             {% for item in items|slice(0, shown) %}
                 <li>
                     {% if kind == 'change' %}

@@ -1,6 +1,4 @@
 {% extends 'base.html.twig' %}
-{# Over the whole width, as its content: the title too, see base.html.twig #}
-{% set wide = true %}
 {% block title %}{{ interest.name }} - My interests{% endblock %}
 {% block breadcrumb %}
     {% import '_macros/breadcrumb.html.twig' as breadcrumb %}
@@ -22,7 +20,7 @@
     {% set parts = issues ? 'sprint/_board_parts.html.twig' : 'sprint/_review_parts.html.twig' %}
     {% set empty = issues ? interest.categories is empty : interest.paths is empty %}
     <div
-        class="sprint-board-page"
+        class="kanban-page pt-0"
         id="sprint-board-page"
         data-board-refresh="{{ path('my_interest_board_columns', {
             'id': interest.id,
@@ -56,7 +54,7 @@
             }],
         } %}
         {% if empty %}
-            <p class="sprint-board-column-empty">
+            <p class="kanban-column-empty">
                 {{ issues
                     ? 'This interest has no categories of Forge, so it has no issues.'
                     : 'This interest has no paths, so it has no changes.' }}

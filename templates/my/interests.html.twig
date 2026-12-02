@@ -14,11 +14,11 @@
         <p class="alert alert-danger" role="alert">{{ message }}</p>
     {% endfor %}
 
-    <div class="overview mywork-overview">
+    <div class="overview">
         {% if interests is empty %}
             {% include 'my/_interests_start.html.twig' %}
         {% else %}
-            <div class="mywork-interests">
+            <div class="list-toolbar">
                 <nav class="chips" aria-label="Show the work of">
                     {{ my.chip(
                         'My interests',
@@ -38,17 +38,17 @@
                        class="chip{{ selection.isEverything ? ' is-active' }}"
                        {%- if selection.isEverything %} aria-current="true"{% endif %}>Everything</a>
                 </nav>
-                <div class="mywork-interests-actions">
+                <div class="list-toolbar-actions">
                     {% if picked %}
-                        <a class="mywork-interests-action" href="{{ path('my_interest_board', {'id': picked.id}) }}">
+                        <a class="section-action" href="{{ path('my_interest_board', {'id': picked.id}) }}">
                             {{- icon('actions-viewmode-tiles') }} Show as board
                         </a>
-                        <a class="mywork-interests-action" href="{{ path('my_interests_edit', {'id': picked.id}) }}">
+                        <a class="section-action" href="{{ path('my_interests_edit', {'id': picked.id}) }}">
                             {{- icon('actions-cog') }} Edit “{{ picked.name }}”
                         </a>
                     {% endif %}
                     {% if interests|length < maxInterests %}
-                        <a class="mywork-interests-action" href="{{ path('my_interests_new') }}">
+                        <a class="section-action" href="{{ path('my_interests_new') }}">
                             {{- icon('actions-plus') }} Add an interest
                         </a>
                     {% endif %}

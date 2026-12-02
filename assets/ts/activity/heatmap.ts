@@ -10,8 +10,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 /**
- * The steps of the ramp above "none": the custom properties "--stream-heat-1" to "--stream-heat-7", see
- * assets/css/module/_stream.scss.
+ * The steps of the ramp above "none": the classes ".heatmap-1" to ".heatmap-7" of the template bundle.
  */
 const LEVELS = 7;
 
@@ -31,8 +30,8 @@ export class ActivityHeatmap extends LightElement {
             : Math.max(1, Math.min(LEVELS, Math.ceil((count / max) * LEVELS)));
 
         return html`
-            <div class="stream-table-scroll">
-                <table class="stream-heatmap" aria-label="Events per weekday and hour in ${this.timeZone}">
+            <div class="heatmap-scroll">
+                <table class="heatmap" aria-label="Events per weekday and hour in ${this.timeZone}">
                     <thead>
                         <tr>
                             <td></td>
@@ -49,7 +48,7 @@ export class ActivityHeatmap extends LightElement {
                                     const count = this.weekHours[weekday]?.[hour] ?? 0;
                                     return html`
                                         <td
-                                            class="stream-heat-${level(count)}"
+                                            class="heatmap-${level(count)}"
                                             data-tip="${name} ${hour}:00–${hour + 1}:00: ${formatNumber(count)}"
                                         ><span class="visually-hidden">${count}</span></td>
                                     `;
@@ -59,10 +58,10 @@ export class ActivityHeatmap extends LightElement {
                     </tbody>
                 </table>
             </div>
-            <p class="stream-heatmap-legend" aria-hidden="true">
+            <p class="heatmap-legend" aria-hidden="true">
                 Fewer
                 ${Array.from({ length: LEVELS + 1 }, (_, step) => html`
-                    <span class="stream-heatmap-swatch stream-heat-${step}"></span>
+                    <span class="heatmap-swatch heatmap-${step}"></span>
                 `)}
                 More
             </p>

@@ -26,7 +26,7 @@ Rules for everyone who works on this repository, people and coding agents.
 - The UI must fit phone viewports (575px and less).
 - The My Work tabs must fit 375px: on phones they hide icons and counts.
 - Every breadcrumb starts at "Dashboard". `_macros/breadcrumb.html.twig` adds it.
-- A person card reuses `_partials/person_card.html.twig`. A person picker reuses `.person-search*`.
+- A person card reuses `_partials/person_card.html.twig`. A person picker reuses `.search-field*`.
 - `public/build/app.css` has no hash in its name: check a UI change after a hard reload.
 
 ## Checks
@@ -54,7 +54,7 @@ Rules for everyone who works on this repository, people and coding agents.
 - Ask before a release: a push to `master` goes live. The branch rules of GitHub ask for a pull request, but releases go as a direct push.
 
 ## Conventions
-- Enums: back an enum only when its value goes outside: a source system's id (Redmine id, Gerrit value), a URL parameter or a database column. Otherwise use a pure enum. `label()` returns the name, `severity()` the style key. Not every enum needs `severity()`. Each severity needs a rule in `assets/css/module/_status.scss`, and a test checks that.
+- Enums: back an enum only when its value goes outside: a source system's id (Redmine id, Gerrit value), a URL parameter or a database column. Otherwise use a pure enum. `label()` returns the name, `severity()` the style key. Not every enum needs `severity()`. The severity of a status pill is one of the tones of the template bundle (`$tone-colors`), and a test checks that.
 - Enums hold no Elasticsearch queries. Put those in `App\Search`.
 - Repositories go in `App\Repository`, whatever the storage. Read Elasticsearch documents through the value objects in `App\Document`.
 - Elasticsearch date histograms need `extended_bounds` in the format of their keys. Align series through `App\Charts\TimeSeries`.
@@ -65,6 +65,6 @@ Rules for everyone who works on this repository, people and coding agents.
 - A step that writes outside its document implements `BackfillStep`. Imports write a document before its events.
 - Raise `StreamSchema::VERSION` when `StreamEvents` derives other events.
 - Keep code that reads Elasticsearch answers apart from code that asks, like `StreamAggregations`, so tests need no Elasticsearch.
-- Statistics widgets take a size class (`stream-widget is-s|m|l|xl|full`). Don't size them by hand.
+- Statistics widgets take a size class (`widget is-s|m|l|xl|full` in a `widget-grid`). Don't size them by hand.
 - A dashboard list shows a part. "Show all" opens the search with the same filters. Build the filters beside the query, like `OverviewQuery::*Filters()`.
 - Count figures about a person as `StreamFigureEnum` does, so they equal the statistics.

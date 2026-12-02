@@ -107,21 +107,21 @@ final class CardsWithoutNewFieldsTest extends KernelTestCase
     public function testOnlyChangesLyingStillShowTheirActivity(): void
     {
         $row = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument(self::OLD_CHANGE), 'size' => 'l']);
-        self::assertStringContainsString('status-pill-activity-', $row);
+        self::assertStringContainsString('title="No activity for', $row);
 
         $change = ['updated_on' => date('Y/m/d H:i:s'), 'created_on' => date('Y/m/d H:i:s')] + self::OLD_CHANGE;
         $row = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument($change), 'size' => 'l']);
-        self::assertStringNotContainsString('status-pill-activity-', $row);
+        self::assertStringNotContainsString('title="No activity for', $row);
     }
 
     public function testRowsNameTheStateOnlyWhenNotReady(): void
     {
         $row = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument(self::OLD_CHANGE), 'size' => 'l']);
-        self::assertStringNotContainsString('status-pill-ready', $row);
+        self::assertStringNotContainsString('title="Gerrit status"', $row);
 
-        foreach (['wip' => ['work_in_progress' => true], 'merged' => ['reviewstatus' => 'MERGED']] as $state => $fields) {
+        foreach (['Work in progress' => ['work_in_progress' => true], 'Merged' => ['reviewstatus' => 'MERGED']] as $state => $fields) {
             $row = $this->twig->render('_partials/row/change.html.twig', ['change' => Change::fromDocument($fields + self::OLD_CHANGE), 'size' => 'l']);
-            self::assertStringContainsString('status-pill-' . $state . '"', $row);
+            self::assertStringContainsString('title="Gerrit status">' . $state . '</span>', $row);
         }
     }
 

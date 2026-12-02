@@ -19,19 +19,19 @@ export function medianOf(values: (number | null)[]): number | null {
 }
 
 /**
- * The median as a dashed line across the bars, at its height on the scale up to "top". Put it into ".stream-bars".
+ * The median as a dashed line across the bars, at its height on the scale up to "top". Put it into ".column-chart".
  */
 export function medianLine(median: number | null, top: number): TemplateResult | string {
     if (median === null || top <= 0) {
         return '';
     }
 
-    return html`<span class="stream-median" style="--median: ${Math.min(1, median / top).toFixed(4)}"></span>`;
+    return html`<span class="column-chart-median" style="--median: ${Math.min(1, median / top).toFixed(4)}"></span>`;
 }
 
 /**
  * The key of the median line, above the bars opposite the scale: "Median 2.4 days".
  */
 export function medianKey(text: string): TemplateResult {
-    return html`<span class="stream-median-key">Median ${text}</span>`;
+    return html`<span class="column-chart-median-key">Median ${text}</span>`;
 }

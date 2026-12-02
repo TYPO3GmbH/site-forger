@@ -40,11 +40,26 @@ enum ReviewSizeEnum
     }
 
     /**
-     * The key of the size for styling: "status-pill-<severity>".
+     * The tone of the size for styling: "status-<severity>" of the template bundle.
      */
     public function severity(): string
     {
-        return 'size-' . strtolower($this->name);
+        return match ($this) {
+            self::EASY => 'success',
+            self::NORMAL => 'info',
+            self::HARD => 'warning',
+            self::EXPERT => 'orange',
+            self::NIGHTMARE => 'danger',
+            self::IMPOSSIBLE => 'dark',
+        };
+    }
+
+    /**
+     * Whether the pill is filled with its tone: "is-solid" of the template bundle, for the strongest ones.
+     */
+    public function isSolid(): bool
+    {
+        return self::NIGHTMARE === $this || self::IMPOSSIBLE === $this;
     }
 
     /**

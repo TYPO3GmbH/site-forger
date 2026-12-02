@@ -6,23 +6,23 @@
  #}
 {% import '_macros/status.html.twig' as status %}
 {% import '_macros/user.html.twig' as user %}
-<article class="sprint-board-card">
-    <p class="sprint-board-card-head">
+<article class="kanban-card">
+    <p class="kanban-card-head">
         {{ status.reviewTags(change) }}
-        <span class="sprint-board-card-id">{{ change.id }}</span>
+        <span class="kanban-card-id">{{ change.id }}</span>
         {% if (change.branch ?? 'main') != 'main' %}
             <span class="tag-label is-backport" title="Branch">{{ change.branch }}</span>
         {% endif %}
     </p>
-    <h4 class="sprint-board-card-title">
+    <h4 class="kanban-card-title">
         <a href="{{ change_path(change.id) }}" title="{{ change.subject }}">{{ change.title }}</a>
     </h4>
-    <p class="sprint-board-card-meta">
+    <p class="kanban-card-meta">
         {{ status.size(change) }}
         {{ status.activity(change) }}
         {{ status.votes(change) }}
     </p>
-    <p class="sprint-board-card-foot">
+    <p class="kanban-card-foot">
         {{ user.inline(change.ownerPerson, 20, role: 'Owner') }}
         <time datetime="{{ to_datetime(change.updatedOn)|date('c') }}" title="Updated {{ change.updatedOn }}">
             {{- relativetime(to_datetime(change.updatedOn)) -}}

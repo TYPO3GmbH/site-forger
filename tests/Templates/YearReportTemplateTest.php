@@ -70,15 +70,15 @@ final class YearReportTemplateTest extends KernelTestCase
         self::assertStringContainsString('CVE-2026-125164', $text);
         // More changes merged than the year before is better
         self::assertMatchesRegularExpression(
-            '/4,217<\/span>\s*<span class="stream-figure-delta is-better"[^>]*>.*?\+417/s',
+            '/4,217<\/span>\s*<span class="stat-tile-delta is-better"[^>]*>.*?\+417/s',
             $html,
         );
         self::assertStringContainsString('href="/management/leaderboard?from=2026-01-01&amp;to=2026-11-30"', $html);
         self::assertStringContainsString('href="/management/year/2025"', $html);
         self::assertStringContainsString('Net lines 500', $text);
         self::assertStringContainsString('Most active on Tue from 10:00 to 11:00. 20 % of the activity is on', $text);
-        self::assertMatchesRegularExpression('/class="stream-heat-7"\s+title="Tue 10:00–11:00: 40"/u', $html);
-        self::assertMatchesRegularExpression('/class="stream-heat-2"\s+title="Sat 14:00–15:00: 10"/u', $html);
+        self::assertMatchesRegularExpression('/class="heatmap-7"\s+title="Tue 10:00–11:00: 40"/u', $html);
+        self::assertMatchesRegularExpression('/class="heatmap-2"\s+title="Sat 14:00–15:00: 10"/u', $html);
         self::assertStringContainsString('<span class="visually-hidden">Jan: 0 in 2026, 0 in 2025</span>', $html);
     }
 

@@ -33,7 +33,7 @@ final readonly class YearTile
     }
 
     /**
-     * The style key of the change: "better", "worse" or "neutral", see .stream-figure-delta.
+     * The style key of the change: "better", "worse" or "neutral", see ".stat-tile-delta" of the template bundle.
      */
     public function tone(): string
     {

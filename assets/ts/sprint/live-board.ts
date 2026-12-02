@@ -13,19 +13,19 @@ const INTERVAL = 60_000;
 const opened = new Set<string>();
 
 function columnOf(details: Element): string {
-    return details.closest('.sprint-board-column')?.getAttribute('aria-labelledby') ?? '';
+    return details.closest('.kanban-column')?.getAttribute('aria-labelledby') ?? '';
 }
 
 function reopen(root: Element): void {
-    for (const details of root.querySelectorAll('.sprint-board-column details.show-more')) {
+    for (const details of root.querySelectorAll('.kanban-column details.show-more')) {
         if (opened.has(columnOf(details))) {
             details.setAttribute('open', '');
         }
     }
 }
 
-function showUpdated(root: Element): void {
-    const label = root.querySelector<HTMLElement>('[data-board-updated]');
+function showUpdated(): void {
+    const label = document.querySelector<HTMLElement>('[data-board-updated]');
     if (label === null) {
         return;
     }
@@ -50,11 +50,11 @@ async function refresh(root: HTMLElement): Promise<void> {
     }
     const parts = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('[data-board-part]');
     for (const part of parts) {
-        root.querySelector(`[data-board-part="${part.getAttribute('data-board-part')}"]`)?.replaceWith(part);
+        document.querySelector(`[data-board-part="${part.getAttribute('data-board-part')}"]`)?.replaceWith(part);
     }
     reopen(root);
-    showUpdated(root);
-    // The heads of the new columns: whether they stick, see stuck-heads.ts
+    showUpdated();
+    // The heads of the new columns: whether they stick, see the kanban script of the template bundle
     document.dispatchEvent(new Event('scroll'));
 }
 
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (root === null) {
         return;
     }
-    showUpdated(root);
+    showUpdated();
     // "toggle" does not bubble, so listen while capturing. A load sets "open" again, which toggles, too: no harm.
     root.addEventListener('toggle', (event) => {
         const details = event.target;

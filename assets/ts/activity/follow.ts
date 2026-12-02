@@ -62,13 +62,13 @@ export class FollowButton extends LightElement {
         return html`
             <button
                 type="button"
-                class="stream-follow${this.following ? ' is-following' : ''}"
+                class="btn btn-pill btn-toggle"
                 title=${title}
                 aria-pressed=${this.following ? 'true' : 'false'}
                 ?disabled=${this.busy}
                 @click=${() => this.toggle()}
             >${icon(this.following ? 'actions-check' : 'actions-eye')}<span>${label}</span></button>
-            ${this.error === null ? nothing : html`<span class="stream-follow-error" role="alert">${this.error}</span>`}
+            ${this.error === null ? nothing : html`<span class="text-danger small" role="alert">${this.error}</span>`}
         `;
     }
 

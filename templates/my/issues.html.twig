@@ -9,8 +9,8 @@
     {% set filterParams = baseParams %}
     {% set baseParams = baseParams|merge(isDefaultSort ? {} : {'sort': sort.value}) %}
 
-    <section class="mywork-section" aria-labelledby="issues-title">
-        <header class="mywork-section-header">
+    <section class="page-section" aria-labelledby="issues-title">
+        <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
             {# The tab names the list #}
             <h2 id="issues-title" class="visually-hidden">Issues</h2>
             {{ my.search('my_issues', query, baseParams, 'Subject, number or description', includeClosed, 'Also resolved, closed and rejected issues') }}
@@ -26,24 +26,26 @@
         </header>
 
         {% if issues is empty %}
-            <div class="mywork-empty">
+            <div class="empty-state">
                 {% if query is not empty %}
                     None of your {{ includeClosed ? '' : 'open ' }}issues{{ selected is not null ? ' with the status “' ~ selected.label ~ '”' }} matches “{{ query }}”.
                 {% elseif selected is not null %}
                     No issues have the status “{{ selected.label }}”.
                 {% else %}
                     {{ includeClosed ? 'You have no issues.' : 'You have no open issues.' }}
-                    <p class="mywork-empty-hint">Forger looks for the Forge issues reported by or assigned to <strong>{{ name }}</strong>, or to the Forge account with <strong>{{ email }}</strong>.</p>
+                    <p class="empty-state-hint">Forger looks for the Forge issues reported by or assigned to <strong>{{ name }}</strong>, or to the Forge account with <strong>{{ email }}</strong>.</p>
                 {% endif %}
             </div>
         {% else %}
             {% include 'my/_issue_rows.html.twig' with {'issues': issues, 'name': name} only %}
             {% if total > shown %}
-                <p class="mywork-note">Showing the first {{ shown }} of {{ total }} issues, sorted by {{ sort.label|lower }}.</p>
+                <p class="text-muted small mt-3 mb-0">
+                    Showing the first {{ shown }} of {{ total }} issues, sorted by {{ sort.label|lower }}.
+                </p>
             {% endif %}
         {% endif %}
         {% if hidden > 0 and selected is null %}
-            <p class="mywork-note">
+            <p class="text-muted small mt-3 mb-0">
                 {{ hidden }} resolved, closed or rejected {{ hidden == 1 ? 'issue is' : 'issues are' }} hidden.
                 <a href="{{ path('my_issues', baseParams|merge({'state': 'all'})) }}">Show</a>
             </p>

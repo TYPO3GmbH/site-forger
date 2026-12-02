@@ -44,7 +44,7 @@ function init(container: HTMLElement): void {
             return;
         }
         const item = document.createElement('li');
-        item.className = 'board-members-item';
+        item.className = 'person-picked-item';
         item.dataset.key = person.key;
         const name = document.createElement('span');
         name.className = 'user';

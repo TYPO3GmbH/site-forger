@@ -15,37 +15,46 @@
                     {% if totalResults == 0 %}
                         No two open issues are much alike, or the import has not checked them yet.
                     {% else %}
-                        <strong>{{ totalResults }}</strong> pairs of open issues with {{ constant('App\\Duplicates\\DuplicateGroups::MIN_SIMILARITY') }} % or more of their distinctive wording in common, the most similar first.
+                        {% set minSimilarity = constant('App\\Duplicates\\DuplicateGroups::MIN_SIMILARITY') %}
+                        <strong>{{ totalResults }}</strong> pairs of open issues with {{ minSimilarity }} % or more of
+                        their distinctive wording in common, the most similar first.
                         Pairs that Forge already relates as duplicates are left out.
                     {% endif %}
                 </p>
             </header>
 
             {% if rows is not empty %}
-                <div class="results-toolbar">
+                <div class="list-toolbar">
                     {% include '_partials/pagination.html.twig' with {
                         'resultsTotal': totalResults,
                         'resultsFrom': startingAtItem,
                         'resultsTo': endingAtItem,
                     } only %}
                 </div>
-                <ul class="row-list row-list-panel duplicates-list">
+                <ul class="row-list row-list-panel">
                     {% for row in rows %}
-                        <li class="duplicates-row duplicates-pair">
-                            <span class="duplicates-side">
-                                <span class="duplicates-score">
-                                    <span class="duplicates-score-value">{{ row.pair.similarity }} %</span>
-                                    <span class="duplicates-score-meter" aria-hidden="true"><span style="width: {{ row.pair.similarity }}%"></span></span>
-                                    <span class="duplicates-score-directions" title="Seen from #{{ row.newer.id }}: {{ row.pair.fromHigher }} %. Seen from #{{ row.older.id }}: {{ row.pair.fromLower }} %.">
-                                        {{- row.pair.fromHigher }} % · {{ row.pair.fromLower }} %
-                                    </span>
+                        <li>
+                            <span class="row-list-lead">
+                                <strong class="fs-5">{{ row.pair.similarity }} %</strong>
+                                <span class="meter" aria-hidden="true">
+                                    <span style="width: {{ row.pair.similarity }}%"></span>
+                                </span>
+                                {% set seen =
+                                    'Seen from #' ~ row.newer.id ~ ': ' ~ row.pair.fromHigher ~ ' %. '
+                                    ~ 'Seen from #' ~ row.older.id ~ ': ' ~ row.pair.fromLower ~ ' %.'
+                                %}
+                                <span class="small text-muted text-nowrap" title="{{ seen }}">
+                                    {{- row.pair.fromHigher }} % · {{ row.pair.fromLower }} %
                                 </span>
                             </span>
-                            <div class="duplicates-pair-issues">
+                            <div class="row-list-nested">
                                 {% include '_partials/row/issue.html.twig' with {'issue': row.newer, 'size': 'l'} only %}
                                 {% include '_partials/row/issue.html.twig' with {'issue': row.older, 'size': 'l'} only %}
-                                <div class="duplicates-pair-actions">
-                                    <a class="btn btn-sm btn-default duplicates-compare" href="{{ path('issue_duplicates', {'id': row.newer.id}) }}">{{ icon('actions-duplicates') }} Compare</a>
+                                <div class="row-list-sub">
+                                    <a
+                                        class="btn btn-xs btn-default text-nowrap"
+                                        href="{{ path('issue_duplicates', {'id': row.newer.id}) }}"
+                                    >{{ icon('actions-duplicates') }} Compare</a>
                                 </div>
                             </div>
                         </li>

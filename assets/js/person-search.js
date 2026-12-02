@@ -40,10 +40,10 @@ import { fetchJson } from './request.js';
     }
 
     function init(container) {
-        const field = container.querySelector('.person-search-input');
+        const field = container.querySelector('.search-field-input');
         const idPrefix = field.id + '-option-';
-        const results = container.querySelector('.person-search-results');
-        const message = container.querySelector('.person-search-message');
+        const results = container.querySelector('.search-field-results');
+        const message = container.querySelector('.search-field-message');
         const form = field.form;
         if (!form) {
             return;
@@ -68,7 +68,7 @@ import { fetchJson } from './request.js';
         }
 
         function setActive(index) {
-            const options = results.querySelectorAll('.person-search-option');
+            const options = results.querySelectorAll('.search-field-option');
             if (options.length === 0) {
                 return;
             }
@@ -98,7 +98,7 @@ import { fetchJson } from './request.js';
             showMessage('');
             people.forEach(function (person, index) {
                 const option = document.createElement('li');
-                option.className = 'person-search-option';
+                option.className = 'search-field-option';
                 option.id = idPrefix + index;
                 option.setAttribute('role', 'option');
                 option.setAttribute('aria-selected', 'false');
@@ -108,18 +108,21 @@ import { fetchJson } from './request.js';
                     avatar = document.createElement('img');
                     avatar.src = person.avatar;
                     avatar.alt = '';
+                    avatar.width = 28;
+                    avatar.height = 28;
+                    avatar.className = 'avatar';
                 } else {
                     avatar = document.createElement('span');
                     avatar.textContent = initials(person.name);
+                    avatar.className = 'avatar-initials';
                 }
-                avatar.className = 'person-search-avatar';
 
                 const name = document.createElement('span');
-                name.className = 'person-search-name';
+                name.className = 'search-field-label';
                 name.append(highlighted(person.name, term));
 
                 const count = document.createElement('span');
-                count.className = 'person-search-count';
+                count.className = 'search-field-count';
                 count.textContent = String(person.count);
                 count.title = person.count + ' in this list';
 
