@@ -3,6 +3,7 @@
  # the summary of the parts, the time of the last load, a switch of the views, the order of the cards and the tools.
  # Expects: title, parts (the template with the block "summary"), and what the summary expects
  # Optional: views, a list of {label, url, active}, shown with more than one;
+ #           menu, HTML of the first tools of the toolbar, like the button that pins, see _pinned_parts.html.twig;
  #           columns, a list of {label, url, active, title}: which columns the board shows, see BoardFocus;
  #           sort, {options (list of IssueSortEnum or ReviewSortEnum), current, action, view?, keep?}: the order of
  #           the cards, keep has the other parameters of the address, like {focus: "open"};
@@ -112,6 +113,7 @@
                 </form>
             {% endif %}
             <div class="icon-toolbar">
+                {{ menu ?? '' }}
                 {# Shown by assets/ts/fullscreen/fullscreen.ts if the browser can #}
                 <button
                     type="button"

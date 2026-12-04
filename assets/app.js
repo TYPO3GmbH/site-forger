@@ -19,6 +19,7 @@ import './ts/filter/path-filter.ts';
 import './ts/filter/days-filter.ts';
 import './ts/fullscreen/fullscreen.ts';
 import './ts/sprint/live-board.ts';
+import './ts/sprint/pin-search.ts';
 import './ts/sprint/icon-picker.ts';
 import './ts/confirm/confirm-dialog.ts';
 import './ts/sprint/board-members.ts';

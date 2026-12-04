@@ -13,35 +13,71 @@
  # Optional: focus (BoardFocus), the columns it shows; without it all, and their titles are no links
  #}
 {% block add %}
+    {#
+     # The button "Pin" in the head of the board, the first tool of its toolbar, and its dialog, the search
+     # dialog of the template bundle: it suggests issues and reviews while someone types, each with a preview, and
+     # pins the one picked, see assets/ts/sprint/pin-search.ts and PinnedBoardController::search(). A number or an
+     # address pins as typed.
+     #}
     {% if mayPin %}
-        <form
-            class="pin-form"
-            action="{{ path('sprint_pin_add', {'uuid': uuid}) }}"
-            method="post"
+        <button
+            type="button"
+            class="icon-tool is-text js-search-dialog-toggle"
+            aria-controls="pin-dialog"
+            title="Pin an issue or a review to this board"
         >
-            <input
-                type="hidden"
-                name="_token"
-                value="{{ csrf_token(constant('App\\Controller\\PinnedBoardController::TOKEN_ID')) }}"
+            {{- icon('actions-bookmark-add') }}<span>Pin</span>
+        </button>
+        <dialog class="search-dialog pin-dialog" id="pin-dialog" aria-labelledby="pin-dialog-title">
+            <h2 class="visually-hidden" id="pin-dialog-title">Pin an issue or a review</h2>
+            <form
+                class="pin-form"
+                action="{{ path('sprint_pin_add', {'uuid': uuid}) }}"
+                method="post"
+                data-pin-search="{{ path('sprint_pin_search', {'uuid': uuid}) }}"
             >
-            <label class="visually-hidden" for="pin-type">Type</label>
-            <select class="form-select" id="pin-type" name="type">
-                {% for type in enum_cases('App\\Enum\\PinTypeEnum') %}
-                    <option value="{{ type.value }}">{{ type.label }}</option>
-                {% endfor %}
-            </select>
-            <label class="visually-hidden" for="pin-item">Number or address</label>
-            <input
-                class="form-control"
-                id="pin-item"
-                name="item"
-                type="text"
-                required
-                autocomplete="off"
-                placeholder="Number, or the address on Forge or Gerrit"
-            >
-            <button type="submit" class="btn btn-primary">{{ icon('actions-bookmark-add') }} Pin</button>
-        </form>
+                <input
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token(constant('App\\Controller\\PinnedBoardController::TOKEN_ID')) }}"
+                >
+                {# The type of the suggestion picked; a number typed by hand is an issue #}
+                <input type="hidden" name="type" value="issue">
+                <div class="search-dialog-form">
+                    <span class="search-dialog-icon" aria-hidden="true">{{ icon('actions-search') }}</span>
+                    <input
+                        class="search-dialog-input"
+                        name="item"
+                        type="search"
+                        required
+                        autocomplete="off"
+                        spellcheck="false"
+                        role="combobox"
+                        aria-label="Find an issue or a review to pin"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="pin-dialog-results"
+                        aria-describedby="pin-dialog-help"
+                        placeholder="Search issues and reviews"
+                    >
+                    <kbd class="search-dialog-hint" title="Closes the dialog">Esc</kbd>
+                </div>
+                <ul
+                    class="search-dialog-results"
+                    id="pin-dialog-results"
+                    role="listbox"
+                    aria-label="Issues and reviews to pin"
+                    hidden
+                ></ul>
+                <p class="search-dialog-message" aria-live="polite" hidden></p>
+                <template data-pin-icon="issue">{{ icon('actions-ticket') }}</template>
+                <template data-pin-icon="change">{{ icon('actions-code-pull-request') }}</template>
+            </form>
+            <p class="search-dialog-help" id="pin-dialog-help">
+                Words, a number, or the address of an issue or a review on Forge, Gerrit or Forger.
+                ↑ ↓ choose, Enter pins.
+            </p>
+        </dialog>
     {% endif %}
 {% endblock %}
 

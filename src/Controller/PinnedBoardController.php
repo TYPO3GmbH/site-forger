@@ -16,6 +16,7 @@ use App\Enum\PinTypeEnum;
 use App\Repository\SprintBoardRepository;
 use App\Security\SprintBoardVoter;
 use App\Sprint\PinnedBoards;
+use App\Sprint\PinSuggestions;
 use App\Sprint\PinTarget;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -46,6 +47,7 @@ class PinnedBoardController extends AbstractController
     public function __construct(
         private readonly SprintBoardRepository $boards,
         private readonly PinnedBoards $pinnedBoards,
+        private readonly PinSuggestions $suggestions,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -89,6 +91,18 @@ class PinnedBoardController extends AbstractController
         }
 
         return $this->toBoard($board);
+    }
+
+    /**
+     * What the search of the board suggests to pin for "term", as JSON, see PinSuggestions and
+     * assets/ts/sprint/pin-search.ts.
+     */
+    #[Route(path: '/search', name: 'sprint_pin_search', methods: ['GET'])]
+    public function search(Request $request, string $uuid): JsonResponse
+    {
+        $board = $this->boardToPin($uuid);
+
+        return new JsonResponse($this->suggestions->find($request->query->getString('term'), $board));
     }
 
     #[Route(path: '/{pinId<\d+>}/remove', name: 'sprint_pin_remove', methods: ['POST'])]

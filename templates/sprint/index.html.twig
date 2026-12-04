@@ -88,6 +88,7 @@
             here|merge({'view': view, 'sort': sort.value ?? null})|merge(focused),
         ) }}"
     >
+        {% set pinMenu %}{% if pinned %}{{ block('add', parts) }}{% endif %}{% endset %}
         {% include 'sprint/_board_header.html.twig' with {
             'title': boardInfo,
             'rename': is_granted('ROLE_FORGER_MANAGEMENT') ? {
@@ -113,6 +114,7 @@
             ] : [],
             'tools': manage,
             'columns': columns,
+            'menu': pinMenu,
         }|merge(pinned ? {} : {
             'sort': {
                 'options': sortOptions,
@@ -123,7 +125,6 @@
             },
         }) %}
         {% if issues or pinned %}{{ block('progress', parts) }}{% endif %}
-        {% if pinned %}{{ block('add', parts) }}{% endif %}
         {{ block('columns', parts) }}
     </div>
 {% endblock %}
