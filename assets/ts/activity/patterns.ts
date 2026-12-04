@@ -157,13 +157,12 @@ export class ActivityYear extends PatternSection<ActivityCalendar> {
                             },
                             html`
                                 <a
-                                    class="details-menu-item${this.state.year === null ? ' is-active' : ''}"
+                                    class="dropdown-item${this.state.year === null ? ' active' : ''}"
                                     href=${this.href({ year: null })}
                                     aria-current=${this.state.year === null ? 'true' : nothing}
-                                    data-menu-close
                                     @click=${(event: MouseEvent) => handledByPage(event, this, { year: null })}
                                 >Last 12 months</a>
-                                <div class="details-menu-picks">
+                                <div class="dropdown-picks">
                                     ${years.map(year => this.yearPick(year))}
                                 </div>
                             `,
@@ -192,10 +191,9 @@ export class ActivityYear extends PatternSection<ActivityCalendar> {
 
         return html`
             <a
-                class="details-menu-pick${active ? ' is-active' : ''}"
+                class="dropdown-item${active ? ' active' : ''}"
                 href=${this.href({ year })}
                 aria-current=${active ? 'true' : nothing}
-                data-menu-close
                 @click=${(event: MouseEvent) => handledByPage(event, this, { year })}
             >${year}</a>
         `;

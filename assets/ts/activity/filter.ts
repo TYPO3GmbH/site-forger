@@ -27,7 +27,7 @@ const REVIEW_LOAD: ActivityChange = { kinds: ['voted', 'merged'], source: 'gerri
  * The filter of the activity, in two parts of one bar: "filters" on the left, "time" on the right. Each choice is a
  * link to its view, which <forger-activity> shows in place. The events of tools
  * stay hidden: only the API and the parameter "bots" of the address show them. The menus are
- * <details>: they open without the script, and close when the reader picks or clicks elsewhere.
+ * dropdowns of the template bundle, see menu().
  */
 @customElement('forger-activity-filter')
 export class ActivityFilter extends LightElement {
@@ -75,10 +75,11 @@ export class ActivityFilter extends LightElement {
                         active: custom,
                         end: !this.start,
                         segment: true,
-                        panel: 'is-fit',
+                        size: 'fit',
                     },
                     html`
                         <forger-activity-days
+                            data-dropdown-keep
                             from=${from}
                             to=${to}
                             max=${today()}
@@ -120,19 +121,19 @@ export class ActivityFilter extends LightElement {
                         name: 'Kind of event, any of the picked ones',
                         icon: 'actions-filter',
                         active: state.kinds.length > 0,
+                        check: true,
                     },
                     html`
                         ${this.check('All kinds', { kinds: [] }, state.kinds.length === 0)}
                         ${kinds().map(kind => this.check(
-                            html`<span class="details-menu-icon">${icon(kind.icon)}</span>${kind.label}`,
+                            html`${icon(kind.icon)}${kind.label}`,
                             { kinds: toggled(state.kinds, kind.value) },
                             state.kinds.includes(kind.value),
                         ))}
-                        <hr class="details-menu-divider">
-                        <span class="details-menu-label">Shortcuts</span>
+                        <h6 class="dropdown-header">Shortcuts</h6>
                         ${this.choice(
                             html`
-                                <span class="details-menu-text">
+                                <span class="dropdown-item-body">
                                     Review load
                                     <small>Votes and merges in Gerrit</small>
                                 </span>
@@ -154,7 +155,7 @@ export class ActivityFilter extends LightElement {
                         ${this.branches.map(branch => this.choice(
                             html`
                                 ${branch.label}
-                                <span class="details-menu-count">${formatNumber(branch.count)}</span>
+                                <span class="dropdown-item-count">${formatNumber(branch.count)}</span>
                             `,
                             { branch: branch.key },
                             state.branch === branch.key,
@@ -203,7 +204,7 @@ export class ActivityFilter extends LightElement {
                 name: 'People',
                 icon: picked === null ? 'actions-users' : undefined,
                 active: picked !== null || state.following,
-                panel: 'is-wide',
+                size: 'wide',
                 focus: 'forger-person-search input',
             },
             html`
@@ -214,34 +215,32 @@ export class ActivityFilter extends LightElement {
                     placeholder="Search by name"
                     @person-picked=${(event: CustomEvent<FoundPerson>) => this.pickPerson(event)}
                 ></forger-person-search>
-                <hr class="details-menu-divider">
+                <hr class="dropdown-divider">
                 ${this.choice(
-                    html`<span class="details-menu-icon">${icon('actions-users')}</span>Everybody`,
+                    html`${icon('actions-users')}Everybody`,
                     { person: null, following: false },
                     picked === null && !state.following,
                 )}
                 ${followed === null || followed.length === 0 ? nothing : this.choice(
                     html`
-                        <span class="details-menu-icon">${icon('actions-eye')}</span>
+                        ${icon('actions-eye')}
                         Everyone I follow
-                        <span class="details-menu-count">${followed.length}</span>
+                        <span class="dropdown-item-count">${followed.length}</span>
                     `,
                     { following: true },
                     state.following,
                 )}
                 ${picked === null || followed?.some(isPicked) ? nothing : html`
-                    <hr class="details-menu-divider">
-                    <span class="details-menu-label">Picked</span>
+                    <h6 class="dropdown-header">Picked</h6>
                     ${this.choice(html`${avatar(picked.avatar, 20)}${picked.name}`, { person: picked.key }, true)}
                 `}
                 ${followed === null ? nothing : html`
-                    <hr class="details-menu-divider">
-                    <span class="details-menu-label">You follow</span>
+                    <h6 class="dropdown-header">You follow</h6>
                     ${followed.length === 0
                         ? html`
-                            <span class="details-menu-label fw-normal">
+                            <p class="dropdown-item-text small text-muted mb-0">
                                 Nobody yet. Pick a person and choose “Follow”.
-                            </span>
+                            </p>
                         `
                         : followed.map(person => this.choice(
                             html`${avatar(person.avatar, 20)}${person.name}`,
@@ -290,30 +289,28 @@ export class ActivityFilter extends LightElement {
     ): TemplateResult {
         return html`
             <a
-                class="details-menu-item${active ? ' is-active' : ''}"
+                class="dropdown-item${active ? ' active' : ''}"
                 href=${this.href(change)}
                 title=${title ?? nothing}
-                data-menu-close
+                aria-current=${active ? 'true' : nothing}
                 @click=${this.follow(change)}
             >${label}</a>
         `;
     }
 
     /**
-     * A choice with a check box. It leaves the menu open: the reader picks several.
+     * A choice with a check. It leaves the menu open: the reader picks several.
      */
     private check(label: TemplateResult | string, change: ActivityChange, active: boolean): TemplateResult {
         return html`
             <a
-                class="details-menu-item${active ? ' is-active' : ''}"
+                class="dropdown-item${active ? ' active' : ''}"
                 href=${this.href(change)}
-                role="checkbox"
+                role="menuitemcheckbox"
                 aria-checked=${String(active)}
+                data-dropdown-keep
                 @click=${this.follow(change)}
-            >
-                <span class="details-menu-check" aria-hidden="true"></span>
-                ${label}
-            </a>
+            >${label}</a>
         `;
     }
 
