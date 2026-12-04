@@ -25,7 +25,7 @@
 
     .kanban-card:hover &,
     .kanban-card:focus-within &,
-    &[open] {
+    &:has(> .show) {
         opacity: 1;
     }
 
