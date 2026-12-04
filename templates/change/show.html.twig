@@ -94,16 +94,6 @@
                         </p>
                     </div>
                     <div class="detail-actions">
-                        {# The review starts on the commit message, Gerrit leads from there through the files #}
-                        {% if change.patchSetRef is not null %}
-                            <a
-                                class="btn btn-xs btn-primary"
-                                href="{{ gerrit_patch_set_url(change.id, change.patchsets, '/COMMIT_MSG') }}"
-                                target="gerrit{{ change.id }}"
-                            >
-                                {{- icon('actions-comment') }} Review in Gerrit
-                            </a>
-                        {% endif %}
                         <a class="btn btn-xs btn-default" href="{{ gerrit_change_url(change.id) }}" target="gerrit{{ change.id }}">{{ icon('actions-window-open') }} Open in Gerrit</a>
                         {{ refresh.change(change.id) }}
                     </div>

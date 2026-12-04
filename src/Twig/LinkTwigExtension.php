@@ -187,8 +187,7 @@ final readonly class LinkTwigExtension
     }
 
     /**
-     * A patch set of a change on Gerrit. With a path the diff of that file in it, "/COMMIT_MSG" is the commit message,
-     * the first page of a review.
+     * A patch set of a change on Gerrit. With a path the diff of that file in it.
      */
     #[AsTwigFunction(name: 'gerrit_patch_set_url')]
     public function gerritPatchSetUrl(int|string $number, int $patchSet, string $path = ''): string
