@@ -13,6 +13,7 @@ namespace App\Entity;
 
 use App\Enum\BoardTypeEnum;
 use App\Enum\IssueSortEnum;
+use App\Enum\PinTypeEnum;
 use App\Enum\ReviewSortEnum;
 use App\Repository\SprintBoardRepository;
 use App\Sprint\ReviewBoardFilter;
@@ -49,9 +50,10 @@ class SprintBoard implements \Stringable
     private ?SprintBoardCategory $category = null;
 
     /**
-     * The query of the board as YAML: for the issue index, or for the review index on a board of reviews.
+     * The query of the board as YAML: for the issue index, or for the review index on a board of reviews. A pinned
+     * board has none, people pin its cards.
      */
-    #[ORM\Column(type: 'text')]
+    #[ORM\Column(type: 'text', nullable: true)]
     #[CustomAssert\ConstrainsYaml]
     #[Assert\Length(min: 1, max: 2000)]
     private ?string $query = null;
@@ -120,9 +122,39 @@ class SprintBoard implements \Stringable
     #[ORM\OrderBy(['username' => \SortDirection::Ascending])]
     private Collection $members;
 
+    /**
+     * The people who may pin to a pinned board, see SprintBoardVoter::PIN.
+     *
+     * @var Collection<int, SprintBoardPinner>
+     */
+    #[ORM\OneToMany(
+        mappedBy: 'board',
+        targetEntity: SprintBoardPinner::class,
+        cascade: ['persist'],
+        orphanRemoval: true,
+    )]
+    #[ORM\OrderBy(['username' => \SortDirection::Ascending])]
+    private Collection $pinners;
+
+    /**
+     * The issues and changes pinned to a pinned board, see getPins() for their order.
+     *
+     * @var Collection<int, SprintBoardPin>
+     */
+    #[ORM\OneToMany(
+        mappedBy: 'board',
+        targetEntity: SprintBoardPin::class,
+        cascade: ['persist'],
+        orphanRemoval: true,
+    )]
+    #[ORM\OrderBy(['position' => \SortDirection::Ascending])]
+    private Collection $pins;
+
     public function __construct()
     {
         $this->members = new ArrayCollection();
+        $this->pinners = new ArrayCollection();
+        $this->pins = new ArrayCollection();
         $this->uuid = self::newUuid();
     }
 
@@ -244,6 +276,11 @@ class SprintBoard implements \Stringable
         return $this;
     }
 
+    public function isPinned(): bool
+    {
+        return BoardTypeEnum::PINNED === $this->type;
+    }
+
     public function getFirstView(): BoardTypeEnum
     {
         return $this->firstView;
@@ -332,6 +369,21 @@ class SprintBoard implements \Stringable
         }
     }
 
+    /**
+     * The usernames of the people who see a restricted board: the people it is shared with and those who pin to it.
+     *
+     * @return list<string>
+     */
+    public function getViewers(): array
+    {
+        $usernames = [
+            ...$this->members->map(static fn (SprintBoardMember $member): string => $member->getUsername()),
+            ...$this->pinners->map(static fn (SprintBoardPinner $pinner): string => $pinner->getUsername()),
+        ];
+
+        return array_values(array_unique($usernames));
+    }
+
     public function removeMember(string $username): void
     {
         $username = mb_strtolower($username);
@@ -340,6 +392,179 @@ class SprintBoard implements \Stringable
                 $this->members->removeElement($member);
             }
         }
+    }
+
+    /**
+     * @return Collection<int, SprintBoardPinner>
+     */
+    public function getPinners(): Collection
+    {
+        return $this->pinners;
+    }
+
+    /**
+     * Whether the TYPO3 account of the username may pin to the board.
+     */
+    public function hasPinner(string $username): bool
+    {
+        $username = mb_strtolower($username);
+
+        return $this->pinners->exists(
+            static fn (int $key, SprintBoardPinner $pinner): bool => $pinner->getUsername() === $username,
+        );
+    }
+
+    /**
+     * Lets exactly these TYPO3 accounts pin to the board: adds the new ones, removes the others.
+     *
+     * @param list<string> $usernames
+     */
+    public function setPinners(array $usernames, \DateTimeImmutable $now): void
+    {
+        $usernames = array_map(mb_strtolower(...), $usernames);
+        foreach ($this->pinners->toArray() as $pinner) {
+            if (!in_array($pinner->getUsername(), $usernames, true)) {
+                $this->pinners->removeElement($pinner);
+            }
+        }
+        foreach ($usernames as $username) {
+            if (!$this->hasPinner($username)) {
+                $this->pinners->add(new SprintBoardPinner($this, $username, $now));
+            }
+        }
+    }
+
+    /**
+     * The pins in the order of their priority, the first one first.
+     *
+     * @return list<SprintBoardPin>
+     */
+    public function getPins(): array
+    {
+        $pins = $this->pins->toArray();
+        usort($pins, static fn (SprintBoardPin $a, SprintBoardPin $b): int => $a->getPosition() <=> $b->getPosition());
+
+        return $pins;
+    }
+
+    public function hasPin(PinTypeEnum $type, int $number): bool
+    {
+        return $this->pins->exists(static fn (int $key, SprintBoardPin $pin): bool => $pin->is($type, $number));
+    }
+
+    /**
+     * Pins the issue or the change at the end of the order, once. Null if it is pinned already.
+     */
+    public function pin(PinTypeEnum $type, int $number, string $username, \DateTimeImmutable $now): ?SprintBoardPin
+    {
+        if ($this->hasPin($type, $number)) {
+            return null;
+        }
+        $pin = new SprintBoardPin($this, $type, $number, $this->pins->count(), mb_strtolower($username), $now);
+        $this->pins->add($pin);
+
+        return $pin;
+    }
+
+    /**
+     * Removes the pin of the id, false if the board has none.
+     */
+    public function unpin(int $id): bool
+    {
+        foreach ($this->pins as $pin) {
+            if ($pin->getId() === $id) {
+                $this->pins->removeElement($pin);
+                $this->order([]);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Puts the pins in the order of their ids. Pins the list leaves out keep their order after the others, so an
+     * order sent while someone else pinned loses nothing. The positions count from 0 without gaps.
+     *
+     * @param list<int|null> $ids
+     */
+    public function order(array $ids): void
+    {
+        $rank = array_flip(array_values(array_filter($ids, static fn (?int $id): bool => null !== $id)));
+        $listed = [];
+        $others = [];
+        foreach ($this->getPins() as $pin) {
+            $id = $pin->getId();
+            if (null !== $id && isset($rank[$id])) {
+                $listed[$rank[$id]] = $pin;
+            } else {
+                $others[] = $pin;
+            }
+        }
+        ksort($listed);
+        foreach ([...array_values($listed), ...$others] as $position => $pin) {
+            $pin->setPosition($position);
+        }
+    }
+
+    /**
+     * Moves the pin of the id by the offset among the pins of the ids, or among all of them: -1 is one up, a large
+     * negative offset to the top. The other pins keep their places. False if the pin is not among them.
+     *
+     * @param list<int>|null $among the pins of its column, see PinnedBoards::columnPeersOf()
+     */
+    public function movePin(int $id, int $offset, ?array $among = null): bool
+    {
+        $from = array_search($id, $this->pinIdsAmong($among), true);
+
+        return false !== $from && $this->placePin($id, $from + $offset, $among);
+    }
+
+    /**
+     * Puts the pin of the id at the place among the pins of the ids, or among all of them, counted from 0. The other
+     * pins keep their places. False if the pin is not among them.
+     *
+     * @param list<int>|null $among the pins of its column, see PinnedBoards::columnPeersOf()
+     */
+    public function placePin(int $id, int $position, ?array $among = null): bool
+    {
+        $ids = array_map(static fn (SprintBoardPin $pin): ?int => $pin->getId(), $this->getPins());
+        $slots = array_keys(array_filter(
+            $ids,
+            static fn (?int $other): bool => null !== $other && (null === $among || in_array($other, $among, true)),
+        ));
+        $peers = array_map(static fn (int $slot): ?int => $ids[$slot], $slots);
+        $from = array_search($id, $peers, true);
+        if (false === $from) {
+            return false;
+        }
+        $to = max(0, min(count($peers) - 1, $position));
+        array_splice($peers, $from, 1);
+        array_splice($peers, $to, 0, [$id]);
+        foreach ($slots as $index => $slot) {
+            $ids[$slot] = $peers[$index];
+        }
+        $this->order(array_values($ids));
+
+        return true;
+    }
+
+    /**
+     * The ids of the pins in their order, only those among the ids if there are any.
+     *
+     * @param list<int>|null $among
+     *
+     * @return list<int>
+     */
+    public function pinIdsAmong(?array $among = null): array
+    {
+        $ids = array_map(static fn (SprintBoardPin $pin): ?int => $pin->getId(), $this->getPins());
+
+        return array_values(array_filter(
+            $ids,
+            static fn (?int $id): bool => null !== $id && (null === $among || in_array($id, $among, true)),
+        ));
     }
 
     public function __toString(): string

@@ -95,6 +95,10 @@
                     </div>
                     <div class="detail-actions">
                         <a class="btn btn-xs btn-default" href="{{ gerrit_change_url(change.id) }}" target="gerrit{{ change.id }}">{{ icon('actions-window-open') }} Open in Gerrit</a>
+                        {% include '_partials/pin_to_board.html.twig' with {
+                            'type': 'change',
+                            'number': change.id,
+                        } only %}
                         {{ refresh.change(change.id) }}
                     </div>
                 </header>

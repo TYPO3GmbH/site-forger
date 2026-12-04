@@ -4,13 +4,24 @@
  # of reviews, see _review_parts.html.twig, with the votes, then its number.
  # The subject links to the issue, the change to its page: two links, so the card itself is no link.
  # Expects: card (App\Sprint\Card)
+ # Optional: tag, the element of the card ("article", or "li" in a list), and moveUrl, the address that moves it on
+ #           a board whose cards move, see kanban-move.js of the template bundle. The block "tools" adds to the card.
  #}
 {% import '_macros/board_state.html.twig' as boardState %}
 {% import '_macros/status.html.twig' as status %}
 {% import '_macros/user.html.twig' as user %}
 {% set issue = card.issue %}
 {% set tracker = issue_tracker(issue.tracker.name ?? null) %}
-<article class="kanban-card">
+{% set tag = tag ?? 'article' %}
+<{{ tag }} class="kanban-card"
+    {%- if moveUrl ?? null %}
+        data-kanban-move-url="{{ moveUrl }}"
+        draggable="true"
+        tabindex="0"
+        aria-roledescription="movable card"
+        aria-keyshortcuts="Space"
+    {%- endif %}
+>
     <p class="kanban-card-head">
         <span class="tag-label tag-label-{{ tracker.severity ?? 'default' }}">
             {{- tracker.label ?? issue.tracker.name ?? 'Issue' -}}
@@ -56,4 +67,5 @@
             </span>
         </a>
     {% endif %}
-</article>
+    {% block tools %}{% endblock %}
+</{{ tag }}>

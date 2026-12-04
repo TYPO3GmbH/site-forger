@@ -7,6 +7,12 @@
 const INTERVAL = 60_000;
 
 /**
+ * A card that moves on a pinned board, see kanban-move.js of the template bundle: a new board would take it from
+ * under the pointer, or from the keyboard.
+ */
+const MOVING = '.is-drop-target, .is-dragging, .is-grabbed, .is-moving';
+
+/**
  * The columns whose "Show all" the viewer opened, by the id of their head. A column keeps it across loads, also
  * while it has too few cards for the toggle, until the viewer closes it.
  */
@@ -36,6 +42,9 @@ function showUpdated(): void {
 }
 
 async function refresh(root: HTMLElement): Promise<void> {
+    if (root.querySelector(MOVING) !== null) {
+        return;
+    }
     const url = root.dataset.boardRefresh ?? '';
     let html: string;
     try {
@@ -64,6 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     showUpdated();
+    // A pin took its new place: the board loads again, so the menus of the cards know their new places
+    root.addEventListener('kanban:moved', () => {
+        window.setTimeout(() => void refresh(root));
+    });
     // "toggle" does not bubble, so listen while capturing. A load sets "open" again, which toggles, too: no harm.
     root.addEventListener('toggle', (event) => {
         const details = event.target;

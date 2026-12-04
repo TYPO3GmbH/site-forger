@@ -1,0 +1,32 @@
+{#
+ # A pin on a pinned board, in its column: its issue or its change as on the other boards, as an item of the list of
+ # the column. For the people who pin it moves in its column with the kanban of the template bundle, see
+ # _pinned_parts.html.twig and PinnedBoardController::place(). The menu in its corner moves it in its column and
+ # unpins it, also without JavaScript. It shows when the pointer or the focus is on the card, on a touch screen always.
+ # Expects: card (App\Sprint\PinnedCard), first, last, mayPin, uuid, token (for the forms of the pins)
+ #}
+{% set pin = card.pin %}
+{% set context = {
+    'tag': 'li',
+    'moveUrl': mayPin ? path('sprint_pin_place', {'uuid': uuid, 'pinId': pin.id}) : null,
+    'name': pin.type.value == 'issue' ? 'issue #' ~ pin.number : 'review ' ~ pin.number,
+    'pin': pin,
+    'first': first,
+    'last': last,
+    'mayPin': mayPin,
+    'uuid': uuid,
+    'token': token,
+} %}
+{% if card.issue %}
+    {% embed 'sprint/_board_card.html.twig' with context|merge({'card': card.issue}) only %}
+        {% block tools %}{{ include('sprint/_pinned_menu.html.twig') }}{% endblock %}
+    {% endembed %}
+{% elseif card.change %}
+    {% embed 'sprint/_review_card.html.twig' with context|merge({'change': card.change}) only %}
+        {% block tools %}{{ include('sprint/_pinned_menu.html.twig') }}{% endblock %}
+    {% endembed %}
+{% else %}
+    {% embed 'sprint/_pinned_missing.html.twig' with context only %}
+        {% block tools %}{{ include('sprint/_pinned_menu.html.twig') }}{% endblock %}
+    {% endembed %}
+{% endif %}

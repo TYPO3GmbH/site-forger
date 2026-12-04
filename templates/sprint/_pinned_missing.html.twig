@@ -1,0 +1,17 @@
+{#
+ # A pin whose issue or change the index no longer has: its number only, so people can unpin it.
+ # Expects: tag, name ("issue #123" or "review 456")
+ # Optional: moveUrl, and the block "tools", like on _board_card.html.twig
+ #}
+<{{ tag }} class="kanban-card"
+    {%- if moveUrl ?? null %}
+        data-kanban-move-url="{{ moveUrl }}"
+        draggable="true"
+        tabindex="0"
+        aria-roledescription="movable card"
+        aria-keyshortcuts="Space"
+    {%- endif %}
+>
+    <p class="kanban-card-title">{{ name|capitalize }} is no longer in Forger.</p>
+    {% block tools %}{% endblock %}
+</{{ tag }}>

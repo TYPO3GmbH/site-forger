@@ -100,4 +100,28 @@ final class BoardsTest extends TestCase
     {
         self::assertSame($group, ReviewBoards::group(Change::fromDocument($change)));
     }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, BoardColumnEnum}>
+     */
+    public static function pinnedChanges(): iterable
+    {
+        $open = ['reviewstatus' => 'NEW', 'mergeable' => 'yes'];
+        yield 'open' => [$open, BoardColumnEnum::REVIEW];
+        yield 'open with votes' => [$open + ['positive_reviews' => 1], BoardColumnEnum::REVIEW];
+        yield 'work in progress' => [$open + ['work_in_progress' => true], BoardColumnEnum::WIP];
+        yield 'a negative review' => [$open + ['negative_reviews' => 1], BoardColumnEnum::BLOCKED];
+        yield 'a merge conflict' => [['reviewstatus' => 'NEW', 'mergeable' => 'no'], BoardColumnEnum::BLOCKED];
+        yield 'merged' => [['reviewstatus' => 'MERGED', 'mergeable' => 'no'], BoardColumnEnum::DONE];
+        yield 'abandoned' => [['reviewstatus' => 'ABANDONED'], BoardColumnEnum::DONE];
+    }
+
+    /**
+     * @param array<string, mixed> $change
+     */
+    #[DataProvider('pinnedChanges')]
+    public function testAPinnedChangeSitsInTheColumnOfItsReview(array $change, BoardColumnEnum $column): void
+    {
+        self::assertSame($column, BoardColumnEnum::ofChange(Change::fromDocument($change)));
+    }
 }

@@ -1,0 +1,46 @@
+{#
+ # The button that pins an issue or a change to a pinned board, on its page: a menu of the boards the user may pin
+ # to, see PinTwigExtension. A board that has it already says so. Nothing without such a board.
+ # Expects: type ("issue" or "change"), number
+ #}
+{% set boards = pin_boards(type, number) %}
+{% if boards is not empty %}
+    {% set token = csrf_token(constant('App\\Controller\\PinnedBoardController::TOKEN_ID')) %}
+    <details class="details-menu details-menu-end">
+        <summary class="details-menu-button details-menu-button-sm">
+            {{ icon('actions-bookmark-add') }}
+            <span>Pin to board</span>
+            {{ icon('actions-chevron-down') }}
+        </summary>
+        <div class="details-menu-panel" role="group" aria-label="Pin to board">
+            {% for entry in boards %}
+                {% set board = entry.board %}
+                {% if entry.pinned %}
+                    <a
+                        class="details-menu-item is-active"
+                        href="{{ path('sprint', {'category': board.category.identifier, 'board': board.identifier}) }}"
+                        title="The board has it already"
+                    >
+                        <span class="details-menu-icon" aria-hidden="true">{{ icon('actions-bookmark') }}</span>
+                        <span class="details-menu-text">{{ board.name }}</span>
+                    </a>
+                {% else %}
+                    <form action="{{ path('sprint_pin_add', {'uuid': board.uuid}) }}" method="post">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <input type="hidden" name="type" value="{{ type }}">
+                        <input type="hidden" name="item" value="{{ number }}">
+                        <input
+                            type="hidden"
+                            name="back"
+                            value="{{ constant('App\\Controller\\PinnedBoardController::BACK_TO_DETAIL') }}"
+                        >
+                        <button type="submit" class="details-menu-item">
+                            <span class="details-menu-icon" aria-hidden="true">{{ icon('actions-plus') }}</span>
+                            <span class="details-menu-text">{{ board.name }}</span>
+                        </button>
+                    </form>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </details>
+{% endif %}

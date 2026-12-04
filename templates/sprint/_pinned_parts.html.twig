@@ -1,0 +1,124 @@
+{#
+ # The parts of a pinned board: the form that pins, the summary, the bar and the columns. The columns are those of a
+ # board of issues, see BoardColumnEnum: an issue sits in the column of its state, a change in the one of its review,
+ # see BoardColumnEnum::ofChange(). Each column has its cards in the order of their priority, the first one first.
+ # The page renders each block in its place, see index.html.twig. SprintController::columns() renders the whole
+ # template, and assets/ts/sprint/live-board.ts puts each part in place of the one with the same "data-board-part".
+ # The form stays, so a refresh does not take what someone types.
+ # The people who pin drag a card to its place in its column with the kanban of the template bundle
+ # (data-kanban-sort="only"), or move it with the keyboard or with the menu of the card, also without JavaScript.
+ # Its state decides the column, not the people. An issue or a change the index no longer has shows its number in
+ # "Open", to unpin it.
+ # Expects: cards (list of App\Sprint\PinnedColumn), mayPin, uuid
+ #}
+{% block add %}
+    {% if mayPin %}
+        <form
+            class="pin-form"
+            action="{{ path('sprint_pin_add', {'uuid': uuid}) }}"
+            method="post"
+        >
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token(constant('App\\Controller\\PinnedBoardController::TOKEN_ID')) }}"
+            >
+            <label class="visually-hidden" for="pin-type">Type</label>
+            <select class="form-select" id="pin-type" name="type">
+                {% for type in enum_cases('App\\Enum\\PinTypeEnum') %}
+                    <option value="{{ type.value }}">{{ type.label }}</option>
+                {% endfor %}
+            </select>
+            <label class="visually-hidden" for="pin-item">Number or address</label>
+            <input
+                class="form-control"
+                id="pin-item"
+                name="item"
+                type="text"
+                required
+                autocomplete="off"
+                placeholder="Number, or the address on Forge or Gerrit"
+            >
+            <button type="submit" class="btn btn-primary">{{ icon('actions-bookmark-add') }} Pin</button>
+        </form>
+    {% endif %}
+{% endblock %}
+
+{% block summary %}
+    {% set total = cards|reduce((sum, column) => sum + column.cards|length, 0) %}
+    {% set done = (cards|filter(column => column.column.name == 'DONE')|first).cards|length %}
+    <span data-board-part="summary">
+        {% if total > 0 %}
+            <strong>{{ (done * 100 / total)|round }}%</strong> done
+            · {{ done }} of {{ total }} pinned, the most important first
+        {% else %}
+            Nothing pinned yet.
+        {% endif %}
+    </span>
+{% endblock %}
+
+{% block progress %}
+    <div class="mt-3" data-board-part="progress">
+        <span class="segment-bar" aria-hidden="true">
+            {% for column in cards|filter(column => column.cards is not empty) %}
+                <span
+                    class="segment board-state-{{ column.column.name|lower }}"
+                    style="flex-grow: {{ column.cards|length }}"
+                ></span>
+            {% endfor %}
+        </span>
+    </div>
+{% endblock %}
+
+{% block columns %}
+    {% set titles = {
+        'BLOCKED': 'Blocked',
+        'OPEN': 'Open',
+        'WIP': 'In progress',
+        'REVIEW': 'In review',
+        'DONE': 'Done',
+    } %}
+    {% set token = csrf_token(constant('App\\Controller\\PinnedBoardController::TOKEN_ID')) %}
+    {# The people who pin order the cards in their columns, see kanban-move.js of the template bundle #}
+    <div
+        class="kanban mt-4"
+        data-board-part="columns"
+        {% if mayPin %}
+            data-kanban-move
+            data-kanban-sort="only"
+            data-kanban-csrf="{{ token }}"
+            data-kanban-move-error="The order could not be saved. The card is back in its place in “%from%”."
+        {% endif %}
+    >
+        {% for boardColumn in cards %}
+            {% set state = boardColumn.column.name|lower %}
+            <section
+                class="kanban-column"
+                aria-labelledby="kanban-column-{{ state }}"
+                data-kanban-column="{{ boardColumn.column.name }}"
+            >
+                <h2 class="kanban-column-title" id="kanban-column-{{ state }}">
+                    <span class="legend-swatch board-state-{{ state }}" aria-hidden="true"></span>
+                    {{ titles[boardColumn.column.name] }}
+                    <span class="kanban-column-count">{{ boardColumn.cards|length }}</span>
+                </h2>
+                {% if boardColumn.cards is empty %}
+                    <p class="kanban-column-empty">Nothing here.</p>
+                {% else %}
+                    <ul class="kanban-cards">
+                        {% for card in boardColumn.cards %}
+                            {% include 'sprint/_pinned_card.html.twig' with {
+                                'card': card,
+                                'first': loop.first,
+                                'last': loop.last,
+                                'mayPin': mayPin,
+                                'uuid': uuid,
+                                'token': token,
+                            } only %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,54 @@
+// A pinned board, see templates/sprint/_pinned_parts.html.twig: the form that pins, and the menu in the corner of
+// each card of its columns. The columns, the cards and how they move are the kanban of the template bundle.
+
+.pin-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: 60rem;
+    margin-top: 1rem;
+
+    .form-select {
+        flex: 0 0 8rem;
+    }
+
+    .form-control {
+        flex: 1 1 16rem;
+    }
+}
+
+// The head of a card that moves leaves room for its menu
+.kanban-card[data-kanban-move-url] {
+    position: relative;
+
+    .kanban-card-head {
+        padding-inline-end: 1.75rem;
+    }
+}
+
+// The menu shows with the pointer or the focus on the card, or while it is open
+.pinned-menu {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+
+    .kanban-card:hover &,
+    .kanban-card:focus-within &,
+    &[open] {
+        opacity: 1;
+    }
+
+    .kanban-card.is-dragging &,
+    .kanban-card.is-grabbed & {
+        opacity: 0;
+    }
+}
+
+// A touch screen has no pointer that rests on the card
+@media (hover: none) {
+    .pinned-menu {
+        opacity: 1;
+    }
+}

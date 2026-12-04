@@ -43,7 +43,7 @@
     {% endif %}
 {% endblock %}
 {% block page_summary %}
-    {% set cards = sprint.type.value == 'reviews' ? 'changes' : 'issues' %}
+    {% set cards = {'issues': 'issues', 'reviews': 'changes', 'pinned': 'pins'}[sprint.type.value] %}
     {{- sprint.id
         ? 'Edit the board: its ' ~ cards ~ ', how it shows them and who sees it.'
         : 'What the board shows, how, and who sees it.' -}}
@@ -71,23 +71,28 @@
  # (the title of the page once there is the board), its category, the filters and the order of its issues or, on a
  # board of reviews, of its changes, and who sees it. A new board chooses its type first, see BoardTypeEnum. A
  # column beside them shows what the filters find right now, and the one "Save" for all of it.
- # assets/js/sprint-wizard.js loads the preview again as the filters change.
- # Expects: form, sprint, handWrittenQuery, droppedClauses, members, owners, searchUrl
+ # assets/js/sprint-wizard.js loads the preview again as the filters change. A pinned board has no filters and no
+ # preview: people pin to it on the board, and the form names them.
+ # Expects: form, sprint, handWrittenQuery, droppedClauses, members, owners, pinners, searchUrl
  #}
 {% block body %}
     {% set back = sprint.id
         ? path('sprint', {'category': sprint.category.identifier, 'board': sprint.identifier})
         : path('sprint_overview') %}
 
+    {% set pinned = sprint.type.value == 'pinned' %}
+    {# The wizard previews the filters; a pinned board has none #}
+    {% set wizard = pinned ? {} : {
+        'data-sprint-wizard': '',
+        'data-preview-url': path('sprint_wizard_preview', {'type': sprint.type.value}),
+    } %}
     <div class="content-section content-section-small">
         <div class="container">
             {{ form_start(form, {'attr': {
                 'id': 'board-form',
                 'class': 'form-layout form-compact form-no-optional',
-                'data-sprint-wizard': '',
-                'data-preview-url': path('sprint_wizard_preview', {'type': sprint.type.value}),
                 'novalidate': 'novalidate',
-            }}) }}
+            }|merge(wizard)}) }}
             {{ form_errors(form) }}
 
             {% if handWrittenQuery %}
@@ -121,7 +126,11 @@
                     {# The address of the board follows its name, see SprintBoardRepository::identifierFor() #}
                     {# A new board chooses its type: two cards that lead to the form of each. A board there is
                        already shows its type only, the filters of one type mean nothing to the other #}
-                    {% set typeIcons = {'issues': 'actions-viewmode-tiles', 'reviews': 'actions-code-pull-request'} %}
+                    {% set typeIcons = {
+                        'issues': 'actions-viewmode-tiles',
+                        'reviews': 'actions-code-pull-request',
+                        'pinned': 'actions-bookmark',
+                    } %}
                     <div class="choice-cards choice-cards-primary mb-4">
                         {% for type in enum_cases('App\\Enum\\BoardTypeEnum') %}
                             {% set active = type == sprint.type %}
@@ -159,7 +168,9 @@
                     </div>
                 </section>
 
-                {% if sprint.type.value == 'reviews' %}
+                {% if pinned %}
+                    {# Who pins to the board, in the section "Access" below #}
+                {% elseif sprint.type.value == 'reviews' %}
                     {% include 'sprint/_board_form_reviews.html.twig' %}
                 {% else %}
                     <section class="form-section" aria-labelledby="board-form-issues">
@@ -182,15 +193,29 @@
             </div>
 
             <aside class="form-layout-side">
-                <section class="form-section" aria-labelledby="board-form-preview">
-                    <h2 class="form-section-title" id="board-form-preview">On the board now</h2>
-                    {# What the filters find right now, loaded again as they change #}
-                    <div class="live-region" data-wizard-preview aria-live="polite">
+                {% if pinned %}
+                    <section class="form-section" aria-labelledby="board-form-preview">
+                        <h2 class="form-section-title" id="board-form-preview">On the board</h2>
                         <p class="form-hint">
-                            The preview needs JavaScript. The filters are checked when you save.
+                            {% if sprint.id %}
+                                {{ sprint.pins|length }} pinned. Pin, unpin and order them on the board.
+                            {% else %}
+                                After you save, the people who pin add issues and reviews on the board and order
+                                them by priority.
+                            {% endif %}
                         </p>
-                    </div>
-                </section>
+                    </section>
+                {% else %}
+                    <section class="form-section" aria-labelledby="board-form-preview">
+                        <h2 class="form-section-title" id="board-form-preview">On the board now</h2>
+                        {# What the filters find right now, loaded again as they change #}
+                        <div class="live-region" data-wizard-preview aria-live="polite">
+                            <p class="form-hint">
+                                The preview needs JavaScript. The filters are checked when you save.
+                            </p>
+                        </div>
+                    </section>
+                {% endif %}
                 <div class="form-layout-actions">
                     {{ form_widget(form.submit) }}
                     <a class="btn btn-default" href="{{ back }}">Cancel</a>

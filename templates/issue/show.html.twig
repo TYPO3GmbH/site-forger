@@ -61,6 +61,10 @@
                                 {{- icon('actions-duplicates') }} Possible duplicates <span class="detail-count">{{ duplicateCount }}</span>
                             </a>
                         {% endif %}
+                        {% include '_partials/pin_to_board.html.twig' with {
+                            'type': 'issue',
+                            'number': issue.id,
+                        } only %}
                         {{ refresh.issue(issue.id) }}
                     </div>
                 </header>
