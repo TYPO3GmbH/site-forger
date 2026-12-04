@@ -2,11 +2,6 @@
 // the switches, the menus, the person search, the avatar stack, the follow toggle, the calendar, the widget grid, the
 // charts and the tiles are components of the template bundle. What is here has no bundle component.
 
-// The element of a menu has no box: its <details> stands in the line
-forger-activity-menu {
-    display: contents;
-}
-
 // The elements render into themselves, see assets/ts/activity/light-element.ts
 forger-activity,
 forger-activity-filter,

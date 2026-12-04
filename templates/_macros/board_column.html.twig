@@ -1,0 +1,56 @@
+{#
+ # The title of a column of a board by its key, see BoardFocus: the state of an issue in lower case, see
+ # BoardColumnEnum, or the group of a change, see ReviewBoards::group().
+ #}
+{% macro title(key) -%}
+    {{- {
+        'blocked': 'Blocked',
+        'open': 'Open',
+        'wip': 'In progress',
+        'review': 'In review',
+        'done': 'Done',
+        'missesBoth': 'Unchecked',
+        'missesCodeReview': 'Needs code review',
+        'missesTesting': 'Needs testing',
+        'hasPlusOne': 'Has votes',
+        'mergeConflict': 'Merge conflict',
+    }[key] ?? key -}}
+{% endmacro %}
+
+{#
+ # The title of a column: a link that shows only this column, or the board again from it, see BoardFocus.
+ # Without a focus, as in the board of an interest, the title is text.
+ #}
+{% macro heading(key, focus) -%}
+    {% if focus %}
+        {% set only = focus.column == key %}
+        <a
+            href="{{ focus.toggle(key) }}"
+            title="{{ only ? 'Show the full board' : 'Show only this column' }}"
+            {{- only ? ' aria-current="true"' }}
+        >
+            {{- _self.title(key) -}}
+        </a>
+    {% else %}
+        {{- _self.title(key) -}}
+    {% endif %}
+{%- endmacro %}
+
+{#
+ # The button at the end of the head of a column: the focus to show only this column, the cross on the only column
+ # to show the full board again, see BoardFocus. Without a focus, nothing.
+ #}
+{% macro tool(key, focus) -%}
+    {% if focus %}
+        {% set only = focus.column == key %}
+        {% set label = only ? 'Show the full board' : 'Show only “' ~ _self.title(key) ~ '”' %}
+        <a
+            class="icon-tool"
+            href="{{ focus.toggle(key) }}"
+            title="{{ label }}"
+        >
+            {{- icon(only ? 'actions-close' : 'actions-focus') -}}
+            <span class="visually-hidden">{{ label }}</span>
+        </a>
+    {% endif %}
+{%- endmacro %}

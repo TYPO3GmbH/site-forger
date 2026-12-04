@@ -1,4 +1,5 @@
 import { html, nothing, type TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import { icon } from './definitions';
 
 /**
@@ -10,7 +11,7 @@ export interface MenuOptions {
      */
     label: TemplateResult | string;
     /**
-     * What the panel holds, for a screen reader.
+     * What the menu holds, for a screen reader.
      */
     name: string;
     title?: string;
@@ -27,7 +28,7 @@ export interface MenuOptions {
      */
     active?: boolean;
     /**
-     * The panel opens to the left of the button, for a menu at the right edge.
+     * The menu opens to the left of the button, for a menu at the right edge.
      */
     end?: boolean;
     /**
@@ -39,102 +40,74 @@ export interface MenuOptions {
      */
     small?: boolean;
     /**
-     * A size of the panel: "is-wide" or "is-fit".
+     * The choices have a check: the active ones show it.
      */
-    panel?: string;
+    check?: boolean;
     /**
-     * A selector of the part of the panel that takes the focus when the menu opens, like a search field.
+     * A size of the menu: "wide" for a search in it, "fit" for a daypicker.
+     */
+    size?: 'wide' | 'fit';
+    /**
+     * A selector of the part of the menu that takes the focus when the menu opens, like a search field.
      */
     focus?: string;
 }
 
 /**
- * A menu of the activity: a button with the choice made, and a panel that opens below it. All menus of the
- * filter and of the charts are this one, so they look and behave alike. It is a <details>: it opens without the
- * script. <forger-activity-menu> closes it on a click elsewhere, on "Escape" and after a click on a choice with
- * "data-menu-close". A choice without it leaves the menu open, to pick several. See ".details-menu" of the template
- * bundle.
+ * A menu of the activity: a button with the choice made, and a dropdown of the template bundle below it. All menus
+ * of the filter and of the charts are this one, so they look and behave alike. A click on a choice closes the menu.
+ * A choice with "data-dropdown-keep" leaves it open, to pick several.
+ *
+ * The classes go through classMap(): Bootstrap marks the open button and menu with "show", and a new label must
+ * not take that away.
  */
 export function menu(options: MenuOptions, content: TemplateResult): TemplateResult {
-    const button = options.segment
-        ? 'toggle-item'
-        : 'details-menu-button' + (options.small ? ' details-menu-button-sm' : '');
+    const segment = options.segment ?? false;
+    const button = {
+        'toggle-item': segment,
+        'dropdown-button': !segment,
+        'dropdown-toggle': !segment,
+        'dropdown-button-sm': !segment && (options.small ?? false),
+        'is-active': options.active ?? false,
+    };
+    const panel = {
+        'dropdown-menu': true,
+        'dropdown-menu-end': options.end ?? false,
+        'dropdown-menu-check': options.check ?? false,
+        'dropdown-menu-wide': options.size === 'wide',
+        'dropdown-menu-fit': options.size === 'fit',
+    };
 
     return html`
-        <forger-activity-menu>
-            <details
-                class="details-menu${options.end ? ' details-menu-end' : ''}"
-                @toggle=${(event: Event) => focusOnOpen(event, options.focus)}
+        <div class="dropdown" @shown.bs.dropdown=${(event: Event) => focusOnOpen(event, options.focus)}>
+            <button
+                type="button"
+                class=${classMap(button)}
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                title=${options.title ?? nothing}
             >
-                <summary class="${button}${options.active ? ' is-active' : ''}" title=${options.title ?? nothing}>
-                    ${options.avatar ?? (options.icon === undefined ? nothing : icon(options.icon))}
-                    <span>${options.label}</span>
-                    ${options.segment ? nothing : icon('actions-chevron-down')}
-                </summary>
-                <div
-                    class="details-menu-panel${options.panel === undefined ? '' : ` ${options.panel}`}"
-                    role="group"
-                    aria-label=${options.name}
-                >${content}</div>
-            </details>
-        </forger-activity-menu>
+                ${options.avatar ?? (options.icon === undefined ? nothing : icon(options.icon))}
+                <span>${options.label}</span>
+            </button>
+            <div class=${classMap(panel)} aria-label=${options.name}>${content}</div>
+        </div>
     `;
 }
 
 function focusOnOpen(event: Event, selector: string | undefined): void {
-    const details = event.currentTarget as HTMLDetailsElement;
-    if (selector !== undefined && details.open) {
-        details.querySelector<HTMLElement>(selector)?.focus();
+    if (selector !== undefined) {
+        (event.currentTarget as HTMLElement).querySelector<HTMLElement>(selector)?.focus();
     }
 }
 
 /**
- * Closes the menu a choice or a part of its panel is in, like after a form in it was sent.
+ * Closes the menu a part of it is in, like the daypicker after the second day: a click on its button closes it,
+ * as Bootstrap does.
  */
 export function closeMenu(inside: Element): void {
-    inside.closest('details.details-menu')?.removeAttribute('open');
-}
-
-/**
- * The behavior of a menu. It renders nothing: its content is the <details> of menu().
- */
-class ActivityMenu extends HTMLElement {
-    connectedCallback(): void {
-        document.addEventListener('click', this.onClick);
-        this.addEventListener('keydown', this.onKey);
-    }
-
-    disconnectedCallback(): void {
-        document.removeEventListener('click', this.onClick);
-        this.removeEventListener('keydown', this.onKey);
-    }
-
-    private get details(): HTMLDetailsElement | null {
-        return this.querySelector('details');
-    }
-
-    private onClick = (event: MouseEvent): void => {
-        // By the path of the click: a part that drew itself anew has the element clicked no longer
-        const path = event.composedPath();
-        const choice = path.some(target => target instanceof Element && target.hasAttribute('data-menu-close'));
-        if (!path.includes(this) || choice) {
-            this.details?.removeAttribute('open');
-        }
-    };
-
-    private onKey = (event: KeyboardEvent): void => {
-        const details = this.details;
-        if (event.key === 'Escape' && details?.open) {
-            details.removeAttribute('open');
-            details.querySelector('summary')?.focus();
-        }
-    };
-}
-
-customElements.define('forger-activity-menu', ActivityMenu);
-
-declare global {
-    interface HTMLElementTagNameMap {
-        'forger-activity-menu': ActivityMenu;
+    const button = inside.closest('.dropdown')?.querySelector<HTMLElement>('[data-bs-toggle="dropdown"]');
+    if (button?.classList.contains('show')) {
+        button.click();
     }
 }

@@ -3,6 +3,7 @@
  # each block in its place, see index.html.twig. SprintController::columns() renders the whole template, and
  # assets/ts/sprint/live-board.ts puts each part in place of the one with the same "data-board-part".
  # Expects: cards (list<BoardColumn>), progress
+ # Optional: focus (BoardFocus), the columns it shows; without it all, and their titles are no links
  #}
 {% block summary %}
     {% set done = (cards|filter(column => column.column.name == 'DONE')|first).count ?? 0 %}
@@ -32,24 +33,22 @@
 {% endblock %}
 
 {% block columns %}
-    {% set titles = {
-        'BLOCKED': 'Blocked',
-        'OPEN': 'Open',
-        'WIP': 'In progress',
-        'REVIEW': 'In review',
-        'DONE': 'Done',
-    } %}
-    {# A long column shows its first cards, the rest on a click #}
-    {% set shown = 12 %}
+    {% set focus = focus ?? null %}
+    {# A long column shows its first cards, the rest on a click. The only column shows all. #}
+    {% set shown = focus.column ?? null ? 10000 : 12 %}
     {% import '_macros/more.html.twig' as more %}
-    <div class="kanban mt-4" data-board-part="columns">
-        {% for boardColumn in cards %}
+    {% import '_macros/board_column.html.twig' as columnTitle %}
+    <div class="kanban mt-4{{ focus.column ?? null ? ' is-focused' }}" data-board-part="columns">
+        {% for boardColumn in cards|filter(
+            boardColumn => focus is null or focus.shows(boardColumn.column.name|lower, boardColumn.count)
+        ) %}
             {% set state = boardColumn.column.name|lower %}
             <section class="kanban-column" aria-labelledby="kanban-column-{{ state }}">
                 <h2 class="kanban-column-title" id="kanban-column-{{ state }}">
                     <span class="legend-swatch board-state-{{ state }}" aria-hidden="true"></span>
-                    {{ titles[boardColumn.column.name] }}
+                    {{ columnTitle.heading(state, focus) }}
                     <span class="kanban-column-count">{{ boardColumn.count }}</span>
+                    {{ columnTitle.tool(state, focus) }}
                 </h2>
                 {% if boardColumn.cards is empty %}
                     <p class="kanban-column-empty">Nothing here.</p>

@@ -54,6 +54,9 @@ final class OverviewBoardTemplateTest extends KernelTestCase
             $html,
         );
         self::assertMatchesRegularExpression('/Blocked.*Open.*Review.*Done/s', (string) strstr($html, 'card-legend'));
+        // Each figure leads to its column alone, an empty one nowhere
+        self::assertStringContainsString('href="/boards/core/sprint-42?view=issues&amp;focus=review"', $html);
+        self::assertStringNotContainsString('focus=blocked', $html);
     }
 
     public function testBoardWithoutIssues(): void
@@ -77,6 +80,7 @@ final class OverviewBoardTemplateTest extends KernelTestCase
         self::assertMatchesRegularExpression('/board-state-unchecked"\s+style="flex-grow: 3"/', $html);
         self::assertDoesNotMatchRegularExpression('/board-state-blocked"\s+style/', $html);
         self::assertStringNotContainsString('issues', $html);
+        self::assertStringContainsString('href="/boards/core/sprint-42?focus=missesTesting"', $html);
     }
 
     public function testABoardOfReviewsWithoutChangesSaysSo(): void

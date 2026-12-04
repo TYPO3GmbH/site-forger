@@ -3,7 +3,10 @@
  # the summary of the parts, the time of the last load, a switch of the views, the order of the cards and the tools.
  # Expects: title, parts (the template with the block "summary"), and what the summary expects
  # Optional: views, a list of {label, url, active}, shown with more than one;
- #           sort, {options (list of IssueSortEnum or ReviewSortEnum), current, action, view?}: the order of the cards;
+ #           menu, HTML of the first tools of the toolbar, like the button that pins, see _pinned_parts.html.twig;
+ #           columns, a list of {label, url, active, title}: which columns the board shows, see BoardFocus;
+ #           sort, {options (list of IssueSortEnum or ReviewSortEnum), current, action, view?, keep?}: the order of
+ #           the cards, keep has the other parameters of the address, like {focus: "open"};
  #           tools, a list of {url, title, icon, class?, confirm?}: links beside the button for the full screen;
  #           with confirm, {title, text, button, post, token}, the link asks in the dialog and sends a POST, see
  #           assets/ts/confirm/confirm-dialog.ts;
@@ -72,9 +75,26 @@
                     {% endfor %}
                 </nav>
             {% endif %}
+            {% if columns ?? [] %}
+                <nav class="toggle-group" aria-label="Which columns the board shows">
+                    {% for entry in columns %}
+                        <a
+                            href="{{ entry.url }}"
+                            class="toggle-item{{ entry.active ? ' is-active' }}"
+                            title="{{ entry.title }}"
+                            {{- entry.active ? ' aria-current="true"' }}
+                        >
+                            {{- entry.label -}}
+                        </a>
+                    {% endfor %}
+                </nav>
+            {% endif %}
             {% if sort is defined %}
                 <form action="{{ sort.action }}" method="get">
                     {% if sort.view ?? null %}<input type="hidden" name="view" value="{{ sort.view }}">{% endif %}
+                    {% for name, value in sort.keep ?? {} %}
+                        <input type="hidden" name="{{ name }}" value="{{ value }}">
+                    {% endfor %}
                     <label class="visually-hidden" for="sprint-board-sort">Order of the cards</label>
                     <select
                         id="sprint-board-sort"
@@ -93,6 +113,7 @@
                 </form>
             {% endif %}
             <div class="icon-toolbar">
+                {{ menu ?? '' }}
                 {# Shown by assets/ts/fullscreen/fullscreen.ts if the browser can #}
                 <button
                     type="button"

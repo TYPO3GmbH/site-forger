@@ -19,8 +19,8 @@
  # the view it sets, see SprintBoard::$firstView. A pinned board has the columns of a board of issues, each in the
  # order of priority of its pins, see _pinned_parts.html.twig: it has no order of its own to choose.
  # Expects: cards, boardInfo, category, categoryName, uuid, board (its identifier), restricted,
- #          members (how many), type (BoardTypeEnum), shows ("issues", "changes" or "pins"), sort and sortOptions
- #          but on a pinned board, for issues progress, for pins mayPin
+ #          members (how many), type (BoardTypeEnum), shows ("issues", "changes" or "pins"), focus (BoardFocus),
+ #          sort and sortOptions but on a pinned board, for issues progress, for pins mayPin
  #}
 {% block body %}
     {% set issueBoard = type.value == 'issues' %}
@@ -39,6 +39,29 @@
         'pinned': 'Its issues and changes stay in Forge and Gerrit',
     }[type.value] %}
     {% set here = {'category': category, 'board': board} %}
+    {# Which columns it shows, see BoardFocus. A view of other columns keeps only "Hide empty". #}
+    {% import '_macros/board_column.html.twig' as columnTitle %}
+    {% set focused = focus.parameters %}
+    {% set hideEmpty = focus.hideEmpty ? {'empty': 'hide'} : {} %}
+    {% set columns = [
+        {
+            'label': 'Full board',
+            'url': focus.full,
+            'active': focus.isFull,
+            'title': 'Show all columns',
+        },
+        {
+            'label': 'Hide empty',
+            'url': focus.withoutEmpty,
+            'active': focus.hideEmpty and focus.column is null,
+            'title': 'Hide the columns without cards',
+        },
+    ]|merge(focus.column is null ? [] : [{
+        'label': columnTitle.title(focus.column),
+        'url': focus.toggle(focus.column),
+        'active': true,
+        'title': 'Only this column. Show the full board.',
+    }]) %}
     {% set manage = is_granted('ROLE_FORGER_MANAGEMENT') ? [
         {'url': path('sprint_edit', {'uuid': uuid}), 'title': 'Edit the board', 'icon': 'actions-open'},
         {
@@ -60,8 +83,12 @@
     <div
         class="kanban-page pt-0"
         id="sprint-board-page"
-        data-board-refresh="{{ path('sprint_columns', here|merge({'view': view, 'sort': sort.value ?? null})) }}"
+        data-board-refresh="{{ path(
+            'sprint_columns',
+            here|merge({'view': view, 'sort': sort.value ?? null})|merge(focused),
+        ) }}"
     >
+        {% set pinMenu %}{% if pinned %}{{ block('add', parts) }}{% endif %}{% endset %}
         {% include 'sprint/_board_header.html.twig' with {
             'title': boardInfo,
             'rename': is_granted('ROLE_FORGER_MANAGEMENT') ? {
@@ -74,15 +101,30 @@
                 ? path('sprint_edit', {'uuid': uuid}) ~ '#access'
                 : null,
             'views': issueBoard ? [
-                {'label': 'Issues', 'url': path('sprint', here|merge({'view': 'issues'})), 'active': issues},
-                {'label': 'Reviews', 'url': path('sprint', here|merge({'view': 'reviews'})), 'active': not issues},
+                {
+                    'label': 'Issues',
+                    'url': path('sprint', here|merge({'view': 'issues'})|merge(hideEmpty)),
+                    'active': issues,
+                },
+                {
+                    'label': 'Reviews',
+                    'url': path('sprint', here|merge({'view': 'reviews'})|merge(hideEmpty)),
+                    'active': not issues,
+                },
             ] : [],
             'tools': manage,
+            'columns': columns,
+            'menu': pinMenu,
         }|merge(pinned ? {} : {
-            'sort': {'options': sortOptions, 'current': sort, 'action': path('sprint', here), 'view': view},
+            'sort': {
+                'options': sortOptions,
+                'current': sort,
+                'action': path('sprint', here),
+                'view': view,
+                'keep': focused,
+            },
         }) %}
         {% if issues or pinned %}{{ block('progress', parts) }}{% endif %}
-        {% if pinned %}{{ block('add', parts) }}{% endif %}
         {{ block('columns', parts) }}
     </div>
 {% endblock %}

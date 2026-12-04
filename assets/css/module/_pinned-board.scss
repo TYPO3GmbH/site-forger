@@ -1,20 +1,9 @@
-// A pinned board, see templates/sprint/_pinned_parts.html.twig: the form that pins, and the menu in the corner of
+// A pinned board, see templates/sprint/_pinned_parts.html.twig: the dialog that pins, and the menu in the corner of
 // each card of its columns. The columns, the cards and how they move are the kanban of the template bundle.
 
-.pin-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    max-width: 60rem;
-    margin-top: 1rem;
-
-    .form-select {
-        flex: 0 0 8rem;
-    }
-
-    .form-control {
-        flex: 1 1 16rem;
-    }
+// The dialog that pins, the search dialog of the template bundle: its icon fades while it searches
+.pin-form.is-loading .search-dialog-icon {
+    opacity: 0.4;
 }
 
 // The head of a card that moves leaves room for its menu
@@ -36,7 +25,7 @@
 
     .kanban-card:hover &,
     .kanban-card:focus-within &,
-    &[open] {
+    &:has(> .show) {
         opacity: 1;
     }
 

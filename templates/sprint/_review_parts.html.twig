@@ -3,6 +3,7 @@
  # block in its place, see index.html.twig. SprintController::columns() renders the whole template, and
  # assets/ts/sprint/live-board.ts puts each part in place of the one with the same "data-board-part".
  # Expects: cards (the changes by group, see ReviewBoards::cards())
+ # Optional: focus (BoardFocus), the columns it shows; without it all, and their titles are no links
  #}
 {% block summary %}
     {% set total = cards|reduce((sum, group) => sum + group|length, 0) %}
@@ -13,25 +14,22 @@
 {% endblock %}
 
 {% block columns %}
-    {% set titles = {
-        'missesBoth': 'Unchecked',
-        'missesCodeReview': 'Needs code review',
-        'missesTesting': 'Needs testing',
-        'hasPlusOne': 'Has votes',
-        'mergeConflict': 'Merge conflict',
-        'blocked': 'Blocked',
-    } %}
-    {# A long column shows its first cards, the rest on a click #}
-    {% set shown = 12 %}
+    {% set focus = focus ?? null %}
+    {# A long column shows its first cards, the rest on a click. The only column shows all. #}
+    {% set shown = focus.column ?? null ? 10000 : 12 %}
     {% import '_macros/more.html.twig' as more %}
     {% import '_macros/board_state.html.twig' as boardState %}
-    <div class="kanban mt-4" data-board-part="columns">
-        {% for group, changes in cards %}
+    {% import '_macros/board_column.html.twig' as columnTitle %}
+    <div class="kanban mt-4{{ focus.column ?? null ? ' is-focused' }}" data-board-part="columns">
+        {% for group, changes in cards|filter(
+            (changes, group) => focus is null or focus.shows(group, changes|length)
+        ) %}
             <section class="kanban-column" aria-labelledby="review-board-column-{{ group }}">
                 <h2 class="kanban-column-title" id="review-board-column-{{ group }}">
                     <span class="legend-swatch board-state-{{ boardState.review(group) }}" aria-hidden="true"></span>
-                    {{ titles[group] ?? group }}
+                    {{ columnTitle.heading(group, focus) }}
                     <span class="kanban-column-count">{{ changes|length }}</span>
+                    {{ columnTitle.tool(group, focus) }}
                 </h2>
                 {% if changes is empty %}
                     <p class="kanban-column-empty">Nothing here.</p>
