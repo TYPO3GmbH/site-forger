@@ -858,7 +858,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringNotContainsString('Test this change', $render(['reviewstatus' => 'MERGED'] + self::CHANGE));
     }
 
-    public function testAChangeLeadsToItsReviewAndItsFilesInGerrit(): void
+    public function testAChangeLeadsToItsFilesInGerrit(): void
     {
         $render = fn (array $change): string => $this->twig->load('change/show.html.twig')->renderBlock(
             'body',
@@ -867,13 +867,10 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $patchSet = 'https://review.typo3.org/c/Packages/TYPO3.CMS/+/81234/3';
 
         $html = $render(self::CHANGE + ['files' => ['typo3/sysext/core/Classes/Cache/CacheManager.php']]);
-        self::assertStringContainsString('href="' . $patchSet . '//COMMIT_MSG"', $html);
-        self::assertStringContainsString('Review in Gerrit', $html);
         self::assertStringContainsString(
             'href="' . $patchSet . '/typo3/sysext/core/Classes/Cache/CacheManager.php"',
             $html,
         );
-        self::assertStringNotContainsString('Review in Gerrit', $render(['reviewstatus' => 'MERGED'] + self::CHANGE));
     }
 
     public function testTheFilesOfAChangeAreSortedAsATree(): void
