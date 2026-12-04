@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Tests\Security;
 
 use App\Entity\SprintBoard;
+use App\Enum\BoardTypeEnum;
 use App\Security\SprintBoardVoter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,46 @@ final class SprintBoardVoterTest extends TestCase
         $token = null === $user ? new NullToken() : new UsernamePasswordToken(new InMemoryUser($user, null), 'main');
 
         self::assertSame($expected, $this->vote($decisions, $token, $board, SprintBoardVoter::VIEW));
+    }
+
+    /**
+     * @return iterable<string, array{BoardTypeEnum, ?string, bool, int}>
+     */
+    public static function pinners(): iterable
+    {
+        $pinned = BoardTypeEnum::PINNED;
+        yield 'without a login' => [$pinned, null, false, VoterInterface::ACCESS_DENIED];
+        yield 'logged in, not named' => [$pinned, 'someone', false, VoterInterface::ACCESS_DENIED];
+        yield 'named to pin' => [$pinned, 'Just2B', false, VoterInterface::ACCESS_GRANTED];
+        yield 'a manager' => [$pinned, 'manager', true, VoterInterface::ACCESS_GRANTED];
+        yield 'a board of issues' => [BoardTypeEnum::ISSUES, 'manager', true, VoterInterface::ACCESS_DENIED];
+    }
+
+    #[DataProvider('pinners')]
+    public function testWhoPinsToTheBoard(BoardTypeEnum $type, ?string $user, bool $manager, int $expected): void
+    {
+        $board = (new SprintBoard())->setType($type);
+        $board->setPinners(['just2b'], new \DateTimeImmutable());
+        $decisions = $this->createStub(AccessDecisionManagerInterface::class);
+        $decisions->method('decide')->willReturn($manager);
+        $token = null === $user ? new NullToken() : new UsernamePasswordToken(new InMemoryUser($user, null), 'main');
+
+        self::assertSame($expected, $this->vote($decisions, $token, $board, SprintBoardVoter::PIN));
+    }
+
+    public function testThePeopleWhoPinSeeARestrictedBoard(): void
+    {
+        $board = (new SprintBoard())->setType(BoardTypeEnum::PINNED)->setRestricted(true);
+        $board->setPinners(['just2b'], new \DateTimeImmutable());
+        $decisions = $this->createStub(AccessDecisionManagerInterface::class);
+        $decisions->method('decide')->willReturn(false);
+        $token = new UsernamePasswordToken(new InMemoryUser('just2b', null), 'main');
+
+        self::assertSame(
+            VoterInterface::ACCESS_GRANTED,
+            $this->vote($decisions, $token, $board, SprintBoardVoter::VIEW),
+        );
+        self::assertSame(['just2b'], $board->getViewers());
     }
 
     public function testItVotesOnlyOnTheViewOfABoard(): void

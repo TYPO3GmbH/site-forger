@@ -20,12 +20,15 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Who sees a sprint board: everybody a public one, a restricted one only the people it is shared with, the
  * managers and the admins. Pages that ask answer 404 to the others, so a restricted board does not show it exists.
+ * Who pins to a pinned board and orders its pins: the people it names for that, the managers and the admins. The
+ * people who pin also see the board when it is restricted.
  *
  * @extends Voter<string, SprintBoard>
  */
 final class SprintBoardVoter extends Voter
 {
     public const string VIEW = 'SPRINT_BOARD_VIEW';
+    public const string PIN = 'SPRINT_BOARD_PIN';
     public const string MANAGER = 'ROLE_FORGER_MANAGEMENT';
 
     public function __construct(
@@ -35,7 +38,7 @@ final class SprintBoardVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::VIEW === $attribute && $subject instanceof SprintBoard;
+        return in_array($attribute, [self::VIEW, self::PIN], true) && $subject instanceof SprintBoard;
     }
 
     protected function voteOnAttribute(
@@ -44,11 +47,17 @@ final class SprintBoardVoter extends Voter
         TokenInterface $token,
         ?Vote $vote = null,
     ): bool {
+        $username = $token->getUser()?->getUserIdentifier();
+        if (self::PIN === $attribute) {
+            return $subject->isPinned() && (
+                $this->decisions->decide($token, [self::MANAGER])
+                || (null !== $username && $subject->hasPinner($username))
+            );
+        }
         if (!$subject->isRestricted() || $this->decisions->decide($token, [self::MANAGER])) {
             return true;
         }
-        $user = $token->getUser();
 
-        return null !== $user && $subject->hasMember($user->getUserIdentifier());
+        return null !== $username && ($subject->hasMember($username) || $subject->hasPinner($username));
     }
 }

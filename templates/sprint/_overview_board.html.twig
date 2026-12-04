@@ -2,9 +2,10 @@
  # A sprint board on the overview, as a card that leads to it: its name and how far it has got, as a bar and as
  # figures. A board of issues shows how much is done and its issues by state, in the order and the colors of the
  # columns of the board, see _board_parts.html.twig. A board of reviews shows its open changes by the votes they
- # still need, see _review_parts.html.twig.
+ # still need, see _review_parts.html.twig. A pinned board shows how many issues and reviews it has pinned.
  # Expects: board (SprintBoard), count (BoardCount, null for a board of reviews or if the query of the board cannot
  #          be read), changes (change count by group, see ReviewBoards::counts(), null for a board of issues)
+ # Optional: pins ({issues, changes}, see PinnedBoards::counts(), null for a board that is not pinned)
  #}
 {% import '_macros/board_state.html.twig' as boardState %}
 {% set states = {'blocked': 'Blocked', 'open': 'Open', 'review': 'Review', 'closed': 'Done'} %}
@@ -17,6 +18,7 @@
         <span class="board-card-name">
             {# A board of reviews says so: its figures are changes, not issues #}
             {% if changes is not null %}{{ icon('actions-code-pull-request') }} {% endif %}
+            {% if pins ?? null %}{{ icon('actions-bookmark') }} {% endif %}
             {{- board.name -}}
 
         </span>
@@ -24,7 +26,18 @@
             <span class="board-card-percent">{{ count.percentage }}%</span>
         {% endif %}
     </span>
-    {% if changes is not null %}
+    {% if pins ?? null %}
+        {% set parts = [] %}
+        {% if pins.issues > 0 %}
+            {% set parts = parts|merge([pins.issues ~ (pins.issues == 1 ? ' issue' : ' issues')]) %}
+        {% endif %}
+        {% if pins.changes > 0 %}
+            {% set parts = parts|merge([pins.changes ~ (pins.changes == 1 ? ' review' : ' reviews')]) %}
+        {% endif %}
+        <span class="board-card-note">
+            {{- parts is empty ? 'Nothing pinned yet.' : parts|join(' and ') ~ ' pinned' -}}
+        </span>
+    {% elseif changes is not null %}
         {% set groups = {
             'missesBoth': 'Unchecked',
             'missesCodeReview': 'Code review',
@@ -87,7 +100,7 @@
         </span>
     {% endif %}
     {% if board.restricted %}
-        {% set members = board.members|length %}
+        {% set members = board.viewers|length %}
         <span class="notice notice-warning is-compact">
             <span class="notice-icon" aria-hidden="true">{{ icon('actions-lock') }}</span>
             <span class="notice-body">

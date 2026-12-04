@@ -13,6 +13,7 @@ namespace App\Sprint;
 
 use App\Entity\SprintBoard;
 use App\Entity\SprintBoardCategory;
+use App\Enum\BoardTypeEnum;
 use App\Repository\SprintBoardCategoryRepository;
 use App\Repository\SprintBoardRepository;
 use App\Security\SprintBoardVoter;
@@ -21,7 +22,8 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 /**
  * The categories and boards the user sees, for the sprint overview. A restricted board only for the
  * people it is shared with, see SprintBoardVoter. A category only with a board the user sees; managers see every
- * category, also an empty one, to add boards to it.
+ * category, also an empty one, to add boards to it. The pinned boards the user may pin to, for the pages of the
+ * issues and the changes.
  */
 final readonly class VisibleBoards
 {
@@ -50,5 +52,22 @@ final readonly class VisibleBoards
         }
 
         return $visible;
+    }
+
+    /**
+     * The pinned boards the user may pin to, see SprintBoardVoter::PIN. None without a login.
+     *
+     * @return list<SprintBoard> by name
+     */
+    public function pinnable(): array
+    {
+        if (!$this->authorization->isGranted('ROLE_USER')) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->boards->findBy(['type' => BoardTypeEnum::PINNED], ['name' => 'ASC']),
+            fn (SprintBoard $board): bool => $this->authorization->isGranted(SprintBoardVoter::PIN, $board),
+        ));
     }
 }

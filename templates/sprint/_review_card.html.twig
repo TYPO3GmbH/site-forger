@@ -3,10 +3,21 @@
  # long it lies still and its votes, and its owner with the last update. A change for a branch other than main is a
  # backport and says so.
  # Expects: change (App\Document\Change)
+ # Optional: tag, the element of the card ("article", or "li" in a list), and moveUrl, the address that moves it on
+ #           a board whose cards move, see kanban-move.js of the template bundle. The block "tools" adds to the card.
  #}
 {% import '_macros/status.html.twig' as status %}
 {% import '_macros/user.html.twig' as user %}
-<article class="kanban-card">
+{% set tag = tag ?? 'article' %}
+<{{ tag }} class="kanban-card"
+    {%- if moveUrl ?? null %}
+        data-kanban-move-url="{{ moveUrl }}"
+        draggable="true"
+        tabindex="0"
+        aria-roledescription="movable card"
+        aria-keyshortcuts="Space"
+    {%- endif %}
+>
     <p class="kanban-card-head">
         {{ status.reviewTags(change) }}
         <span class="kanban-card-id">{{ change.id }}</span>
@@ -28,4 +39,5 @@
             {{- relativetime(to_datetime(change.updatedOn)) -}}
         </time>
     </p>
-</article>
+    {% block tools %}{% endblock %}
+</{{ tag }}>

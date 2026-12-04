@@ -11,8 +11,10 @@ declare(strict_types=1);
 
 namespace App\Sprint;
 
+use App\Document\Change;
 use App\Document\Issue;
 use App\Enum\IssueStatusEnum;
+use App\Enum\ReviewStatusEnum;
 
 /**
  * The columns of a sprint board, in their order.
@@ -54,5 +56,21 @@ enum BoardColumnEnum
     public static function ofIssue(Issue $issue): self
     {
         return self::ofStatus(IssueStatusEnum::tryFrom((int) ($issue->status['id'] ?? 0)));
+    }
+
+    /**
+     * The column of a change on a pinned board: done once merged or abandoned, in progress while its owner marks it
+     * as work in progress, blocked with a vote against it or a merge conflict, else in review.
+     */
+    public static function ofChange(Change $change): self
+    {
+        $group = ReviewBoards::group($change);
+
+        return match (true) {
+            ReviewStatusEnum::NEW !== $change->state()->status() => self::DONE,
+            $change->workInProgress => self::WIP,
+            'blocked' === $group, 'mergeConflict' === $group => self::BLOCKED,
+            default => self::REVIEW,
+        };
     }
 }

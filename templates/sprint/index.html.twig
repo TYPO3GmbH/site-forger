@@ -16,17 +16,28 @@
  # _overview_board.html.twig. A board of reviews has the columns of the votes its changes still need, see
  # ReviewBoards::cards(). A board of issues also has the view "Reviews": the open changes that name its issues, in
  # the columns of a board of reviews, like the board of an interest, see my/interest_board.html.twig. It opens with
- # the view it sets, see SprintBoard::$firstView.
+ # the view it sets, see SprintBoard::$firstView. A pinned board has the columns of a board of issues, each in the
+ # order of priority of its pins, see _pinned_parts.html.twig: it has no order of its own to choose.
  # Expects: cards, boardInfo, category, categoryName, uuid, board (its identifier), restricted,
- #          members (how many), type (BoardTypeEnum), shows ("issues" or "changes"), sort and sortOptions,
- #          for issues progress
+ #          members (how many), type (BoardTypeEnum), shows ("issues", "changes" or "pins"), sort and sortOptions
+ #          but on a pinned board, for issues progress, for pins mayPin
  #}
 {% block body %}
     {% set issueBoard = type.value == 'issues' %}
     {% set issues = shows == 'issues' %}
     {# Named in every address of a board of issues: it may open with either view #}
     {% set view = issueBoard ? (issues ? 'issues' : 'reviews') : null %}
-    {% set parts = issues ? 'sprint/_board_parts.html.twig' : 'sprint/_review_parts.html.twig' %}
+    {% set pinned = shows == 'pins' %}
+    {% set parts = {
+        'issues': 'sprint/_board_parts.html.twig',
+        'changes': 'sprint/_review_parts.html.twig',
+        'pins': 'sprint/_pinned_parts.html.twig',
+    }[shows] %}
+    {% set kept = {
+        'issues': 'Its issues stay in Forge',
+        'reviews': 'Its changes stay in Gerrit',
+        'pinned': 'Its issues and changes stay in Forge and Gerrit',
+    }[type.value] %}
     {% set here = {'category': category, 'board': board} %}
     {% set manage = is_granted('ROLE_FORGER_MANAGEMENT') ? [
         {'url': path('sprint_edit', {'uuid': uuid}), 'title': 'Edit the board', 'icon': 'actions-open'},
@@ -37,8 +48,7 @@
             'class': 'is-danger',
             'confirm': {
                 'title': 'Delete the board ' ~ boardInfo ~ '?',
-                'text': (issueBoard ? 'Its issues stay in Forge' : 'Its changes stay in Gerrit')
-                    ~ ', only the board goes. This cannot be undone.',
+                'text': kept ~ ', only the board goes. This cannot be undone.',
                 'button': 'Delete the board',
                 'post': path('sprint_delete', {'uuid': uuid}),
                 'token': csrf_token(constant('App\\Controller\\SprintController::DELETE_TOKEN_ID')),
@@ -50,7 +60,7 @@
     <div
         class="kanban-page pt-0"
         id="sprint-board-page"
-        data-board-refresh="{{ path('sprint_columns', here|merge({'view': view, 'sort': sort.value})) }}"
+        data-board-refresh="{{ path('sprint_columns', here|merge({'view': view, 'sort': sort.value ?? null})) }}"
     >
         {% include 'sprint/_board_header.html.twig' with {
             'title': boardInfo,
@@ -67,10 +77,12 @@
                 {'label': 'Issues', 'url': path('sprint', here|merge({'view': 'issues'})), 'active': issues},
                 {'label': 'Reviews', 'url': path('sprint', here|merge({'view': 'reviews'})), 'active': not issues},
             ] : [],
-            'sort': {'options': sortOptions, 'current': sort, 'action': path('sprint', here), 'view': view},
             'tools': manage,
-        } %}
-        {% if issues %}{{ block('progress', parts) }}{% endif %}
+        }|merge(pinned ? {} : {
+            'sort': {'options': sortOptions, 'current': sort, 'action': path('sprint', here), 'view': view},
+        }) %}
+        {% if issues or pinned %}{{ block('progress', parts) }}{% endif %}
+        {% if pinned %}{{ block('add', parts) }}{% endif %}
         {{ block('columns', parts) }}
     </div>
 {% endblock %}

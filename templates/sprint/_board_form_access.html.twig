@@ -2,7 +2,9 @@
  # Who sees a sprint board, in its form, see BoardAccessFields: everybody, or only the people it is shared with. The
  # people are a list with their names; the search of people of My Work adds them and "×" removes them, see
  # assets/ts/sprint/board-members.ts. Both save with the board. Without JavaScript the field of the usernames shows.
+ # A pinned board also names the people who pin to it, in a list of the same kind. They see it, too.
  # Expects: form (the form of the board), members (list of {key, person}, see BoardMembers::shown()), searchUrl
+ # Optional: pinners (list of {key, person}) with the field form.pinners
  #}
 {% import '_macros/user.html.twig' as user %}
 <section class="form-section reveal-group" id="access" aria-labelledby="board-form-access">
@@ -69,8 +71,6 @@
                 {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
             </button>
         </template>
-        {# The icons of the search of people, see assets/ts/activity/definitions.ts #}
-        {% include 'stream/_definitions.html.twig' %}
         <forger-person-search
             search-url="{{ searchUrl }}"
             label="Add a person"
@@ -81,4 +81,58 @@
         <p class="person-picked-hint">They see the board after they log in. They cannot change it.</p>
     </div>
     {% do form.members.setRendered() %}
+
+    {% if form.pinners is defined %}
+        {{ _self.picker(
+            form.pinners,
+            pinners ?? [],
+            searchUrl,
+            'Who pins',
+            'Nobody yet. Only the managers and the admins pin to the board.',
+            'They pin issues and reviews after they log in, unpin them and order them by priority. They also see a'
+                ~ ' restricted board. They cannot change the board itself.',
+        ) }}
+    {% endif %}
+    {# The icons of the search of people, see assets/ts/activity/definitions.ts #}
+    {% include 'stream/_definitions.html.twig' %}
 </section>
+
+{# A list of people with the search that adds one, see board-members.ts #}
+{% macro picker(field, people, searchUrl, title, empty, hint) %}
+    {% import '_macros/user.html.twig' as user %}
+    <div class="person-picker mt-4" data-board-members>
+        <label class="person-picked-title" for="{{ field.vars.id }}">{{ title }}</label>
+        {{ form_errors(field) }}
+        <ul class="person-picked" data-board-members-list>
+            {% for member in people %}
+                <li class="person-picked-item" data-key="{{ member.key }}">
+                    {% if member.person %}
+                        {{ user.inline(member.person, 24) }}
+                    {% else %}
+                        <span class="user">{{ member.key }}</span>
+                    {% endif %}
+                    <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
+                        {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="person-picked-empty" data-board-members-empty{{ people is not empty ? ' hidden' }}>{{ empty }}</p>
+        {{ form_widget(field, {'attr': {'class': 'form-control', 'data-board-members-value': ''}}) }}
+        {{ form_help(field) }}
+        <template data-board-members-remove-template>
+            <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
+                {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
+            </button>
+        </template>
+        <forger-person-search
+            search-url="{{ searchUrl }}"
+            label="Add a person"
+            placeholder="Add a person by name or username"
+            hidden
+            data-board-members-search
+        ></forger-person-search>
+        <p class="person-picked-hint">{{ hint }}</p>
+    </div>
+    {% do field.setRendered() %}
+{% endmacro %}

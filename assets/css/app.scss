@@ -4,6 +4,7 @@
 @use "module/rst-helper";
 @use "module/api-doc";
 @use "module/stream";
+@use "module/pinned-board";
 
 // Always the room for the scrollbar: pages shorter than the window, like a tab of the search with few results,
 // do not move sideways against the longer ones

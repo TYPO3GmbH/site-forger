@@ -24,6 +24,7 @@ use App\Security\SprintBoardVoter;
 use App\Sprint\BoardCount;
 use App\Sprint\BoardFilter;
 use App\Sprint\BoardMembers;
+use App\Sprint\PinnedBoards;
 use App\Sprint\ReviewBoardFilter;
 use App\Sprint\ReviewBoards;
 use App\Sprint\SprintBoards;
@@ -62,6 +63,8 @@ class SprintController extends AbstractController
 
     private const string CHANGES = 'changes';
 
+    private const string PINS = 'pins';
+
     public function __construct(
         private readonly SprintBoards $sprintBoards,
         private readonly ReviewBoards $reviewBoards,
@@ -70,6 +73,7 @@ class SprintController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly VisibleBoards $visibleBoards,
         private readonly BoardMembers $boardMembers,
+        private readonly PinnedBoards $pinnedBoards,
     ) {
     }
 
@@ -92,20 +96,29 @@ class SprintController extends AbstractController
     }
 
     /**
-     * How far a board has got, for its card on the overview: its issues by state, or its changes by the votes they
-     * still need. No count for issues if the query of the board cannot be read.
+     * How far a board has got, for its card on the overview: its issues by state, its changes by the votes they
+     * still need, or how many issues and changes it has pinned. No count for issues if the query of the board cannot
+     * be read.
      *
-     * @return array{count: BoardCount|null, changes: array<string, int>|null}
+     * @return array{
+     *     count: BoardCount|null,
+     *     changes: array<string, int>|null,
+     *     pins: array{issues: int, changes: int}|null,
+     * }
      */
     private function countsOf(SprintBoard $board): array
     {
+        $none = ['count' => null, 'changes' => null, 'pins' => null];
+        if ($board->isPinned()) {
+            return ['pins' => PinnedBoards::counts($board)] + $none;
+        }
         if (BoardTypeEnum::REVIEWS === $board->getType()) {
-            return ['count' => null, 'changes' => $this->reviewBoards->counts($board->getReviewFilter())];
+            return ['changes' => $this->reviewBoards->counts($board->getReviewFilter())] + $none;
         }
         try {
-            return ['count' => $this->sprintBoards->counts((string) $board->getQuery()), 'changes' => null];
+            return ['count' => $this->sprintBoards->counts((string) $board->getQuery())] + $none;
         } catch (ParseException) {
-            return ['count' => null, 'changes' => null];
+            return $none;
         }
     }
 
@@ -166,8 +179,8 @@ class SprintController extends AbstractController
             return $this->redirectToRoute('sprint_create');
         }
 
-        $reviews = BoardTypeEnum::REVIEWS === $sprint->getType();
-        if ($reviews || null !== BoardFilter::fromYaml($sprint->getQuery())) {
+        $filtersOwnQuery = $sprint->isPinned() || BoardTypeEnum::REVIEWS === $sprint->getType();
+        if ($filtersOwnQuery || null !== BoardFilter::fromYaml($sprint->getQuery())) {
             return $this->handleBoardForm($request, $sprint);
         }
         // A query written by hand opens with the filters it comes closest to, saving replaces it
@@ -234,7 +247,7 @@ class SprintController extends AbstractController
         $form->handleRequest($request);
 
         $category = $form->isSubmitted() && $form->isValid() ? $sprint->getCategory() : null;
-        if (null !== $category && $this->takeMembers($form, $sprint)) {
+        if (null !== $category && $this->takeMembers($form, $sprint) && $this->takePinners($form, $sprint)) {
             // The address of the board follows its name
             $sprint->setIdentifier(
                 $this->sprintBoardRepository->identifierFor((string) $sprint->getName(), $sprint->getId()),
@@ -253,6 +266,10 @@ class SprintController extends AbstractController
         // The people of the field "People" with their names and avatars, see _board_form_access.html.twig
         $access = [
             'members' => $this->boardMembers->shown((string) $form->get(BoardAccessFields::MEMBERS)->getData()),
+            // The people who pin to a pinned board, shown like the people it is shared with
+            'pinners' => $form->has(BoardAccessFields::PINNERS)
+                ? $this->boardMembers->shown((string) $form->get(BoardAccessFields::PINNERS)->getData())
+                : [],
             'searchUrl' => $this->generateUrl('activity_people'),
             // The owners a board of reviews filters for, shown like the people
             'owners' => $form->has('reviewFilter')
@@ -287,6 +304,32 @@ class SprintController extends AbstractController
             return false;
         }
         $sprint->setMembers($members['usernames'], new \DateTimeImmutable());
+
+        return true;
+    }
+
+    /**
+     * Lets the people of the field "People who pin" pin to a pinned board, false with an error at the field if one
+     * of them has no TYPO3 account Forger knows: the board is not saved then. Other boards have no such field.
+     *
+     * @param FormInterface<SprintBoard> $form
+     */
+    private function takePinners(FormInterface $form, SprintBoard $sprint): bool
+    {
+        if (!$form->has(BoardAccessFields::PINNERS)) {
+            return true;
+        }
+        $field = $form->get(BoardAccessFields::PINNERS);
+        $pinners = $this->boardMembers->resolve((string) $field->getData());
+        if ([] !== $pinners['unknown']) {
+            $field->addError(new FormError(sprintf(
+                'Forger does not know the TYPO3 account of %s.',
+                implode(', ', $pinners['unknown']),
+            )));
+
+            return false;
+        }
+        $sprint->setPinners($pinners['usernames'], new \DateTimeImmutable());
 
         return true;
     }
@@ -421,7 +464,7 @@ class SprintController extends AbstractController
             'uuid' => $board->getUuid(),
             'board' => (string) $board->getIdentifier(),
             'restricted' => $board->isRestricted(),
-            'members' => $board->getMembers()->count(),
+            'members' => count($board->getViewers()),
         ]);
     }
 
@@ -443,9 +486,11 @@ class SprintController extends AbstractController
             return new Response('Board not found', Response::HTTP_NOT_FOUND);
         }
         $parts = $this->boardParts($board, $request);
-        $template = self::CHANGES === $parts['shows']
-            ? 'sprint/_review_parts.html.twig'
-            : 'sprint/_board_parts.html.twig';
+        $template = match ($parts['shows']) {
+            self::CHANGES => 'sprint/_review_parts.html.twig',
+            self::PINS => 'sprint/_pinned_parts.html.twig',
+            default => 'sprint/_board_parts.html.twig',
+        };
 
         return $this->render($template, $parts);
     }
@@ -453,12 +498,23 @@ class SprintController extends AbstractController
     /**
      * What the parts of a board show, in the order of "sort" or of the board: its issues, or its changes on a board
      * of reviews. A board of issues also has the view of its reviews: the open changes that name one of its issues,
-     * in the columns of a board of reviews. It opens with the view it sets, or with the one of "view".
+     * in the columns of a board of reviews. It opens with the view it sets, or with the one of "view". A pinned board
+     * shows its pins in the columns of their state, each in the order of priority, and the tools to change them to
+     * the people who pin.
      *
      * @return array<string, mixed>
      */
     private function boardParts(SprintBoard $board, Request $request): array
     {
+        if ($board->isPinned()) {
+            return [
+                'type' => BoardTypeEnum::PINNED,
+                'shows' => self::PINS,
+                'cards' => $this->pinnedBoards->columns($board),
+                'mayPin' => $this->isGranted(SprintBoardVoter::PIN, $board),
+                'uuid' => $board->getUuid(),
+            ];
+        }
         $sort = $request->query->getString('sort');
         $type = $board->getType();
         // A board of issues opens with the view it sets, "view" asks for the other one

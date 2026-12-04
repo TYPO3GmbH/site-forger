@@ -27,7 +27,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * Creates and edits a sprint board by picking filters instead of writing its query: the filters of issues or of
- * reviews, by the type of the board, see BoardTypeEnum.
+ * reviews, by the type of the board, see BoardTypeEnum. A pinned board has no filters: it names the people who pin
+ * to it instead.
  *
  * @extends AbstractType<SprintBoard>
  */
@@ -55,7 +56,10 @@ class SprintBoardWizard extends AbstractType
             ]);
         // The type of the board is set before its form: it decides what the board filters and how it sorts
         $board = $options['data'] ?? null;
-        if ($board instanceof SprintBoard && BoardTypeEnum::REVIEWS === $board->getType()) {
+        $type = $board instanceof SprintBoard ? $board->getType() : BoardTypeEnum::ISSUES;
+        if (BoardTypeEnum::PINNED === $type) {
+            BoardAccessFields::addPinners($builder);
+        } elseif (BoardTypeEnum::REVIEWS === $type) {
             $builder
                 ->add('reviewFilter', ReviewBoardFilterType::class)
                 ->add('reviewSort', EnumType::class, [
@@ -79,9 +83,10 @@ class SprintBoardWizard extends AbstractType
                 ])
                 ->add('firstView', EnumType::class, [
                     'class' => BoardTypeEnum::class,
+                    'choices' => BoardTypeEnum::views(),
                     'choice_label' => static fn (BoardTypeEnum $view): string => match ($view) {
-                        BoardTypeEnum::ISSUES => 'Its issues',
                         BoardTypeEnum::REVIEWS => 'The reviews of its issues',
+                        default => 'Its issues',
                     },
                     'label' => 'The board opens with',
                     'help' => 'The other view is one click away on the board.',

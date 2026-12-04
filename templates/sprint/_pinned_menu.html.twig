@@ -1,0 +1,50 @@
+{#
+ # The menu of a pin on a pinned board, for the people who pin: it moves the pin in its column and unpins it.
+ # Expects: pin (SprintBoardPin), name, first, last, mayPin, uuid, token
+ #}
+{% if mayPin %}
+    <details class="details-menu details-menu-end pinned-menu">
+        <summary class="icon-tool" title="Priority and pin of {{ name }}">
+            {{- icon('actions-menu-alternative-horizontal') -}}
+            <span class="visually-hidden">Priority and pin of {{ name }}</span>
+        </summary>
+        <div class="details-menu-panel" role="group" aria-label="Priority and pin of {{ name }}">
+            {% set moves = {
+                'top': {'icon': 'actions-chevron-bar-up', 'label': 'Move to the top'},
+                'up': {'icon': 'actions-arrow-up', 'label': 'Move up'},
+                'down': {'icon': 'actions-arrow-down', 'label': 'Move down'},
+            } %}
+            {% for direction, move in moves %}
+                <form
+                    action="{{ path('sprint_pin_move', {'uuid': uuid, 'pinId': pin.id, 'direction': direction}) }}"
+                    method="post"
+                >
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button
+                        type="submit"
+                        class="details-menu-item"
+                        {{- (direction == 'down' ? last : first) ? ' disabled' }}
+                    >
+                        <span class="details-menu-icon" aria-hidden="true">{{ icon(move.icon) }}</span>
+                        <span class="details-menu-text">{{ move.label }}</span>
+                    </button>
+                </form>
+            {% endfor %}
+            <hr class="details-menu-divider">
+            <form
+                action="{{ path('sprint_pin_remove', {'uuid': uuid, 'pinId': pin.id}) }}"
+                method="post"
+                data-confirm-title="Unpin {{ name }}?"
+                data-confirm="It stays in {{ pin.type.value == 'issue' ? 'Forge' : 'Gerrit' -}}
+                    , only the pin goes."
+                data-confirm-button="Unpin"
+            >
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="details-menu-item">
+                    <span class="details-menu-icon" aria-hidden="true">{{ icon('actions-bookmark-remove') }}</span>
+                    <span class="details-menu-text">Unpin</span>
+                </button>
+            </form>
+        </div>
+    </details>
+{% endif %}
