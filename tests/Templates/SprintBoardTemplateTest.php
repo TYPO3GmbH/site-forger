@@ -15,10 +15,12 @@ use App\Document\Change;
 use App\Document\Issue;
 use App\Sprint\BoardColumn;
 use App\Sprint\BoardColumnEnum;
+use App\Sprint\BoardFocus;
 use App\Sprint\Card;
 use App\Sprint\SprintBoards;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Twig\Environment;
 
 /**
@@ -59,6 +61,27 @@ final class SprintBoardTemplateTest extends KernelTestCase
         self::assertStringContainsString('Nothing here.', $html);
     }
 
+    public function testTheTitleOfAColumnShowsItAlone(): void
+    {
+        $html = $this->render(30, 10, new Request(['empty' => 'hide']));
+
+        self::assertStringNotContainsString('kanban-column-blocked', $html);
+        self::assertStringContainsString('href="?focus=open&amp;empty=hide"', $html);
+        self::assertStringContainsString('Show all 30', $html);
+        self::assertStringContainsString('title="Show only “Open”"', $html);
+    }
+
+    public function testTheOnlyColumnShowsAllItsCards(): void
+    {
+        $html = $this->render(30, 10, new Request(['focus' => 'open']));
+
+        self::assertStringContainsString('class="kanban mt-4 is-focused"', $html);
+        self::assertStringNotContainsString('kanban-column-done', $html);
+        self::assertStringNotContainsString('Show all', $html);
+        self::assertSame(30, substr_count($html, '#91089'));
+        self::assertStringContainsString('title="Show the full board"', $html);
+    }
+
     public function testABoardOfReviewsHasTheSamePartsWithItsOwnColumns(): void
     {
         $change = Change::fromDocument([
@@ -84,7 +107,7 @@ final class SprintBoardTemplateTest extends KernelTestCase
         self::assertStringContainsString('Nothing here.', $html);
     }
 
-    private function render(int $open, int $done): string
+    private function render(int $open, int $done, ?Request $request = null): string
     {
         $issue = Issue::fromDocument([
             'id' => 91089,
@@ -99,9 +122,11 @@ final class SprintBoardTemplateTest extends KernelTestCase
             new BoardColumn(BoardColumnEnum::DONE, $done),
         ];
 
-        return $this->twig->render('sprint/_board_parts.html.twig', [
-            'cards' => $columns,
-            'progress' => SprintBoards::progress($columns),
-        ]);
+        $parts = ['cards' => $columns, 'progress' => SprintBoards::progress($columns)];
+        if (null !== $request) {
+            $parts['focus'] = BoardFocus::fromRequest($request, ['blocked', 'open', 'done']);
+        }
+
+        return $this->twig->render('sprint/_board_parts.html.twig', $parts);
     }
 }

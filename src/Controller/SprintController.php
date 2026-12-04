@@ -21,10 +21,13 @@ use App\Form\SprintBoardWizard;
 use App\Repository\SprintBoardCategoryRepository;
 use App\Repository\SprintBoardRepository;
 use App\Security\SprintBoardVoter;
+use App\Sprint\BoardColumn;
 use App\Sprint\BoardCount;
 use App\Sprint\BoardFilter;
+use App\Sprint\BoardFocus;
 use App\Sprint\BoardMembers;
 use App\Sprint\PinnedBoards;
+use App\Sprint\PinnedColumn;
 use App\Sprint\ReviewBoardFilter;
 use App\Sprint\ReviewBoards;
 use App\Sprint\SprintBoards;
@@ -500,17 +503,23 @@ class SprintController extends AbstractController
      * of reviews. A board of issues also has the view of its reviews: the open changes that name one of its issues,
      * in the columns of a board of reviews. It opens with the view it sets, or with the one of "view". A pinned board
      * shows its pins in the columns of their state, each in the order of priority, and the tools to change them to
-     * the people who pin.
+     * the people who pin. "focus" and "empty" choose the columns it shows, see BoardFocus.
      *
      * @return array<string, mixed>
      */
     private function boardParts(SprintBoard $board, Request $request): array
     {
         if ($board->isPinned()) {
+            $columns = $this->pinnedBoards->columns($board);
+
             return [
                 'type' => BoardTypeEnum::PINNED,
                 'shows' => self::PINS,
-                'cards' => $this->pinnedBoards->columns($board),
+                'cards' => $columns,
+                'focus' => BoardFocus::fromRequest($request, array_map(
+                    static fn (PinnedColumn $column): string => strtolower($column->column->name),
+                    $columns,
+                )),
                 'mayPin' => $this->isGranted(SprintBoardVoter::PIN, $board),
                 'uuid' => $board->getUuid(),
             ];
@@ -527,10 +536,13 @@ class SprintController extends AbstractController
                 $filter->issueQuery = $board->getQuery();
             }
 
+            $groups = $this->reviewBoards->cards($filter, $reviewSort);
+
             return [
                 'type' => $type,
                 'shows' => self::CHANGES,
-                'cards' => $this->reviewBoards->cards($filter, $reviewSort),
+                'cards' => $groups,
+                'focus' => BoardFocus::fromRequest($request, array_keys($groups)),
                 'sort' => $reviewSort,
                 'sortOptions' => ReviewSortEnum::options(false),
             ];
@@ -542,6 +554,10 @@ class SprintController extends AbstractController
             'type' => BoardTypeEnum::ISSUES,
             'shows' => self::ISSUES,
             'cards' => $cards,
+            'focus' => BoardFocus::fromRequest($request, array_map(
+                static fn (BoardColumn $column): string => strtolower($column->column->name),
+                $cards,
+            )),
             'progress' => SprintBoards::progress($cards),
             'sort' => $issueSort,
             'sortOptions' => IssueSortEnum::options(false),

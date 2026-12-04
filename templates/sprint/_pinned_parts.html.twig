@@ -10,6 +10,7 @@
  # Its state decides the column, not the people. An issue or a change the index no longer has shows its number in
  # "Open", to unpin it.
  # Expects: cards (list of App\Sprint\PinnedColumn), mayPin, uuid
+ # Optional: focus (BoardFocus), the columns it shows; without it all, and their titles are no links
  #}
 {% block add %}
     {% if mayPin %}
@@ -71,17 +72,12 @@
 {% endblock %}
 
 {% block columns %}
-    {% set titles = {
-        'BLOCKED': 'Blocked',
-        'OPEN': 'Open',
-        'WIP': 'In progress',
-        'REVIEW': 'In review',
-        'DONE': 'Done',
-    } %}
+    {% set focus = focus ?? null %}
+    {% import '_macros/board_column.html.twig' as columnTitle %}
     {% set token = csrf_token(constant('App\\Controller\\PinnedBoardController::TOKEN_ID')) %}
     {# The people who pin order the cards in their columns, see kanban-move.js of the template bundle #}
     <div
-        class="kanban mt-4"
+        class="kanban mt-4{{ focus.column ?? null ? ' is-focused' }}"
         data-board-part="columns"
         {% if mayPin %}
             data-kanban-move
@@ -90,7 +86,9 @@
             data-kanban-move-error="The order could not be saved. The card is back in its place in “%from%”."
         {% endif %}
     >
-        {% for boardColumn in cards %}
+        {% for boardColumn in cards|filter(
+            boardColumn => focus is null or focus.shows(boardColumn.column.name|lower, boardColumn.cards|length)
+        ) %}
             {% set state = boardColumn.column.name|lower %}
             <section
                 class="kanban-column"
@@ -99,8 +97,9 @@
             >
                 <h2 class="kanban-column-title" id="kanban-column-{{ state }}">
                     <span class="legend-swatch board-state-{{ state }}" aria-hidden="true"></span>
-                    {{ titles[boardColumn.column.name] }}
+                    {{ columnTitle.heading(state, focus) }}
                     <span class="kanban-column-count">{{ boardColumn.cards|length }}</span>
+                    {{ columnTitle.tool(state, focus) }}
                 </h2>
                 {% if boardColumn.cards is empty %}
                     <p class="kanban-column-empty">Nothing here.</p>

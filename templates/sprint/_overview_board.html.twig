@@ -6,22 +6,23 @@
  # Expects: board (SprintBoard), count (BoardCount, null for a board of reviews or if the query of the board cannot
  #          be read), changes (change count by group, see ReviewBoards::counts(), null for a board of issues)
  # Optional: pins ({issues, changes}, see PinnedBoards::counts(), null for a board that is not pinned)
+ # The name leads to the board, over the whole card. Each figure above 0 leads to its column alone, see BoardFocus.
  #}
 {% import '_macros/board_state.html.twig' as boardState %}
 {% set states = {'blocked': 'Blocked', 'open': 'Open', 'review': 'Review', 'closed': 'Done'} %}
 {% set colors = {'blocked': 'blocked', 'open': 'open', 'review': 'review', 'closed': 'done'} %}
-<a
-    class="board-card"
-    href="{{ path('sprint', {'category': board.category.identifier, 'board': board.identifier}) }}"
->
+{% set here = {'category': board.category.identifier, 'board': board.identifier} %}
+{# A board of issues opens with the view it sets: its figures are those of its issues #}
+{% set issueView = board.type.value == 'issues' ? {'view': 'issues'} : {} %}
+<div class="board-card">
     <span class="board-card-head">
-        <span class="board-card-name">
+        <a class="board-card-name board-card-link" href="{{ path('sprint', here) }}">
             {# A board of reviews says so: its figures are changes, not issues #}
             {% if changes is not null %}{{ icon('actions-code-pull-request') }} {% endif %}
             {% if pins ?? null %}{{ icon('actions-bookmark') }} {% endif %}
             {{- board.name -}}
 
-        </span>
+        </a>
         {% if count is not null and count.total > 0 %}
             <span class="board-card-percent">{{ count.percentage }}%</span>
         {% endif %}
@@ -63,13 +64,12 @@
             </span>
             <span class="board-card-legend">
                 {% for group, label in groups %}
-                    <span class="board-card-state{{ (changes[group] ?? 0) == 0 ? ' is-empty' }}">
-                        <strong>
-                            <span class="legend-swatch board-state-{{ boardState.review(group) }}"></span>
-                            {{- changes[group] ?? 0 -}}
-                        </strong>
-                        {{ label }}
-                    </span>
+                    {{ _self.state(
+                        changes[group] ?? 0,
+                        label,
+                        boardState.review(group),
+                        path('sprint', here|merge({'focus': group})),
+                    ) }}
                 {% endfor %}
             </span>
         {% endif %}
@@ -89,13 +89,12 @@
         </span>
         <span class="board-card-legend">
             {% for state, label in states %}
-                <span class="board-card-state{{ attribute(count, state) == 0 ? ' is-empty' }}">
-                    <strong>
-                        <span class="legend-swatch board-state-{{ colors[state] }}"></span>
-                        {{- attribute(count, state) -}}
-                    </strong>
-                    {{ label }}
-                </span>
+                {{ _self.state(
+                    attribute(count, state),
+                    label,
+                    colors[state],
+                    path('sprint', here|merge(issueView)|merge({'focus': colors[state]})),
+                ) }}
             {% endfor %}
         </span>
     {% endif %}
@@ -108,4 +107,22 @@
             </span>
         </span>
     {% endif %}
-</a>
+</div>
+
+{#
+ # A figure of the legend: a link to its column alone, or dimmed text without any.
+ #}
+{% macro state(figure, label, color, url) %}
+    {% set content %}
+        <strong>
+            <span class="legend-swatch board-state-{{ color }}"></span>
+            {{- figure -}}
+        </strong>
+        {{ label }}
+    {% endset %}
+    {% if figure > 0 %}
+        <a class="board-card-state" href="{{ url }}" title="Show only “{{ label }}”">{{ content }}</a>
+    {% else %}
+        <span class="board-card-state is-empty">{{ content }}</span>
+    {% endif %}
+{% endmacro %}
