@@ -81,6 +81,11 @@ final readonly class ReviewListSearch
         if (isset($found[WaitingQuery::TITLE])) {
             $found[WaitingQuery::TITLE] = WaitingQuery::facet($found[WaitingQuery::TITLE]);
         }
+        if (isset($found[ReviewStateQuery::WORK_IN_PROGRESS_TITLE])) {
+            $found[ReviewStateQuery::WORK_IN_PROGRESS_TITLE] = ReviewStateQuery::workInProgressFacet(
+                $found[ReviewStateQuery::WORK_IN_PROGRESS_TITLE],
+            );
+        }
         if (isset($found['Size'])) {
             $found['Size'] = ReviewSizeQuery::facet($found['Size']);
         }
