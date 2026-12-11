@@ -31,4 +31,16 @@ final class ReviewStateQueryTest extends TestCase
             ReviewStateQuery::changes(ReviewStateEnum::MERGED),
         );
     }
+
+    public function testTheFilterWorkInProgressFindsTheOpenChangesInWorkOrAllOthers(): void
+    {
+        $workInProgress = ReviewStateQuery::changes(ReviewStateEnum::WORK_IN_PROGRESS);
+
+        self::assertSame($workInProgress, ReviewStateQuery::workInProgress(ReviewStateQuery::YES));
+        self::assertSame(
+            ['bool' => ['must_not' => [$workInProgress]]],
+            ReviewStateQuery::workInProgress(ReviewStateQuery::NO),
+        );
+        self::assertNull(ReviewStateQuery::workInProgress('Maybe'));
+    }
 }

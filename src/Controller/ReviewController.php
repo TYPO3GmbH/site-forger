@@ -137,7 +137,7 @@ class ReviewController extends AbstractController
         $viewData = $this->listData(
             ReviewLists::query(ReviewLists::SEARCH, $searchClosed, $searchTerms),
             ReviewLists::SEARCH,
-            ReviewLists::aggregations(),
+            ReviewLists::searchAggregations(),
             ReviewSortEnum::UPDATED,
             '' !== trim($searchTerms),
         );

@@ -214,6 +214,19 @@ final class ReviewLists
     }
 
     /**
+     * The filters of the search: those of the lists and "Work in progress". The lists need no such filter, as
+     * their changes are all in work or none of them.
+     *
+     * @return array<string, mixed>
+     */
+    public static function searchAggregations(): array
+    {
+        return self::aggregations() + [
+            ReviewStateQuery::WORK_IN_PROGRESS_TITLE => ReviewStateQuery::workInProgressAggregation(),
+        ];
+    }
+
+    /**
      * The query of the selected filters: "filters[<key>][<value>]=true", any value of a filter and all filters.
      *
      * @param array<string, mixed> $filters
@@ -323,6 +336,10 @@ final class ReviewLists
                 $size = ReviewSizeEnum::tryFromLabel($value);
 
                 return null === $size ? null : new Simple(ReviewSizeQuery::changes($size));
+            case ReviewStateQuery::WORK_IN_PROGRESS_KEY:
+                $query = ReviewStateQuery::workInProgress($value);
+
+                return null === $query ? null : new Simple($query);
             case 'updated_on':
                 // A month of the filter "Updated on" ticked before the calendar, in links shared then
                 $start = new \DateTimeImmutable('@' . intdiv((int) $value, 1000));

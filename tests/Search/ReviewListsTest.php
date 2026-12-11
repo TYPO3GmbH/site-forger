@@ -16,6 +16,7 @@ use App\Enum\WaitingForEnum;
 use App\People\UserDirectory;
 use App\Search\ReviewLists;
 use App\Search\ReviewSearch;
+use App\Search\ReviewStateQuery;
 use App\Search\WaitingQuery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -159,6 +160,19 @@ final class ReviewListsTest extends TestCase
             $query['bool']['must'][0]['bool']['should'],
         );
         self::assertArrayHasKey(WaitingQuery::TITLE, ReviewLists::aggregations());
+    }
+
+    public function testOnlyTheSearchHasTheFilterWorkInProgress(): void
+    {
+        $filters = [ReviewStateQuery::WORK_IN_PROGRESS_KEY => ['No' => 'true']];
+        $query = ReviewLists::filterQuery($filters, self::createStub(UserDirectory::class))->toArray();
+
+        self::assertEquals(
+            [ReviewStateQuery::workInProgress(ReviewStateQuery::NO)],
+            $query['bool']['must'][0]['bool']['should'],
+        );
+        self::assertArrayHasKey(ReviewStateQuery::WORK_IN_PROGRESS_TITLE, ReviewLists::searchAggregations());
+        self::assertArrayNotHasKey(ReviewStateQuery::WORK_IN_PROGRESS_TITLE, ReviewLists::aggregations());
     }
 
     public function testUnknownListHasNoQuery(): void
