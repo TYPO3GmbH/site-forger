@@ -47,6 +47,14 @@ final class ReviewSizeEnumTest extends TestCase
         self::assertSame(ReviewSizeEnum::NORMAL, Change::fromDocument(['insertions' => 30, 'deletions' => 30])->size());
     }
 
+    public function testTheLinesOfTestsCountLess(): void
+    {
+        $change = Change::fromDocument(['insertions' => 600, 'deletions' => 40, 'review_lines' => 40]);
+
+        self::assertSame(ReviewSizeEnum::EASY, $change->size());
+        self::assertTrue($change->hasReducedTests());
+    }
+
     public function testChangesImportedWithoutLinesHaveNoSize(): void
     {
         self::assertNull(Change::fromDocument(['insertions' => 30])->size());

@@ -521,6 +521,7 @@ final class GerritChangeImporter
             : null;
 
         $votes = self::singleVotes((array) ($change['labels'] ?? []));
+        $files = self::fileDetails((array) ($revision['files'] ?? []));
 
         return [
             'messages' => $log,
@@ -528,7 +529,8 @@ final class GerritChangeImporter
             'closed_on' => self::closedOn((string) ($change['status'] ?? ''), $submitted, $log),
             'votes' => $votes,
             'voters' => self::voters($votes),
-            'file_details' => self::fileDetails((array) ($revision['files'] ?? [])),
+            'file_details' => $files,
+            'review_lines' => ReviewLines::count($files),
             'label_states' => self::labelStates((array) ($change['submit_records'] ?? [])),
             'conflicts' => self::conflicts($messages, $patchSet),
             'cherry_pick_of' => isset($change['cherry_pick_of_change']) ? (int) $change['cherry_pick_of_change'] : null,

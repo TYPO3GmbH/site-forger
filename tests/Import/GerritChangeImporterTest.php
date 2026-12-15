@@ -157,7 +157,10 @@ final class GerritChangeImporterTest extends TestCase
             'current_revision' => 'abc',
             'revisions' => ['abc' => [
                 '_number' => 2,
-                'files' => ['typo3/sysext/core/Classes/Cache.php' => []],
+                'files' => [
+                    'typo3/sysext/core/Classes/Cache.php' => ['lines_inserted' => 2, 'lines_deleted' => 3],
+                    'typo3/sysext/core/Tests/Unit/CacheTest.php' => ['lines_inserted' => 10],
+                ],
                 'commit' => ['message' => $message, 'author' => ['name' => 'Benni Mack', 'email' => 'benni@example.org']],
             ]],
         ];
@@ -168,6 +171,7 @@ final class GerritChangeImporterTest extends TestCase
         $document = $this->importer([$noChain(), $noConflicts()])->documents([$change])[81234];
 
         self::assertSame($message, $document['commit_message']);
+        self::assertSame([12, 3, 7], [$document['insertions'], $document['deletions'], $document['review_lines']]);
         self::assertSame('The overlay first.', $document['commit_text']);
         self::assertSame([105123], $document['resolves']);
         self::assertSame([104000], $document['related']);

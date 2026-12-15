@@ -21,10 +21,17 @@ use Doctrine\Common\Collections\ReadableCollection;
 final class ReviewSizeQuery
 {
     /**
-     * The lines of a change in Painless, 0 for one imported before the lines were.
+     * All lines of a change in Painless, as Gerrit counts them, 0 for one imported before the lines were.
      */
     public const string LINES_SCRIPT = "(doc['insertions'].size() == 0 ? 0 : doc['insertions'].value)"
         . " + (doc['deletions'].size() == 0 ? 0 : doc['deletions'].value)";
+
+    /**
+     * The lines with those of tests at a part in Painless, see ReviewLines. All lines for a change imported before
+     * they were counted, as in Change::size().
+     */
+    public const string REVIEW_LINES_SCRIPT = "(doc['review_lines'].size() == 0 ? " . self::LINES_SCRIPT
+        . " : doc['review_lines'].value)";
 
     /**
      * The Gerrit changes of the review index of the size. A change imported without lines has none.
@@ -37,7 +44,7 @@ final class ReviewSizeQuery
             ['exists' => ['field' => 'insertions']],
             ['script' => ['script' => [
                 'lang' => 'painless',
-                'source' => 'def lines = ' . self::LINES_SCRIPT . ';'
+                'source' => 'def lines = ' . self::REVIEW_LINES_SCRIPT . ';'
                     . ' return lines >= params.minimum && (params.maximum < 0 || lines <= params.maximum);',
                 'params' => ['minimum' => $size->minimum(), 'maximum' => $size->maximum() ?? -1],
             ]]],
@@ -45,8 +52,8 @@ final class ReviewSizeQuery
     }
 
     /**
-     * The Gerrit changes with at most this many lines added and removed together. A change imported without lines
-     * counts as empty.
+     * The Gerrit changes with at most this many lines added and removed together, those of tests in full. A change
+     * imported without lines counts as empty.
      *
      * @return array<string, mixed>
      */

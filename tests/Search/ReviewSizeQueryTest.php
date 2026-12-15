@@ -25,6 +25,10 @@ final class ReviewSizeQueryTest extends TestCase
         // Changes imported without lines have no size
         self::assertSame(['exists' => ['field' => 'insertions']], $filter[0]);
         self::assertSame(['minimum' => 51, 'maximum' => 250], $filter[1]['script']['script']['params']);
+        self::assertStringContainsString(
+            ReviewSizeQuery::REVIEW_LINES_SCRIPT,
+            $filter[1]['script']['script']['source'],
+        );
         $impossible = ReviewSizeQuery::changes(ReviewSizeEnum::IMPOSSIBLE)['bool']['filter'];
         self::assertSame(['minimum' => 10001, 'maximum' => -1], $impossible[1]['script']['script']['params']);
     }

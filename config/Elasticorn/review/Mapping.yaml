@@ -22,6 +22,9 @@ insertions:
   type: integer
 deletions:
   type: integer
+# The lines added and removed, those of tests at a part, see App\Import\ReviewLines: the size of the change
+review_lines:
+  type: integer
 positive_reviews:
   type: integer
 negative_reviews:

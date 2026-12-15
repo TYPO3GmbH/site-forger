@@ -169,7 +169,8 @@
                         {{ help.tile('search_changes', 'actions-search', 'Search', 'Words find open changes, also work in progress. The subject leads to a page with the commit message, the issues and the files of a change.') }}
                     </div>
                     <p id="change-sizes">
-                        The size of a change tells how long its review takes, like the difficulty of a game: the lines it adds and removes together, as Gerrit counts them.
+                        The size of a change tells how long its review takes, like the difficulty of a game: the lines it adds and removes together.
+                        Tests are quicker to review: {{ constant('App\\Import\\ReviewLines::TEST_LINES_PER_LINE') }} lines of them count as one. The numbers of added and removed lines beside the size include all lines of the tests.
                         The filter "Size" of the lists shows the changes of one or more sizes, "Smallest first" in their sort field puts the quick reviews on top.
                     </p>
                     <dl class="fact-tiles">

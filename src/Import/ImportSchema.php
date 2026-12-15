@@ -58,8 +58,10 @@ final class ImportSchema
      *    of version 4 without Gerrit. Such a change has no "submitted" until an import loads it again.
      * 6: the accounts that voted on the current patch set, "voters", see GerritChangeImporter::voters(). The stored
      *    votes tell them: ChangeVoters lifts a change of version 5 without Gerrit.
+     * 7: the lines with those of tests at a part, "review_lines", see ReviewLines. The stored files tell them:
+     *    ChangeReviewLines lifts a change of version 6 without Gerrit.
      */
-    public const int REVIEW = 6;
+    public const int REVIEW = 7;
 
     /**
      * @param 'issue'|'review' $index

@@ -27,11 +27,11 @@ final class ReviewSortQueryTest extends TestCase
         self::assertSame(['updated_on' => 'asc'], ReviewSortQuery::sort(ReviewSortEnum::LEAST_UPDATED)[0]);
     }
 
-    public function testSmallestAddsTheInsertionsAndDeletions(): void
+    public function testSmallestSortsByTheLinesOfTheSize(): void
     {
         $script = ReviewSortQuery::sort(ReviewSortEnum::SMALLEST)[0]['_script'];
 
         self::assertSame('asc', $script['order']);
-        self::assertSame(ReviewSizeQuery::LINES_SCRIPT, $script['script']['source']);
+        self::assertSame(ReviewSizeQuery::REVIEW_LINES_SCRIPT, $script['script']['source']);
     }
 }
