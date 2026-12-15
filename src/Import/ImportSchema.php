@@ -60,8 +60,11 @@ final class ImportSchema
      *    votes tell them: ChangeVoters lifts a change of version 5 without Gerrit.
      * 7: the lines with those of tests at a part, "review_lines", see ReviewLines. The stored files tell them:
      *    ChangeReviewLines lifts a change of version 6 without Gerrit.
+     * 8: the change and patch set each change of the relation chain is based on, "parent" in "chain", see
+     *    GerritChangeImporter::chainOf(): the page of a change shows the branches of its chain.
+     *    Closed changes have no chain: ClosedChangeChain lifts those of version 7 without Gerrit.
      */
-    public const int REVIEW = 7;
+    public const int REVIEW = 8;
 
     /**
      * @param 'issue'|'review' $index

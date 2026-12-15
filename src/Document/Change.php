@@ -292,6 +292,14 @@ final readonly class Change
     }
 
     /**
+     * The chain as a tree with its branches, null without a chain or when the chain does not tell the parents.
+     */
+    public function chainTree(): ?ChainTree
+    {
+        return $this->hasChain() ? ChainTree::of($this->chain, $this->id) : null;
+    }
+
+    /**
      * The link of the change itself in its chain, null without a chain.
      */
     public function chainLink(): ?ChainLink

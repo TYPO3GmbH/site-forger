@@ -196,22 +196,8 @@
                             </ul>
                         </section>
 
-                        {# The changes it is based on and those based on it, the top first, as Gerrit shows them #}
                         {% if change.hasChain %}
-                            <section class="detail-section is-flush" aria-labelledby="chain-title">
-                                <h2 id="chain-title" class="detail-section-title">Relation chain <span class="detail-count">{{ change.chain|length }}</span></h2>
-                                <ol class="row-list">
-                                    {% for link in change.chainAbove %}
-                                        <li>{{ _self.chainLink(link, chain[link.number] ?? null, 'Based on this change') }}</li>
-                                    {% endfor %}
-                                    <li class="is-current" aria-current="true">
-                                        {{ _self.chainLink(change.chainLink, null, 'This change') }}
-                                    </li>
-                                    {% for link in change.chainBelow %}
-                                        <li>{{ _self.chainLink(link, chain[link.number] ?? null, 'This change is based on it') }}</li>
-                                    {% endfor %}
-                                </ol>
-                            </section>
+                            {% include 'change/_chain.html.twig' with {'change': change, 'chain': chain ?? {}} only %}
                         {% endif %}
 
                         {# The open changes Gerrit cannot merge together with this one, as its section "Merge conflicts" #}
@@ -513,31 +499,6 @@
     {% else %}
         <p class="d-flex flex-wrap column-gap-2 row-gap-1 align-items-baseline m-0 px-3 py-2 fw-semibold">
             <a href="{{ gerrit_change_url(number) }}" target="gerrit{{ number }}"><span class="detail-number">{{ number }}</span></a>
-        </p>
-    {% endif %}
-{% endmacro %}
-
-{#
- # A change of the relation chain: the row of the lists when Forger has it, with its votes and owner, else its
- # number and subject leading to Gerrit. An older patch set than the current one in the chain is marked.
- #}
-{% macro chainLink(link, indexed, relation) %}
-    {% if indexed is not null %}
-        {% include '_partials/row/change.html.twig' with {'change': indexed, 'relation': relation} only %}
-    {% else %}
-        <p class="d-flex flex-wrap column-gap-2 row-gap-1 align-items-baseline m-0 px-3 py-2 fw-semibold">
-            <span class="detail-number">{{ link.number }}</span>
-            <span>{{ link.subject }}</span>
-            <span class="text-muted small">{{ relation }}</span>
-        </p>
-    {% endif %}
-    {% if link.isOutdated(indexed) %}
-        <p class="notice notice-warning is-compact rounded-0">
-            {{ icon('actions-exclamation-triangle') }}
-            <span>
-                The chain has patch set {{ link.patchSet }} of {{ link.currentPatchSet }},
-                the changes above it need a rebase.
-            </span>
         </p>
     {% endif %}
 {% endmacro %}

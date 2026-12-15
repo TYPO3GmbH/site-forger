@@ -148,6 +148,8 @@ final readonly class ChangeMapper
                     patchSet: $link->patchSet,
                     currentPatchSet: $link->currentPatchSet,
                     outdated: $link->isOutdated($chain->get($link->number)),
+                    parent: $link->parentNumber,
+                    parentPatchSet: $link->parentPatchSet,
                     url: sprintf(LinkTwigExtension::GERRIT_CHANGE, $link->number),
                 ),
                 $change->chain,

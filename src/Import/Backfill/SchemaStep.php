@@ -34,6 +34,15 @@ abstract readonly class SchemaStep implements BackfillStep
      */
     abstract public function derive(array $document): array;
 
+    /**
+     * Whether the step lifts every document of its version. With false, outdated() takes a part of them only, and
+     * the others wait for the import.
+     */
+    public function liftsAll(): bool
+    {
+        return true;
+    }
+
     public function name(): string
     {
         return sprintf('%s version %d to %d', $this->index(), $this->from(), $this->from() + 1);

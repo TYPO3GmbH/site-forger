@@ -1,0 +1,193 @@
+{#
+ # The relation chain of a change: the changes it is based on and those based on it, the top first, as Gerrit
+ # shows them, as a stack on a line. When the chain tells the parent of each change, see App\Document\ChainTree,
+ # a change with more changes based on it shows the others as a branch beside the line. Only the nearest changes of
+ # the line show, the rest on a click: a chain has up to dozens.
+ # Expects: change, an App\Document\Change with a chain;
+ #          chain, the changes of the chain the index has, by number.
+ #}
+{% import '_macros/user.html.twig' as user %}
+{% import '_macros/more.html.twig' as toggles %}
+{% set tree = change.chainTree %}
+{% set near = 2 %}
+{# The nodes of the tree, else the links of the chain: the macro row() takes either #}
+{% set above = tree is not null ? tree.above : change.chainAbove %}
+{% set below = tree is not null ? tree.below : change.chainBelow %}
+{# The rows leave out the owner when one person owns the whole chain #}
+{% set owners = [change.owner] %}
+{% for indexed in chain %}
+    {% set owners = owners|merge([indexed.owner]) %}
+{% endfor %}
+{% set distinct = owners|reduce((unique, owner) => owner in unique ? unique : unique|merge([owner]), []) %}
+{% set known = distinct|length == 1 ? ['owner'] : [] %}
+<section class="detail-section is-flush" aria-labelledby="chain-title">
+    <h2 id="chain-title" class="detail-section-title">
+        Relation chain <span class="detail-count">{{ change.chain|length }}</span>
+    </h2>
+    {% if known is not empty and change.ownerPerson is not null %}
+        <p class="chain-owner">All by {{ user.inline(change.ownerPerson, 24, role: 'Owner') }}</p>
+    {% endif %}
+    <div class="row-list chain">
+        {% if above is not empty or (tree.others ?? []) is not empty %}
+            {% set far = above|length - near %}
+            <div class="chain-group">
+                <p class="chain-label">
+                    Based on this change <span class="detail-count">{{ change.chainAbove|length }}</span>
+                </p>
+                {% if (tree.others ?? []) is not empty %}
+                    <ol>
+                        {% for branch in tree.others %}
+                            {{ _self.branch(branch, null, chain, known, 1) }}
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+                {% if far > 0 %}
+                    <ol class="show-more-rows">
+                        {% for item in above|slice(0, far) %}
+                            {{ _self.item(item, chain, known) }}
+                        {% endfor %}
+                    </ol>
+                    {# With the changes of the branches behind the toggle #}
+                    {% set hidden = above|slice(0, far)|reduce((sum, item) => sum + (item.size ?? 1), 0) %}
+                    {{ toggles.toggle('Show ' ~ hidden ~ ' more ' ~ (hidden == 1 ? 'change' : 'changes'), true) }}
+                {% endif %}
+                <ol>
+                    {% for item in above|slice(max(far, 0)) %}
+                        {{ _self.item(item, chain, known) }}
+                    {% endfor %}
+                </ol>
+            </div>
+        {% endif %}
+        <ol class="chain-group">
+            {{ _self.item(tree.current ?? change.chainLink, chain, known, change) }}
+        </ol>
+        {% if below is not empty %}
+            {% set far = below|length - near %}
+            <div class="chain-group">
+                <p class="chain-label">
+                    This change is based on <span class="detail-count">{{ below|length }}</span>
+                </p>
+                <ol>
+                    {% for item in below|slice(0, near) %}
+                        {{ _self.item(item, chain, known) }}
+                    {% endfor %}
+                </ol>
+                {% if far > 0 %}
+                    <ol class="show-more-rows">
+                        {% for item in below|slice(near) %}
+                            {{ _self.item(item, chain, known) }}
+                        {% endfor %}
+                    </ol>
+                    {{ toggles.toggle('Show ' ~ far ~ ' more ' ~ (far == 1 ? 'change' : 'changes'), true) }}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{#
+ # A change of the chain: a node of the tree with its branches above it, or a link of the chain without the tree.
+ # current, the change of the page: its row is marked.
+ #}
+{% macro item(item, chain, known, current = null) %}
+    {% if item.link is defined %}
+        {% for branch in item.branches %}
+            {{ _self.branch(branch, item.link, chain, known, 1) }}
+        {% endfor %}
+        {{ _self.row(item.link, current ?? chain[item.link.number] ?? null, known, current is not null, item) }}
+    {% else %}
+        {{ _self.row(item, current ?? chain[item.number] ?? null, known, current is not null) }}
+    {% endif %}
+{% endmacro %}
+
+{#
+ # A branch of the tree: its changes, the top first, and below them the fork from the change it starts on. A branch
+ # of up to two changes shows them when one is open. A longer or a closed one shows them on a click.
+ # base, the change the branch starts on, null when the chain does not name it.
+ #}
+{% macro branch(branch, base, chain, known, depth) %}
+    {% set first = branch.first.link %}
+    {% set size = branch.size %}
+    <li class="chain-branch is-depth-{{ min(depth, 4) }}{{ branch.isOpen ? '' : ' is-closed' }}">
+        <ol class="show-more-rows">
+            {% for node in branch.nodes %}
+                {% for inner in node.branches %}
+                    {{ _self.branch(inner, node.link, chain, known, depth + 1) }}
+                {% endfor %}
+                {{ _self.row(node.link, chain[node.link.number] ?? null, known, false, node) }}
+            {% endfor %}
+        </ol>
+        <details class="show-more is-row chain-fork"{% if branch.isOpen and size <= 2 %} open{% endif %}>
+            <summary>
+                {{ icon('actions-code-fork') }}
+                <span>
+                    {{ size }} {{ size == 1 ? 'change branches' : 'changes branch' }} off
+                    {%- if base is not null %}
+                        {{ first.parentPatchSet == base.currentPatchSet ? 'on' : 'on the older' }} patch set
+                        {{ first.parentPatchSet }} of {{ base.number }}
+                    {%- else %} another commit{% endif %}
+                </span>
+                {{ icon('actions-chevron-down') }}
+            </summary>
+        </details>
+    </li>
+{% endmacro %}
+
+{#
+ # A change on the line: the row of the lists when Forger has it, with its votes, else its number and subject
+ # leading to Gerrit. The dot on the line tells its state. A pill tells when it needs a rebase: in the tree when it
+ # is based on an older patch set of its parent, without the tree when the chain has an older patch set of it.
+ #}
+{% macro row(link, indexed, known, current, node = null) %}
+    {% set state = (indexed.state.status ?? link.status ?? null) %}
+    {% set rebase %}
+        {% if node is not null and node.needsRebase %}
+            {% set base = node.parent %}
+            <span
+                class="status status-warning"
+                title="Based on patch set {{ link.parentPatchSet }} of {{ base.number }}, which has
+                    {{- ' ' ~ base.currentPatchSet }}: it needs a rebase"
+            >
+                {{- icon('actions-exclamation-triangle') }}On patch set {{ link.parentPatchSet }} of
+                {{- ' ' ~ base.currentPatchSet -}}
+            </span>
+        {% elseif node is null and link.isOutdated(indexed) %}
+            {% set newest = max(link.currentPatchSet, indexed.patchsets ?? 0) %}
+            <span
+                class="status status-warning"
+                title="The chain has patch set {{ link.patchSet }} of {{ newest }}, the changes above it need a rebase"
+            >
+                {{- icon('actions-exclamation-triangle') }}Patch set {{ link.patchSet }} of {{ newest -}}
+            </span>
+        {% endif %}
+    {% endset %}
+    {% set classes = 'chain-link row-accent-blue is-' ~ (state.value ?? 'new')|lower ~ (current ? ' is-current') %}
+    <li class="{{ classes }}"{% if current %} aria-current="true"{% endif %}>
+        {% if indexed is not null %}
+            {% include '_partials/row/change.html.twig' with {
+                'change': indexed,
+                'size': 's',
+                'known': known,
+                'extra': rebase,
+            } only %}
+        {% else %}
+            <a
+                class="row-list-item row-accent-blue"
+                href="{{ gerrit_change_url(link.number) }}"
+                target="gerrit{{ link.number }}"
+                title="Open on Gerrit, Forger does not have it"
+            >
+                <span class="row-list-main">
+                    <span class="row-list-title">
+                        <span class="row-list-id">{{ icon('actions-code-pull-request') }}{{ link.number }}</span>
+                        {{- link.subject -}}
+                    </span>
+                    <span class="row-list-meta">
+                        {% if link.status is not null %}<span>{{ link.status.label }}</span>{% endif %}
+                        {{ rebase }}
+                    </span>
+                </span>
+            </a>
+        {% endif %}
+    </li>
+{% endmacro %}

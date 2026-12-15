@@ -1,0 +1,240 @@
+// The relation chain of a change, see templates/change/_chain.html.twig: a stack of rows on a line, as Gerrit shows
+// it. A dot on the line tells the state of each change: open in blue, merged in green, abandoned in gray. A branch
+// stands indented beside the line, on a line of its own that bends into the line of the change it starts on.
+
+.chain-owner {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0 0 var(--space-2);
+    padding-inline: var(--row-edge, 1rem);
+    color: var(--bs-gray-700);
+    font-size: var(--text-sm);
+}
+
+// A piece of a line, at the indent of a line: the rows draw their own pieces, so the lines end at their dots.
+// Each piece starts above the border of its row, so the pieces meet.
+@mixin chain-line($indent) {
+    position: absolute;
+    top: calc(var(--bs-border-width) * -1);
+    bottom: 0;
+    left: calc(#{$indent} + var(--chain-rail) / 2 - 1px);
+    border-left: var(--chain-line);
+    content: "";
+    pointer-events: none;
+}
+
+.chain {
+    --chain-rail: 2.25rem;
+    --chain-step: 1.5rem;
+    --chain-dot: 0.625rem;
+    --chain-line: 2px solid var(--bs-gray-200);
+    // Where the bend of a branch meets the line it starts on: the middle of the first line of its fork row
+    --chain-bend: 1.25rem;
+    // The indent of the current line, and of the line a branch starts on
+    --chain-indent: 0rem;
+    --chain-base: 0rem;
+
+    ol {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .chain-group + .chain-group,
+    ol + ol,
+    li + li {
+        border-top: var(--bs-border-width) solid var(--bs-gray-50);
+    }
+
+    // The rows of a branch begin its item, which has the border already
+    .chain-branch > .show-more-rows {
+        border-top: 0;
+    }
+
+    .show-more.is-row {
+        position: relative;
+
+        > summary {
+            padding-inline-start: calc(var(--chain-indent) + var(--chain-rail));
+        }
+    }
+
+    // The main line goes on through the label between the change and those it is based on, and through the
+    // toggle between the rows it shows and those it opens
+    .chain-group + .chain-group > .chain-label::before,
+    > .chain-group:first-child > .show-more[open]::before {
+        @include chain-line(0rem);
+    }
+}
+
+.chain-label {
+    position: relative;
+    margin: 0;
+    padding: var(--space-2) var(--space-4) var(--space-1) var(--chain-rail);
+    color: var(--bs-gray-700);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+}
+
+.chain-link {
+    --chain-color: var(--row-accent);
+    position: relative;
+
+    &.is-current {
+        background: var(--active-soft);
+    }
+
+    > .row-list-item {
+        padding-block: var(--space-2-5, 0.625rem);
+        padding-inline-start: calc(var(--chain-indent) + var(--chain-rail));
+    }
+
+    &::before {
+        @include chain-line(var(--chain-indent));
+    }
+
+    // The dot on the line
+    &::after {
+        position: absolute;
+        top: 50%;
+        left: calc(var(--chain-indent) + var(--chain-rail) / 2);
+        width: var(--chain-dot);
+        height: var(--chain-dot);
+        border: 2px solid var(--chain-color);
+        border-radius: 50%;
+        background: var(--surface);
+        transform: translate(-50%, -50%);
+        content: "";
+        pointer-events: none;
+    }
+
+    &.is-current::after {
+        --chain-dot: 0.875rem;
+        background: var(--chain-color);
+    }
+
+    &.is-merged {
+        --chain-color: var(--bs-success);
+    }
+
+    // Closed changes step back, the open part of the chain stands out
+    &.is-merged,
+    &.is-abandoned {
+        > .row-list-item {
+            opacity: 0.65;
+        }
+    }
+
+    &.is-abandoned {
+        --chain-color: var(--bs-gray-400);
+    }
+}
+
+// The top of a line starts at its dot: the top of the chain, with the rows above it closed or not, and the top of
+// a branch. A branch above it may start on the change: the line then goes on up to that branch.
+.chain > .chain-group:first-child > ol:first-of-type > .chain-link:first-child,
+.chain > .chain-group:first-child > .show-more:not([open]) + ol > .chain-link:first-child,
+.chain > ol.chain-group:first-child > .chain-link,
+.chain-branch > ol > .chain-link:first-child {
+    &::before {
+        top: 50%;
+    }
+}
+
+// The bottom of the chain ends at its dot, with the rows below it closed or not
+.chain > div.chain-group:last-child:has(> .show-more:not([open])) > ol:first-of-type > .chain-link:last-child,
+.chain > div.chain-group:last-child:not(:has(> .show-more:not([open]))) > ol:last-of-type > .chain-link:last-child,
+.chain > ol.chain-group:last-child > .chain-link {
+    &::before {
+        bottom: 50%;
+    }
+}
+
+.chain-branch {
+    position: relative;
+
+    @for $depth from 1 through 4 {
+        &.is-depth-#{$depth} {
+            --chain-indent: calc(var(--chain-step) * #{$depth});
+            --chain-base: calc(var(--chain-step) * #{$depth - 1});
+        }
+    }
+
+    // The line the branch starts on goes on beside it, up to the change above
+    > ol::after {
+        @include chain-line(var(--chain-base));
+    }
+
+    &.is-closed > .chain-fork > summary {
+        color: var(--bs-gray-600);
+    }
+}
+
+// The row below a branch: where it starts. The line of the branch bends into the line it starts on.
+.chain-fork {
+    > summary {
+        align-items: flex-start;
+        padding-block: calc(var(--chain-bend) - 0.75rem);
+        font-size: var(--text-sm);
+        line-height: 1.5rem;
+
+        .icon {
+            margin-block: 0.25rem;
+        }
+    }
+
+    // The bend, from the line of the branch above down into the line it starts on
+    &::before {
+        position: absolute;
+        top: calc(var(--bs-border-width) * -1);
+        left: calc(var(--chain-base) + var(--chain-rail) / 2 - 1px);
+        width: calc(var(--chain-step) + 2px);
+        height: calc(var(--chain-bend) + 1px + var(--bs-border-width));
+        border-right: var(--chain-line);
+        border-bottom: var(--chain-line);
+        border-bottom-right-radius: 0.5rem;
+        content: "";
+        pointer-events: none;
+    }
+
+    // A closed branch shows no rows: only a stub leads to its row
+    &:not([open])::before {
+        border-right: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    // The line it starts on goes on through the row, down to the change
+    &::after {
+        @include chain-line(var(--chain-base));
+    }
+}
+
+// A branch on the top change of a line: the line it starts on begins at its bend. That is the top of the chain,
+// with the rows above it closed or not, and the top of a branch.
+.chain > .chain-group:first-child > ol:first-of-type > .chain-branch:first-child,
+.chain > .chain-group:first-child > .show-more:not([open]) + ol > .chain-branch:first-child,
+.chain > ol.chain-group:first-child > .chain-branch:first-child,
+.chain-branch > ol > .chain-branch:first-child {
+    > ol::after {
+        display: none;
+    }
+
+    > .chain-fork::after {
+        top: var(--chain-bend);
+    }
+}
+
+// On a phone the subject needs the room more than the date, and the branches indent less
+@media (max-width: 575.98px) {
+    .chain {
+        --chain-step: 1rem;
+    }
+
+    .chain-link .row-list-aside {
+        display: none;
+    }
+}

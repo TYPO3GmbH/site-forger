@@ -135,9 +135,9 @@ final class ApiFixtures
             'comment_count' => 4,
             'unresolved_comment_count' => 1,
             'chain' => [
-                self::link(97900, 1, 1, 'NEW', 'Above'),
-                self::link(97865, 1, 2, 'NEW', 'This'),
-                self::link(97800, 4, 4, 'MERGED', 'Below'),
+                self::link(97900, 1, 1, 'NEW', 'Above') + ['parent' => ['number' => 97865, 'patch_set' => 1]],
+                self::link(97865, 1, 2, 'NEW', 'This') + ['parent' => ['number' => 97800, 'patch_set' => 4]],
+                self::link(97800, 4, 4, 'MERGED', 'Below') + ['parent' => null],
             ],
         ]);
     }
