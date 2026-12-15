@@ -1109,15 +1109,17 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('Relation chain <span class="detail-count">3</span>', $html);
         // Forger has the change above: its row; not the one below: its number and subject
         self::assertStringContainsString('href="/change/81300"', $html);
-        self::assertStringContainsString('Based on this change', $html);
+        self::assertStringContainsString('Merge after this change', $html);
         self::assertStringContainsString('href="https://review.typo3.org/c/Packages/TYPO3.CMS/+/81100/"', $html);
-        self::assertStringContainsString('This change is based on', $html);
+        self::assertStringContainsString('Merge before this change', $html);
         self::assertStringContainsString('is-current" aria-current="true">', $html);
         self::assertStringContainsString('The chain has patch set 2 of 3', $html);
         // One person owns the whole chain: the rows leave the owner out
         self::assertStringContainsString('<p class="chain-owner">', $html);
         self::assertStringNotContainsString('Show ', $html);
-        self::assertLessThan(strpos($html, '81100'), strpos($html, '81300'));
+        // From the base down, and the page says so
+        self::assertStringContainsString('Merge order from top to bottom', $html);
+        self::assertLessThan(strpos($html, '81300'), strpos($html, '81100'));
 
         $html = $this->twig->load('change/show.html.twig')->renderBlock(
             'body',
@@ -1146,10 +1148,25 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         self::assertStringContainsString('Show 4 more changes', $html);
         self::assertStringContainsString('Show 3 more changes', $html);
-        // The far changes above come before their toggle, the nearest ones after it
-        $toggle = (int) strpos($html, 'Show 4 more changes');
-        self::assertLessThan($toggle, strpos($html, 'Change 81240'));
-        self::assertGreaterThan($toggle, strpos($html, 'Change 81236'));
+        // From the base down, each toggle beside the far changes it opens
+        $order = [
+            'Change 81229',
+            'Change 81231',
+            'Show 3 more changes',
+            'Change 81232',
+            'Change 81233',
+            'is-current',
+            'Change 81235',
+            'Change 81236',
+            'Change 81237',
+            'Change 81240',
+            'Show 4 more changes',
+        ];
+        $places = array_map(static fn (string $text): int => (int) strpos($html, $text), $order);
+        $sorted = $places;
+        sort($sorted);
+        self::assertNotContains(0, $places);
+        self::assertSame($sorted, $places);
     }
 
     public function testARelationChainShowsItsBranches(): void
@@ -1175,8 +1192,9 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('class="chain-branch is-depth-1"', $html);
         self::assertMatchesRegularExpression('/1 change branches off\s+on the older patch set\s+2 of 81234/', $html);
         self::assertStringContainsString('On patch set 2 of 3', $html);
-        // The branch comes between the line above the change and the change
-        self::assertLessThan(strpos($html, 'Change 81235'), strpos($html, 'Change 81236'));
+        // The branch comes between the change and the next one on the line, its fork first
+        self::assertLessThan(strpos($html, 'Change 81236'), strpos($html, 'Change 81235'));
+        self::assertLessThan(strpos($html, 'Change 81235'), strpos($html, 'chain-fork'));
     }
 
     public function testAChangeShowsTheChangesItConflictsWith(): void

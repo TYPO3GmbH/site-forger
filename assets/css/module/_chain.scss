@@ -2,14 +2,26 @@
 // it. A dot on the line tells the state of each change: open in blue, merged in green, abandoned in gray. A branch
 // stands indented beside the line, on a line of its own that bends into the line of the change it starts on.
 
-.chain-owner {
+.chain-intro {
     display: flex;
-    gap: var(--space-2);
-    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
     margin: 0 0 var(--space-2);
     padding-inline: var(--row-edge, 1rem);
     color: var(--bs-gray-700);
     font-size: var(--text-sm);
+}
+
+.chain-order,
+.chain-owner {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0;
+}
+
+.chain-order .icon {
+    flex: none;
 }
 
 // A piece of a line, at the indent of a line: the rows draw their own pieces, so the lines end at their dots.
@@ -48,9 +60,17 @@
         border-top: var(--bs-border-width) solid var(--bs-gray-50);
     }
 
-    // The rows of a branch begin its item, which has the border already
-    .chain-branch > .show-more-rows {
+    // The fork row begins the item of a branch, which has the border already
+    .chain-fork {
         border-top: 0;
+    }
+
+    .chain-fork + ol {
+        border-top: var(--bs-border-width) solid var(--bs-gray-50);
+    }
+
+    .chain-fork:not([open]) + ol {
+        display: none;
     }
 
     .show-more.is-row {
@@ -61,11 +81,25 @@
         }
     }
 
-    // The main line goes on through the label between the change and those it is based on, and through the
-    // toggle between the rows it shows and those it opens
-    .chain-group + .chain-group > .chain-label::before,
-    > .chain-group:first-child > .show-more[open]::before {
+    // The main line goes on through the label between the change and those based on it, and through the toggle
+    // between the rows it opens and those it shows
+    > .is-after > .chain-label::before,
+    > .is-before > .show-more[open]::before {
         @include chain-line(0rem);
+    }
+
+    // The head of an arrow on the line: the order runs down
+    > .is-after > .chain-label::after {
+        position: absolute;
+        top: 50%;
+        left: calc(var(--chain-rail) / 2);
+        width: 0.5rem;
+        height: 0.5rem;
+        border: solid var(--bs-gray-600);
+        border-width: 0 2px 2px 0;
+        transform: translate(-50%, -75%) rotate(45deg);
+        content: "";
+        pointer-events: none;
     }
 }
 
@@ -134,21 +168,22 @@
     }
 }
 
-// The top of a line starts at its dot: the top of the chain, with the rows above it closed or not, and the top of
-// a branch. A branch above it may start on the change: the line then goes on up to that branch.
-.chain > .chain-group:first-child > ol:first-of-type > .chain-link:first-child,
-.chain > .chain-group:first-child > .show-more:not([open]) + ol > .chain-link:first-child,
-.chain > ol.chain-group:first-child > .chain-link,
-.chain-branch > ol > .chain-link:first-child {
+// The line starts at the dot of its first change, with the rows before it closed or not. A branch on another commit
+// starts on no line.
+.chain > .is-before > ol:first-of-type > .chain-link:first-child,
+.chain > .is-before > .show-more:not([open]) + ol > .chain-link:first-child,
+.chain > .is-this:first-child > .chain-link,
+.chain > .is-others > .chain-branch > ol > .chain-link:first-child {
     &::before {
         top: 50%;
     }
 }
 
-// The bottom of the chain ends at its dot, with the rows below it closed or not
-.chain > div.chain-group:last-child:has(> .show-more:not([open])) > ol:first-of-type > .chain-link:last-child,
-.chain > div.chain-group:last-child:not(:has(> .show-more:not([open]))) > ol:last-of-type > .chain-link:last-child,
-.chain > ol.chain-group:last-child > .chain-link {
+// A line ends at the dot of its last change: the main line, with the rows after it closed or not, and a branch
+.chain > .is-after:has(> .show-more:not([open])) > ol:first-of-type > .chain-link:last-child,
+.chain > .is-after:not(:has(> .show-more:not([open]))) > ol:last-of-type > .chain-link:last-child,
+.chain > .is-this:not(:has(+ .is-after)) > .chain-link,
+.chain-branch > ol > .chain-link:last-child {
     &::before {
         bottom: 50%;
     }
@@ -164,7 +199,7 @@
         }
     }
 
-    // The line the branch starts on goes on beside it, up to the change above
+    // The line the branch starts on goes on beside it, down to the next change
     > ol::after {
         @include chain-line(var(--chain-base));
     }
@@ -174,7 +209,7 @@
     }
 }
 
-// The row below a branch: where it starts. The line of the branch bends into the line it starts on.
+// The row above a branch: where it starts. The line of the branch bends out of the line it starts on.
 .chain-fork {
     > summary {
         align-items: flex-start;
@@ -187,16 +222,16 @@
         }
     }
 
-    // The bend, from the line of the branch above down into the line it starts on
+    // The bend, out of the line it starts on down into the line of the branch
     &::before {
         position: absolute;
-        top: calc(var(--bs-border-width) * -1);
+        top: calc(var(--chain-bend) - 1px);
+        bottom: 0;
         left: calc(var(--chain-base) + var(--chain-rail) / 2 - 1px);
         width: calc(var(--chain-step) + 2px);
-        height: calc(var(--chain-bend) + 1px + var(--bs-border-width));
+        border-top: var(--chain-line);
         border-right: var(--chain-line);
-        border-bottom: var(--chain-line);
-        border-bottom-right-radius: 0.5rem;
+        border-top-right-radius: 0.5rem;
         content: "";
         pointer-events: none;
     }
@@ -204,27 +239,36 @@
     // A closed branch shows no rows: only a stub leads to its row
     &:not([open])::before {
         border-right: 0;
-        border-bottom-right-radius: 0;
+        border-top-right-radius: 0;
     }
 
-    // The line it starts on goes on through the row, down to the change
+    // The line it starts on goes on through the row, down to the next change
     &::after {
         @include chain-line(var(--chain-base));
     }
 }
 
-// A branch on the top change of a line: the line it starts on begins at its bend. That is the top of the chain,
-// with the rows above it closed or not, and the top of a branch.
-.chain > .chain-group:first-child > ol:first-of-type > .chain-branch:first-child,
-.chain > .chain-group:first-child > .show-more:not([open]) + ol > .chain-branch:first-child,
-.chain > ol.chain-group:first-child > .chain-branch:first-child,
-.chain-branch > ol > .chain-branch:first-child {
+// A branch on the last change of a line: the line it starts on ends at its bend. That is the end of the chain, with
+// the rows after it closed or not, and the end of a branch.
+.chain > .is-after:has(> .show-more:not([open])) > ol:first-of-type > .chain-branch:last-child,
+.chain > .is-after:not(:has(> .show-more:not([open]))) > ol:last-of-type > .chain-branch:last-child,
+.chain-branch > ol > .chain-branch:last-child {
     > ol::after {
         display: none;
     }
 
     > .chain-fork::after {
-        top: var(--chain-bend);
+        bottom: auto;
+        height: calc(var(--chain-bend) + var(--bs-border-width));
+    }
+}
+
+// A branch on a commit the chain does not name starts on no line
+.chain > .is-others > .chain-branch {
+    > ol::after,
+    > .chain-fork::before,
+    > .chain-fork::after {
+        display: none;
     }
 }
 
