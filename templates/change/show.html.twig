@@ -202,24 +202,13 @@
 
                         {# The open changes Gerrit cannot merge together with this one, as its section "Merge conflicts" #}
                         {% if change.mergeConflicts is not empty %}
-                            <section class="detail-section is-flush" aria-labelledby="conflicts-title">
+                            <section class="detail-section" aria-labelledby="conflicts-title">
                                 <h2 id="conflicts-title" class="detail-section-title">Merge conflicts <span class="detail-count">{{ change.mergeConflicts|length }}</span></h2>
                                 {# The first ones, the rest on a click: a change of many files conflicts with dozens #}
                                 {% set shown = 5 %}
-                                <ul class="row-list">
-                                    {% for number in change.mergeConflicts|slice(0, shown) %}
-                                        <li>
-                                            {{- _self.mergeConflict(
-                                                number,
-                                                (mergeConflicts ?? {})[number] ?? null
-                                            ) -}}
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                                {% if change.mergeConflicts|length > shown %}
-                                    {% set more = change.mergeConflicts|length - shown %}
-                                    <ul class="row-list show-more-rows">
-                                        {% for number in change.mergeConflicts|slice(shown) %}
+                                <div class="row-list">
+                                    <ul>
+                                        {% for number in change.mergeConflicts|slice(0, shown) %}
                                             <li>
                                                 {{- _self.mergeConflict(
                                                     number,
@@ -228,16 +217,29 @@
                                             </li>
                                         {% endfor %}
                                     </ul>
-                                    {{ toggles.toggle(
-                                        'Show ' ~ more ~ ' more ' ~ (more == 1 ? 'change' : 'changes'),
-                                        true
-                                    ) }}
-                                {% endif %}
+                                    {% if change.mergeConflicts|length > shown %}
+                                        {% set more = change.mergeConflicts|length - shown %}
+                                        <ul class="show-more-rows">
+                                            {% for number in change.mergeConflicts|slice(shown) %}
+                                                <li>
+                                                    {{- _self.mergeConflict(
+                                                        number,
+                                                        (mergeConflicts ?? {})[number] ?? null
+                                                    ) -}}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                        {{ toggles.toggle(
+                                            'Show ' ~ more ~ ' more ' ~ (more == 1 ? 'change' : 'changes'),
+                                            true
+                                        ) }}
+                                    {% endif %}
+                                </div>
                             </section>
                         {% endif %}
 
                         {% if issues is not empty %}
-                            <section class="detail-section is-flush" aria-labelledby="issues-title">
+                            <section class="detail-section" aria-labelledby="issues-title">
                                 <h2 id="issues-title" class="detail-section-title">Issues <span class="detail-count">{{ issues|length }}</span></h2>
                                 <ul class="row-list">
                                     {% for item in issues %}
@@ -247,28 +249,14 @@
                             </section>
                         {% endif %}
 
-                        <section class="detail-section is-flush" aria-labelledby="files-title">
+                        <section class="detail-section" aria-labelledby="files-title">
                             <h2 id="files-title" class="detail-section-title">Files <span class="detail-count">{{ change.affectedFiles ?? files|length }}</span></h2>
                             {% if files is not empty %}
                                 {# The first ones, the rest on a click: a big change has hundreds #}
                                 {% set shown = 20 %}
-                                <ul class="row-list">
-                                    {% for file in files|slice(0, shown) %}
-                                        <li>{{ _self.file(
-                                            file,
-                                            closed,
-                                            fileDetails[file] ?? null,
-                                            change.hasConflict(file),
-                                            change.commentCountOf(file),
-                                            change.unresolvedCountOf(file),
-                                            change,
-                                        ) }}</li>
-                                    {% endfor %}
-                                </ul>
-                                {% if files|length > shown %}
-                                    {% set more = files|length - shown %}
-                                    <ul class="row-list show-more-rows">
-                                        {% for file in files|slice(shown) %}
+                                <div class="row-list">
+                                    <ul>
+                                        {% for file in files|slice(0, shown) %}
                                             <li>{{ _self.file(
                                                 file,
                                                 closed,
@@ -280,11 +268,27 @@
                                             ) }}</li>
                                         {% endfor %}
                                     </ul>
-                                    {{ toggles.toggle(
-                                        'Show ' ~ more ~ ' more ' ~ (more == 1 ? 'file' : 'files'),
-                                        true
-                                    ) }}
-                                {% endif %}
+                                    {% if files|length > shown %}
+                                        {% set more = files|length - shown %}
+                                        <ul class="show-more-rows">
+                                            {% for file in files|slice(shown) %}
+                                                <li>{{ _self.file(
+                                                    file,
+                                                    closed,
+                                                    fileDetails[file] ?? null,
+                                                    change.hasConflict(file),
+                                                    change.commentCountOf(file),
+                                                    change.unresolvedCountOf(file),
+                                                    change,
+                                                ) }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                        {{ toggles.toggle(
+                                            'Show ' ~ more ~ ' more ' ~ (more == 1 ? 'file' : 'files'),
+                                            true
+                                        ) }}
+                                    {% endif %}
+                                </div>
                             {% else %}
                                 <p class="detail-empty">No files imported.</p>
                             {% endif %}

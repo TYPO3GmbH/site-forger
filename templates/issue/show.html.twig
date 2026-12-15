@@ -128,7 +128,7 @@
                         </section>
 
                         {% if (subtasks ?? []) is not empty %}
-                            <section class="detail-section is-flush" aria-labelledby="subtasks-title">
+                            <section class="detail-section" aria-labelledby="subtasks-title">
                                 <h2 id="subtasks-title" class="detail-section-title">Subtasks <span class="detail-count">{{ subtasks|length }}</span></h2>
                                 <ul class="row-list">
                                     {% for subtask in subtasks %}
@@ -140,7 +140,7 @@
 
                         {# The relations of Forge other than duplicates, see Relations::relatedIssuesOf() #}
                         {% if (relatedIssues ?? []) is not empty %}
-                            <section class="detail-section is-flush" aria-labelledby="related-issues-title">
+                            <section class="detail-section" aria-labelledby="related-issues-title">
                                 <h2 id="related-issues-title" class="detail-section-title">Related issues <span class="detail-count">{{ relatedIssues|length }}</span></h2>
                                 <ul class="row-list">
                                     {% for item in relatedIssues %}
@@ -151,7 +151,7 @@
                         {% endif %}
 
                         {% if issue.attachments is not empty %}
-                            <section class="detail-section is-flush" aria-labelledby="attachments-title">
+                            <section class="detail-section" aria-labelledby="attachments-title">
                                 <h2 id="attachments-title" class="detail-section-title">
                                     {#- -#}Files <span class="detail-count">{{ issue.attachments|length }}</span>
                                 {#- -#}</h2>

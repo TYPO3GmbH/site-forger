@@ -1,8 +1,8 @@
 {#
- # The relation chain of a change: the changes it is based on and those based on it, the top first, as Gerrit
- # shows them, as a stack on a line. When the chain tells the parent of each change, see App\Document\ChainTree,
- # a change with more changes based on it shows the others as a branch beside the line. Only the nearest changes of
- # the line show, the rest on a click: a chain has up to dozens.
+ # The relation chain of a change as a stack on a line, from its base down: the changes it is based on, the change
+ # itself, then those based on it. Gerrit shows them the other way round. When the chain tells the parent of each
+ # change, see App\Document\ChainTree, a change with more changes based on it shows the others as a branch beside
+ # the line. Only the nearest changes of the line show, the rest on a click: a chain has up to dozens.
  # Expects: change, an App\Document\Change with a chain;
  #          chain, the changes of the chain the index has, by number.
  #}
@@ -10,9 +10,11 @@
 {% import '_macros/more.html.twig' as toggles %}
 {% set tree = change.chainTree %}
 {% set near = 2 %}
-{# The nodes of the tree, else the links of the chain: the macro row() takes either #}
-{% set above = tree is not null ? tree.above : change.chainAbove %}
-{% set below = tree is not null ? tree.below : change.chainBelow %}
+{# The nodes of the tree, else the links of the chain: the macro item() takes either. Both tell the top first #}
+{% set before = (tree is not null ? tree.below : change.chainBelow)|reverse %}
+{% set after = (tree is not null ? tree.above : change.chainAbove)|reverse %}
+{% set branches = tree.current.branches ?? [] %}
+{% set others = tree.others ?? [] %}
 {# The rows leave out the owner when one person owns the whole chain #}
 {% set owners = [change.owner] %}
 {% for indexed in chain %}
@@ -20,103 +22,104 @@
 {% endfor %}
 {% set distinct = owners|reduce((unique, owner) => owner in unique ? unique : unique|merge([owner]), []) %}
 {% set known = distinct|length == 1 ? ['owner'] : [] %}
-<section class="detail-section is-flush" aria-labelledby="chain-title">
+<section class="detail-section" aria-labelledby="chain-title">
     <h2 id="chain-title" class="detail-section-title">
         Relation chain <span class="detail-count">{{ change.chain|length }}</span>
     </h2>
-    {% if known is not empty and change.ownerPerson is not null %}
-        <p class="chain-owner">All by {{ user.inline(change.ownerPerson, 24, role: 'Owner') }}</p>
-    {% endif %}
-    <div class="row-list chain">
-        {% if above is not empty or (tree.others ?? []) is not empty %}
-            {% set far = above|length - near %}
-            <div class="chain-group">
-                <p class="chain-label">
-                    Based on this change <span class="detail-count">{{ change.chainAbove|length }}</span>
-                </p>
-                {% if (tree.others ?? []) is not empty %}
-                    <ol>
-                        {% for branch in tree.others %}
-                            {{ _self.branch(branch, null, chain, known, 1) }}
-                        {% endfor %}
-                    </ol>
-                {% endif %}
-                {% if far > 0 %}
-                    <ol class="show-more-rows">
-                        {% for item in above|slice(0, far) %}
-                            {{ _self.item(item, chain, known) }}
-                        {% endfor %}
-                    </ol>
-                    {# With the changes of the branches behind the toggle #}
-                    {% set hidden = above|slice(0, far)|reduce((sum, item) => sum + (item.size ?? 1), 0) %}
-                    {{ toggles.toggle('Show ' ~ hidden ~ ' more ' ~ (hidden == 1 ? 'change' : 'changes'), true) }}
-                {% endif %}
-                <ol>
-                    {% for item in above|slice(max(far, 0)) %}
-                        {{ _self.item(item, chain, known) }}
-                    {% endfor %}
-                </ol>
-            </div>
+    <div class="chain-intro">
+        <p class="chain-order">
+            {{ icon('actions-arrow-down') }}
+            <span>Merge order from top to bottom: each change builds on an earlier one.</span>
+        </p>
+        {% if known is not empty and change.ownerPerson is not null %}
+            <p class="chain-owner">All by {{ user.inline(change.ownerPerson, 24, role: 'Owner') }}</p>
         {% endif %}
-        <ol class="chain-group">
-            {{ _self.item(tree.current ?? change.chainLink, chain, known, change) }}
-        </ol>
-        {% if below is not empty %}
-            {% set far = below|length - near %}
-            <div class="chain-group">
+    </div>
+    <div class="row-list chain">
+        {% if before is not empty %}
+            {% set far = max(before|length - near, 0) %}
+            <div class="chain-group is-before">
                 <p class="chain-label">
-                    This change is based on <span class="detail-count">{{ below|length }}</span>
+                    Merge before this change <span class="detail-count">{{ before|length }}</span>
                 </p>
-                <ol>
-                    {% for item in below|slice(0, near) %}
-                        {{ _self.item(item, chain, known) }}
-                    {% endfor %}
-                </ol>
                 {% if far > 0 %}
                     <ol class="show-more-rows">
-                        {% for item in below|slice(near) %}
+                        {% for item in before|slice(0, far) %}
                             {{ _self.item(item, chain, known) }}
                         {% endfor %}
                     </ol>
                     {{ toggles.toggle('Show ' ~ far ~ ' more ' ~ (far == 1 ? 'change' : 'changes'), true) }}
                 {% endif %}
+                <ol>
+                    {% for item in before|slice(far) %}
+                        {{ _self.item(item, chain, known) }}
+                    {% endfor %}
+                </ol>
             </div>
+        {% endif %}
+        <ol class="chain-group is-this">
+            {{ _self.row(change.chainLink, change, known, true, tree.current ?? null) }}
+        </ol>
+        {% if after is not empty or branches is not empty or others is not empty %}
+            <div class="chain-group is-after">
+                <p class="chain-label">
+                    Merge after this change <span class="detail-count">{{ change.chainAbove|length }}</span>
+                </p>
+                {% if after is not empty or branches is not empty %}
+                    <ol>
+                        {% for branch in branches %}
+                            {{ _self.branch(branch, change.chainLink, chain, known, 1) }}
+                        {% endfor %}
+                        {% for item in after|slice(0, near) %}
+                            {{ _self.item(item, chain, known) }}
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+                {% if after|length > near %}
+                    <ol class="show-more-rows">
+                        {% for item in after|slice(near) %}
+                            {{ _self.item(item, chain, known) }}
+                        {% endfor %}
+                    </ol>
+                    {# With the changes of the branches behind the toggle #}
+                    {% set hidden = after|slice(near)|reduce((sum, item) => sum + (item.size ?? 1), 0) %}
+                    {{ toggles.toggle('Show ' ~ hidden ~ ' more ' ~ (hidden == 1 ? 'change' : 'changes'), true) }}
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if others is not empty %}
+            <ol class="chain-group is-others">
+                {% for branch in others %}
+                    {{ _self.branch(branch, null, chain, known, 1) }}
+                {% endfor %}
+            </ol>
         {% endif %}
     </div>
 </section>
 
 {#
- # A change of the chain: a node of the tree with its branches above it, or a link of the chain without the tree.
- # current, the change of the page: its row is marked.
+ # A change of the chain: a node of the tree with its branches below it, or a link of the chain without the tree.
  #}
-{% macro item(item, chain, known, current = null) %}
+{% macro item(item, chain, known) %}
     {% if item.link is defined %}
+        {{ _self.row(item.link, chain[item.link.number] ?? null, known, false, item) }}
         {% for branch in item.branches %}
             {{ _self.branch(branch, item.link, chain, known, 1) }}
         {% endfor %}
-        {{ _self.row(item.link, current ?? chain[item.link.number] ?? null, known, current is not null, item) }}
     {% else %}
-        {{ _self.row(item, current ?? chain[item.number] ?? null, known, current is not null) }}
+        {{ _self.row(item, chain[item.number] ?? null, known, false) }}
     {% endif %}
 {% endmacro %}
 
 {#
- # A branch of the tree: its changes, the top first, and below them the fork from the change it starts on. A branch
- # of up to two changes shows them when one is open. A longer or a closed one shows them on a click.
+ # A branch of the tree: the fork from the change it starts on, below it its changes. A branch of up to two changes
+ # shows them when one is open. A longer or a closed one shows them on a click.
  # base, the change the branch starts on, null when the chain does not name it.
  #}
 {% macro branch(branch, base, chain, known, depth) %}
     {% set first = branch.first.link %}
     {% set size = branch.size %}
     <li class="chain-branch is-depth-{{ min(depth, 4) }}{{ branch.isOpen ? '' : ' is-closed' }}">
-        <ol class="show-more-rows">
-            {% for node in branch.nodes %}
-                {% for inner in node.branches %}
-                    {{ _self.branch(inner, node.link, chain, known, depth + 1) }}
-                {% endfor %}
-                {{ _self.row(node.link, chain[node.link.number] ?? null, known, false, node) }}
-            {% endfor %}
-        </ol>
         <details class="show-more is-row chain-fork"{% if branch.isOpen and size <= 2 %} open{% endif %}>
             <summary>
                 {{ icon('actions-code-fork') }}
@@ -130,6 +133,14 @@
                 {{ icon('actions-chevron-down') }}
             </summary>
         </details>
+        <ol>
+            {% for node in branch.nodes|reverse %}
+                {{ _self.row(node.link, chain[node.link.number] ?? null, known, false, node) }}
+                {% for inner in node.branches %}
+                    {{ _self.branch(inner, node.link, chain, known, depth + 1) }}
+                {% endfor %}
+            {% endfor %}
+        </ol>
     </li>
 {% endmacro %}
 
@@ -155,7 +166,7 @@
             {% set newest = max(link.currentPatchSet, indexed.patchsets ?? 0) %}
             <span
                 class="status status-warning"
-                title="The chain has patch set {{ link.patchSet }} of {{ newest }}, the changes above it need a rebase"
+                title="The chain has patch set {{ link.patchSet }} of {{ newest }}, what is based on it needs a rebase"
             >
                 {{- icon('actions-exclamation-triangle') }}Patch set {{ link.patchSet }} of {{ newest -}}
             </span>

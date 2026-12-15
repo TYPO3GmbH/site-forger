@@ -1,0 +1,18 @@
+// The lists in the sections of a detail page, each in a frame, see templates/change/show.html.twig
+
+// The template bundle puts the tool of a row beside it only in a list without a frame around several lists
+.row-list > ul > li:has(> .row-list-tool) {
+    display: flex;
+
+    > .row-list-item {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+// On a phone the frames go closer to the edges of the panel, the rows need the room
+@media (max-width: 575.98px) {
+    .detail-section > .row-list:not(.is-flush) {
+        margin-inline: calc(var(--space-4) * -1);
+    }
+}
