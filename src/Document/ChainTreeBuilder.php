@@ -101,7 +101,7 @@ final class ChainTreeBuilder
     }
 
     /**
-     * The change the line takes above a change, see ChainTree. A closed one on an older patch set ends the line.
+     * The change the line takes above a change, see ChainTree.
      */
     private function next(ChainLink $link): ?ChainLink
     {
@@ -110,13 +110,8 @@ final class ChainTreeBuilder
             fn (ChainLink $child): bool => !isset($this->placed[$child->number]),
         );
         usort($children, fn (ChainLink $a, ChainLink $b): int => $this->rank($b, $link) <=> $this->rank($a, $link));
-        $next = $children[0] ?? null;
-        // A closed change on an older patch set is a dead end beside the line, not its top
-        if (null !== $next && $next->isClosed() && $next->parentPatchSet !== $link->currentPatchSet) {
-            return null;
-        }
 
-        return $next;
+        return $children[0] ?? null;
     }
 
     /**
