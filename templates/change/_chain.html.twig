@@ -22,7 +22,7 @@
 {% endfor %}
 {% set distinct = owners|reduce((unique, owner) => owner in unique ? unique : unique|merge([owner]), []) %}
 {% set known = distinct|length == 1 ? ['owner'] : [] %}
-<section class="detail-section is-flush" aria-labelledby="chain-title">
+<section class="detail-section" aria-labelledby="chain-title">
     <h2 id="chain-title" class="detail-section-title">
         Relation chain <span class="detail-count">{{ change.chain|length }}</span>
     </h2>

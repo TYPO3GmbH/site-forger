@@ -941,7 +941,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $files = array_map(static fn (int $number): string => sprintf('Classes/File%02d.php', $number), range(1, 23));
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(self::CHANGE + ['files' => $files]), 'message' => '', 'issues' => []]);
 
-        [$shown, $collapsed] = explode('<ul class="row-list show-more-rows', $html);
+        [$shown, $collapsed] = explode('<ul class="show-more-rows', $html);
         self::assertSame(20, substr_count($shown, ': the changes touching this file"'));
         self::assertStringContainsString('<span class="show-more-closed">Show 3 more files</span>', $collapsed);
         self::assertSame(3, substr_count($collapsed, ': the changes touching this file"'));
@@ -1242,7 +1242,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             'issues' => [],
         ]);
 
-        [$shown, $collapsed] = explode('<ul class="row-list show-more-rows', $html);
+        [$shown, $collapsed] = explode('<ul class="show-more-rows', $html);
         self::assertSame(5, substr_count($shown, 'target="gerrit950'));
         self::assertStringContainsString('<span class="show-more-closed">Show 2 more changes</span>', $collapsed);
         self::assertSame(2, substr_count($collapsed, 'target="gerrit950'));
