@@ -174,6 +174,10 @@ final class MapperTest extends TestCase
                 $change['chain'],
             ),
         );
+        self::assertSame(
+            [[97865, 1], [97800, 4], [null, null]],
+            array_map(static fn (array $link): array => [$link['parent'], $link['parentPatchSet']], $change['chain']),
+        );
         self::assertSame(['id' => 14410, 'name' => 'Jane Doe', 'username' => 'jdoe'], $change['owner']);
         self::assertSame('resolves', $change['issues'][0]['relation']);
         self::assertSame('Under Review', $change['issues'][0]['status']);

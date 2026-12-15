@@ -20,8 +20,11 @@ use App\Enum\ReviewStatusEnum;
 final readonly class ChainLink
 {
     /**
-     * @param int $patchSet        the patch set of the change in the chain
-     * @param int $currentPatchSet the current patch set of the change
+     * @param int      $patchSet        the patch set of the change in the chain
+     * @param int      $currentPatchSet the current patch set of the change
+     * @param int|null $parentNumber    the change of the chain it is based on, null for another commit
+     * @param int|null $parentPatchSet  the patch set of that change it is based on
+     * @param bool     $knowsParent     whether the import told the parent: changes imported before did not
      */
     public function __construct(
         public int $number,
@@ -29,6 +32,9 @@ final readonly class ChainLink
         public int $currentPatchSet,
         public ?ReviewStatusEnum $status,
         public string $subject,
+        public ?int $parentNumber = null,
+        public ?int $parentPatchSet = null,
+        public bool $knowsParent = false,
     ) {
     }
 
@@ -43,7 +49,15 @@ final readonly class ChainLink
             currentPatchSet: (int) ($link['current_patch_set'] ?? 0),
             status: ReviewStatusEnum::tryFrom((string) ($link['status'] ?? '')),
             subject: (string) ($link['subject'] ?? ''),
+            parentNumber: isset($link['parent']['number']) ? (int) $link['parent']['number'] : null,
+            parentPatchSet: isset($link['parent']['patch_set']) ? (int) $link['parent']['patch_set'] : null,
+            knowsParent: array_key_exists('parent', $link),
         );
+    }
+
+    public function isClosed(): bool
+    {
+        return null !== $this->status && $this->status->isClosed();
     }
 
     /**

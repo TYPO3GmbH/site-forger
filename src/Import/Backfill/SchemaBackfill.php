@@ -74,7 +74,7 @@ final readonly class SchemaBackfill
     }
 
     /**
-     * Whether the steps lead from the version of ImportSchema to the current one of the index.
+     * Whether the steps lead every document from the version of ImportSchema to the current one of the index.
      *
      * @param 'issue'|'review' $index
      */
@@ -82,7 +82,7 @@ final readonly class SchemaBackfill
     {
         $from = [];
         foreach ($this->steps as $step) {
-            if ($step instanceof SchemaStep && $step->index() === $index) {
+            if ($step instanceof SchemaStep && $step->index() === $index && $step->liftsAll()) {
                 $from[] = $step->from();
             }
         }

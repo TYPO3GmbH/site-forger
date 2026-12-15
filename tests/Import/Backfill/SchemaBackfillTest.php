@@ -16,6 +16,7 @@ use App\Import\Backfill\BackfillStep;
 use App\Import\Backfill\ChangeClosedOn;
 use App\Import\Backfill\ChangeReviewLines;
 use App\Import\Backfill\ChangeVoters;
+use App\Import\Backfill\ClosedChangeChain;
 use App\Import\Backfill\IssueTags;
 use App\Import\Backfill\SchemaBackfill;
 use App\Import\Backfill\SchemaStep;
@@ -54,6 +55,7 @@ final class SchemaBackfillTest extends KernelTestCase
                 ChangeClosedOn::class,
                 ChangeVoters::class,
                 ChangeReviewLines::class,
+                ClosedChangeChain::class,
                 ChangeActivity::class,
             ],
             $steps,
@@ -73,23 +75,36 @@ final class SchemaBackfillTest extends KernelTestCase
         $backfill = $this->backfill();
 
         self::assertTrue($backfill->reaches(Indices::REVIEW, ImportSchema::REVIEW));
-        self::assertTrue($backfill->reaches(Indices::REVIEW, 4));
-        // Version 3 has no review log: only Gerrit lifts it
+        // Only Gerrit tells the parents in the chain of an open change of version 7, and the log of version 3
+        self::assertFalse($backfill->reaches(Indices::REVIEW, 7));
         self::assertFalse($backfill->reaches(Indices::REVIEW, 3));
         self::assertTrue($backfill->reaches(Indices::ISSUE, ImportSchema::ISSUE - 1));
         self::assertFalse($backfill->reaches(Indices::ISSUE, ImportSchema::ISSUE - 2));
     }
 
+    public function testOnlyClosedChangesTakeTheVersionOfTheChainWithoutGerrit(): void
+    {
+        $step = new ClosedChangeChain();
+
+        self::assertSame(
+            [ImportSchema::writtenBy(7), ['terms' => ['reviewstatus' => ['MERGED', 'ABANDONED']]]],
+            $step->outdated()['bool']['filter'],
+        );
+        self::assertSame(
+            [7 => ['chain' => [], ImportSchema::FIELD => 8]],
+            $step->lift([['id' => 7, 'reviewstatus' => 'MERGED']]),
+        );
+    }
+
     public function testTheStatusTellsWhatLiftsEachVersion(): void
     {
-        $versions = PendingImport::versions(Indices::REVIEW, [3 => 10, 6 => 30, 4 => 20, 7 => 40], $this->backfill());
+        $versions = PendingImport::versions(Indices::ISSUE, [4 => 10, 5 => 30, 6 => 40], $this->backfill());
 
         self::assertSame(
             [
-                ['version' => 7, 'documents' => 40, 'state' => 'current'],
-                ['version' => 6, 'documents' => 30, 'state' => 'backfill'],
-                ['version' => 4, 'documents' => 20, 'state' => 'backfill'],
-                ['version' => 3, 'documents' => 10, 'state' => 'import'],
+                ['version' => 6, 'documents' => 40, 'state' => 'current'],
+                ['version' => 5, 'documents' => 30, 'state' => 'backfill'],
+                ['version' => 4, 'documents' => 10, 'state' => 'import'],
             ],
             $versions,
         );

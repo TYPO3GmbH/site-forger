@@ -415,14 +415,28 @@ final class GerritChangeImporterTest extends TestCase
 
     public function testAnOpenChangeHasItsChainAClosedOneNone(): void
     {
-        $link = static fn (int $number, int $patchSet, int $current, string $subject): array => [
+        $link = static fn (int $number, int $patchSet, int $current, string $subject, string $parent): array => [
             '_change_number' => $number,
             '_revision_number' => $patchSet,
             '_current_revision_number' => $current,
             'status' => 'NEW',
-            'commit' => ['subject' => $subject],
+            'commit' => [
+                'commit' => 'c' . $number . $patchSet,
+                'parents' => [['commit' => $parent]],
+                'subject' => $subject,
+            ],
         ];
-        $related = ")]}'\n" . json_encode(['changes' => [$link(2, 1, 2, 'Above'), $link(1, 3, 3, 'This')]]);
+        // 3 is based on patch set 2 of the change itself, which the chain has in patch set 3; 1 on its branch
+        $related = ")]}'\n" . json_encode(['changes' => [
+            $link(3, 1, 1, 'Beside', 'c12'),
+            $link(2, 1, 2, 'Above', 'c13'),
+            $link(1, 3, 3, 'This', 'base'),
+        ]]);
+        $older = ")]}'\n" . json_encode([
+            ['_number' => 1, 'revisions' => ['c12' => ['_number' => 2]]],
+            // The merged change the chain starts on is no part of it
+            ['_number' => 9, 'revisions' => ['base' => ['_number' => 4]]],
+        ]);
         $change = [
             '_number' => 1,
             'status' => 'NEW',
@@ -442,13 +456,38 @@ final class GerritChangeImporterTest extends TestCase
             ]],
         ];
 
-        $importer = $this->importer([new Response(200, [], $related)]);
+        $importer = $this->importer([new Response(200, [], $related), new Response(200, [], $older)]);
         $chain = $importer->documents([$change])[1]['chain'];
 
         self::assertSame('/changes/1/revisions/current/related', $this->api->request(0)->getUri()->getPath());
+        // The older patch set 2 of the change and the base of the chain are no patch set of the chain
+        $query = $this->api->request(1)->getUri()->getQuery();
+        self::assertStringContainsString('q=commit%3Ac12%20OR%20commit%3Abase', $query);
         self::assertSame([
-            ['number' => 2, 'patch_set' => 1, 'current_patch_set' => 2, 'status' => 'NEW', 'subject' => 'Above'],
-            ['number' => 1, 'patch_set' => 3, 'current_patch_set' => 3, 'status' => 'NEW', 'subject' => 'This'],
+            [
+                'number' => 3,
+                'patch_set' => 1,
+                'current_patch_set' => 1,
+                'status' => 'NEW',
+                'subject' => 'Beside',
+                'parent' => ['number' => 1, 'patch_set' => 2],
+            ],
+            [
+                'number' => 2,
+                'patch_set' => 1,
+                'current_patch_set' => 2,
+                'status' => 'NEW',
+                'subject' => 'Above',
+                'parent' => ['number' => 1, 'patch_set' => 3],
+            ],
+            [
+                'number' => 1,
+                'patch_set' => 3,
+                'current_patch_set' => 3,
+                'status' => 'NEW',
+                'subject' => 'This',
+                'parent' => null,
+            ],
         ], $chain);
         // A merged change asks for nothing
         self::assertSame([], $this->importer([])->documents([['status' => 'MERGED'] + $change])[1]['chain']);

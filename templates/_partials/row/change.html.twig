@@ -13,7 +13,8 @@
  # Expects: change, an App\Document\Change
  # Optional: size, "xs", "s", "m" or "l", "m" without;
  #           known, what every row of the list has in common, left out of the rows;
- #           relation, for "m": how it belongs to the page, like "Resolves this issue".
+ #           relation, for "m": how it belongs to the page, like "Resolves this issue";
+ #           extra, more pills after the others, like the outdated patch set of a relation chain.
  #}
 {% import '_macros/status.html.twig' as status %}
 {% import '_macros/user.html.twig' as user %}
@@ -28,6 +29,7 @@
 {% set pills %}
     {% if conflict %}<span class="status status-danger" title="Gerrit cannot merge it, it needs a rebase">Merge conflict</span>{% endif %}
     {{ status.unresolved(change) }}
+    {{ extra ?? '' }}
 {% endset %}
 {# The avatar beside the name, so it is clear whom it shows #}
 {% set known = known ?? [] %}

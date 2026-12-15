@@ -1110,10 +1110,13 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         // Forger has the change above: its row; not the one below: its number and subject
         self::assertStringContainsString('href="/change/81300"', $html);
         self::assertStringContainsString('Based on this change', $html);
-        self::assertStringContainsString('<span class="detail-number">81100</span>', $html);
-        self::assertStringContainsString('This change is based on it', $html);
-        self::assertStringContainsString('<li class="is-current" aria-current="true">', $html);
+        self::assertStringContainsString('href="https://review.typo3.org/c/Packages/TYPO3.CMS/+/81100/"', $html);
+        self::assertStringContainsString('This change is based on', $html);
+        self::assertStringContainsString('is-current" aria-current="true">', $html);
         self::assertStringContainsString('The chain has patch set 2 of 3', $html);
+        // One person owns the whole chain: the rows leave the owner out
+        self::assertStringContainsString('<p class="chain-owner">', $html);
+        self::assertStringNotContainsString('Show ', $html);
         self::assertLessThan(strpos($html, '81100'), strpos($html, '81300'));
 
         $html = $this->twig->load('change/show.html.twig')->renderBlock(
@@ -1121,6 +1124,59 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
             ['change' => Change::fromDocument(self::CHANGE), 'message' => '', 'issues' => []],
         );
         self::assertStringNotContainsString('chain-title', $html);
+    }
+
+    public function testARelationChainShowsTheNearestChangesAndTheRestOnAClick(): void
+    {
+        $link = static fn (int $number): array => [
+            'number' => $number,
+            'patch_set' => 1,
+            'current_patch_set' => 1,
+            'status' => 'NEW',
+            'subject' => 'Change ' . $number,
+        ];
+        $chain = [...array_map($link, range(81240, 81235)), $link(81234), ...array_map($link, range(81233, 81229))];
+
+        $html = $this->twig->load('change/show.html.twig')->renderBlock('body', [
+            'change' => Change::fromDocument(self::CHANGE + ['chain' => $chain]),
+            'message' => '',
+            'issues' => [],
+            'chain' => [],
+        ]);
+
+        self::assertStringContainsString('Show 4 more changes', $html);
+        self::assertStringContainsString('Show 3 more changes', $html);
+        // The far changes above come before their toggle, the nearest ones after it
+        $toggle = (int) strpos($html, 'Show 4 more changes');
+        self::assertLessThan($toggle, strpos($html, 'Change 81240'));
+        self::assertGreaterThan($toggle, strpos($html, 'Change 81236'));
+    }
+
+    public function testARelationChainShowsItsBranches(): void
+    {
+        $link = static fn (int $number, ?int $parent, int $patchSet): array => [
+            'number' => $number,
+            'patch_set' => 1,
+            'current_patch_set' => 3,
+            'status' => 'NEW',
+            'subject' => 'Change ' . $number,
+            'parent' => null === $parent ? null : ['number' => $parent, 'patch_set' => $patchSet],
+        ];
+        // 81236 is based on the current patch set of the change, 81235 on an older one
+        $chain = [$link(81236, 81234, 3), $link(81235, 81234, 2), $link(81234, null, 0)];
+
+        $html = $this->twig->load('change/show.html.twig')->renderBlock('body', [
+            'change' => Change::fromDocument(self::CHANGE + ['chain' => $chain]),
+            'message' => '',
+            'issues' => [],
+            'chain' => [],
+        ]);
+
+        self::assertStringContainsString('class="chain-branch is-depth-1"', $html);
+        self::assertMatchesRegularExpression('/1 change branches off\s+on the older patch set\s+2 of 81234/', $html);
+        self::assertStringContainsString('On patch set 2 of 3', $html);
+        // The branch comes between the line above the change and the change
+        self::assertLessThan(strpos($html, 'Change 81235'), strpos($html, 'Change 81236'));
     }
 
     public function testAChangeShowsTheChangesItConflictsWith(): void

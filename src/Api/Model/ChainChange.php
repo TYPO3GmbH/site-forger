@@ -47,6 +47,18 @@ final readonly class ChainChange
         )]
         public bool $outdated,
         #[OA\Property(
+            description: 'The number of the change of the chain it is directly based on. Two changes with the same '
+                . 'parent are branches of the chain. Null at the base of the chain, and while Forger does not know it.',
+            example: 97792,
+        )]
+        public ?int $parent,
+        #[OA\Property(
+            description: 'The patch set of the parent it is based on. It needs a rebase when the parent has a newer '
+                . 'one. Null without a parent.',
+            example: 2,
+        )]
+        public ?int $parentPatchSet,
+        #[OA\Property(
             description: 'The change on Gerrit.',
             format: 'uri',
             example: 'https://review.typo3.org/c/Packages/TYPO3.CMS/+/97794/',

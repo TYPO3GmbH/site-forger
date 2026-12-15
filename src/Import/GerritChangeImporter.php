@@ -326,16 +326,78 @@ final class GerritChangeImporter
     /**
      * The relation chain of an open change: the changes it is based on and those based on it, the top first, the
      * change itself among them. Gerrit tells it for one change at a time, so the closed ones go without it.
+     * A change of the chain may be based on an older patch set of another one: Gerrit names that commit only. One
+     * query finds the changes of these commits, see olderRevisions().
      *
-     * @return list<array{number: int, patch_set: int, current_patch_set: int, status: string, subject: string}>
+     * @return list<array{
+     *     number: int,
+     *     patch_set: int,
+     *     current_patch_set: int,
+     *     status: string,
+     *     subject: string,
+     *     parent: array{number: int, patch_set: int}|null,
+     * }>
      *
      * @throws ApiFailure
      */
     private function chain(int $number): array
     {
         $related = $this->ofChange(sprintf('/changes/%d/revisions/current/related', $number), 'the chain');
+        $changes = (array) ($related['changes'] ?? []);
 
-        return self::chainOf((array) ($related['changes'] ?? []));
+        return self::chainOf($changes, $this->olderRevisions(self::unknownParents($changes)));
+    }
+
+    /**
+     * The changes and patch sets of commits, by commit. A commit of no change, like the base of the chain on its
+     * branch, is left out.
+     *
+     * @param list<string> $commits
+     *
+     * @return array<string, array{number: int, patch_set: int}>
+     *
+     * @throws ApiFailure
+     */
+    private function olderRevisions(array $commits): array
+    {
+        if ([] === $commits) {
+            return [];
+        }
+        $query = implode(' OR ', array_map(static fn (string $commit): string => 'commit:' . $commit, $commits));
+        $revisions = [];
+        foreach ($this->find($query, count($commits), 0, ['ALL_REVISIONS']) as $change) {
+            foreach ((array) ($change['revisions'] ?? []) as $commit => $revision) {
+                if (in_array($commit, $commits, true)) {
+                    $revisions[(string) $commit] = [
+                        'number' => (int) $change['_number'],
+                        'patch_set' => (int) ($revision['_number'] ?? 0),
+                    ];
+                }
+            }
+        }
+
+        return $revisions;
+    }
+
+    /**
+     * The parent commits of the chain that are no patch set of it: older patch sets, or the base of the chain.
+     *
+     * @param array<mixed> $changes the "changes" of the answer of "related"
+     *
+     * @return list<string>
+     */
+    public static function unknownParents(array $changes): array
+    {
+        $commits = self::revisionsOf($changes);
+        $unknown = [];
+        foreach ($changes as $change) {
+            $parent = self::parentCommit($change);
+            if (null !== $parent && !isset($commits[$parent])) {
+                $unknown[] = $parent;
+            }
+        }
+
+        return array_values(array_unique($unknown));
     }
 
     /**
@@ -432,27 +494,80 @@ final class GerritChangeImporter
     }
 
     /**
-     * @param array<mixed> $changes the "changes" of the answer of "related"
+     * The changes of the chain, each with the change and patch set it is based on. That is null when it is based
+     * on a commit of no change in the chain, like the base of the chain on its branch.
      *
-     * @return list<array{number: int, patch_set: int, current_patch_set: int, status: string, subject: string}>
+     * @param array<mixed>                                      $changes the "changes" of the answer of "related"
+     * @param array<string, array{number: int, patch_set: int}> $older   the older patch sets of unknownParents()
+     *
+     * @return list<array{
+     *     number: int,
+     *     patch_set: int,
+     *     current_patch_set: int,
+     *     status: string,
+     *     subject: string,
+     *     parent: array{number: int, patch_set: int}|null,
+     * }>
      */
-    public static function chainOf(array $changes): array
+    public static function chainOf(array $changes, array $older = []): array
     {
+        $revisions = self::revisionsOf($changes);
+        $numbers = array_column($revisions, 'number');
+        // A merged change below the chain is the base of it, not a part
+        $revisions += array_filter(
+            $older,
+            static fn (array $revision): bool => in_array($revision['number'], $numbers, true),
+        );
         $chain = [];
         foreach ($changes as $change) {
             if (!is_array($change) || !isset($change['_change_number'])) {
                 continue;
             }
+            $parent = self::parentCommit($change);
             $chain[] = [
                 'number' => (int) $change['_change_number'],
                 'patch_set' => (int) ($change['_revision_number'] ?? 0),
                 'current_patch_set' => (int) ($change['_current_revision_number'] ?? 0),
                 'status' => (string) ($change['status'] ?? ''),
                 'subject' => (string) ($change['commit']['subject'] ?? ''),
+                'parent' => null === $parent ? null : $revisions[$parent] ?? null,
             ];
         }
 
         return $chain;
+    }
+
+    /**
+     * The patch sets of the chain by their commit.
+     *
+     * @param array<mixed> $changes the "changes" of the answer of "related"
+     *
+     * @return array<string, array{number: int, patch_set: int}>
+     */
+    private static function revisionsOf(array $changes): array
+    {
+        $revisions = [];
+        foreach ($changes as $change) {
+            $commit = is_array($change) ? ($change['commit']['commit'] ?? null) : null;
+            if (is_string($commit) && isset($change['_change_number'])) {
+                $revisions[$commit] = [
+                    'number' => (int) $change['_change_number'],
+                    'patch_set' => (int) ($change['_revision_number'] ?? 0),
+                ];
+            }
+        }
+
+        return $revisions;
+    }
+
+    /**
+     * The commit a change of the chain is based on. A change in the TYPO3 Core has one parent.
+     */
+    private static function parentCommit(mixed $change): ?string
+    {
+        $parent = is_array($change) ? ($change['commit']['parents'][0]['commit'] ?? null) : null;
+
+        return is_string($parent) ? $parent : null;
     }
 
     /**
