@@ -33,13 +33,13 @@ final class ReviewSortQuery
             ReviewSortEnum::LEAST_UPDATED => [['updated_on' => 'asc'], ...self::TIE_BREAKERS],
             ReviewSortEnum::NEWEST => [['created_on' => 'desc']],
             ReviewSortEnum::OLDEST => [['created_on' => 'asc']],
-            // The size is the lines added and removed together, as Gerrit shows it
+            // By the lines ReviewSizeEnum counts, those of tests at a part
             ReviewSortEnum::SMALLEST => [
                 ['_script' => [
                     'type' => 'number',
                     'order' => 'asc',
                     // Without lines, as imported before them, a change counts as empty instead of failing the search
-                    'script' => ['lang' => 'painless', 'source' => ReviewSizeQuery::LINES_SCRIPT],
+                    'script' => ['lang' => 'painless', 'source' => ReviewSizeQuery::REVIEW_LINES_SCRIPT],
                 ]],
                 ['updated_on' => 'desc'],
             ],

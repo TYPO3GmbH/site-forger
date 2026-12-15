@@ -12,7 +12,8 @@ declare(strict_types=1);
 namespace App\Enum;
 
 /**
- * How big a Gerrit change is, by the lines it adds and removes together, as Gerrit counts them.
+ * How big a Gerrit change is, by the lines it adds and removes together, those of tests at a part, see
+ * ReviewLines.
  *
  * Gerrit has no sizes: the label is the name to show, see ReviewSizeQuery for the sizes in the index. The size
  * tells a reviewer at a glance how long the review takes, named like the difficulty of a game, from Easy to

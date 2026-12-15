@@ -43,6 +43,7 @@ use App\Enum\IssueStateFilterEnum;
 use App\Enum\ReviewSortEnum;
 use App\Enum\StreamIntervalEnum;
 use App\Enum\StreamSplitEnum;
+use App\Import\ReviewLines;
 use App\People\UserDirectory;
 use App\Repository\ChangeRepository;
 use App\Repository\IssueRepository;
@@ -426,7 +427,8 @@ class ApiV1Controller extends AbstractController
     #[OA\Parameter(
         name: 'sort',
         description: 'The order of the changes. The default is "relevance" with search words and "updated" without '
-            . 'them. "smallest" sorts by the lines added and removed together.',
+            . 'them. "smallest" sorts by the lines added and removed together, with the lines of tests at 1/'
+            . ReviewLines::TEST_LINES_PER_LINE . '.',
         in: 'query',
         schema: new OA\Schema(type: 'string', enum: ReviewSortEnum::class),
     )]

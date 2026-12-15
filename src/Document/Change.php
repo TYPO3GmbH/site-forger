@@ -51,6 +51,8 @@ final readonly class Change
      * @param list<int>             $mergeConflicts the open changes that conflict with this open one, by number
      * @param string|null           $closedOn       when the change was merged or abandoned, see
      *                                              GerritChangeImporter::closedOn()
+     * @param int|null              $reviewLines    the lines added and removed, those of tests at a part, see
+     *                                              ReviewLines; null for older imports
      */
     public function __construct(
         public int $id,
@@ -91,6 +93,7 @@ final readonly class Change
         public array $comments = [],
         public array $mergeConflicts = [],
         public ?string $closedOn = null,
+        public ?int $reviewLines = null,
     ) {
     }
 
@@ -156,6 +159,7 @@ final readonly class Change
             )),
             mergeConflicts: array_values(array_map(intval(...), (array) ($document['merge_conflicts'] ?? []))),
             closedOn: self::stringOrNull($document['closed_on'] ?? null),
+            reviewLines: self::intOrNull($document['review_lines'] ?? null),
         );
     }
 
@@ -418,13 +422,24 @@ final readonly class Change
         return null !== $this->topic && self::NO_TOPIC !== $this->topic;
     }
 
+    /**
+     * The size by the lines of ReviewLines, by all lines for a change imported before they were counted.
+     */
     public function size(): ?ReviewSizeEnum
     {
         if (null === $this->insertions || null === $this->deletions) {
             return null;
         }
 
-        return ReviewSizeEnum::fromLines($this->insertions + $this->deletions);
+        return ReviewSizeEnum::fromLines($this->reviewLines ?? $this->insertions + $this->deletions);
+    }
+
+    /**
+     * Whether the size counts lines of tests at a part of their number.
+     */
+    public function hasReducedTests(): bool
+    {
+        return null !== $this->reviewLines && $this->reviewLines < (int) $this->insertions + (int) $this->deletions;
     }
 
     /**

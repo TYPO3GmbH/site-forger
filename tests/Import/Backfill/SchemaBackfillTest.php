@@ -14,6 +14,7 @@ namespace App\Tests\Import\Backfill;
 use App\Elastic\Indices;
 use App\Import\Backfill\BackfillStep;
 use App\Import\Backfill\ChangeClosedOn;
+use App\Import\Backfill\ChangeReviewLines;
 use App\Import\Backfill\ChangeVoters;
 use App\Import\Backfill\IssueTags;
 use App\Import\Backfill\SchemaBackfill;
@@ -47,7 +48,14 @@ final class SchemaBackfillTest extends KernelTestCase
 
         // By index, the steps of the import before the stream: the events come from the lifted document
         self::assertSame(
-            [IssueTags::class, IssueActivity::class, ChangeClosedOn::class, ChangeVoters::class, ChangeActivity::class],
+            [
+                IssueTags::class,
+                IssueActivity::class,
+                ChangeClosedOn::class,
+                ChangeVoters::class,
+                ChangeReviewLines::class,
+                ChangeActivity::class,
+            ],
             $steps,
         );
     }
@@ -74,12 +82,12 @@ final class SchemaBackfillTest extends KernelTestCase
 
     public function testTheStatusTellsWhatLiftsEachVersion(): void
     {
-        $versions = PendingImport::versions(Indices::REVIEW, [3 => 10, 5 => 30, 4 => 20, 6 => 40], $this->backfill());
+        $versions = PendingImport::versions(Indices::REVIEW, [3 => 10, 6 => 30, 4 => 20, 7 => 40], $this->backfill());
 
         self::assertSame(
             [
-                ['version' => 6, 'documents' => 40, 'state' => 'current'],
-                ['version' => 5, 'documents' => 30, 'state' => 'backfill'],
+                ['version' => 7, 'documents' => 40, 'state' => 'current'],
+                ['version' => 6, 'documents' => 30, 'state' => 'backfill'],
                 ['version' => 4, 'documents' => 20, 'state' => 'backfill'],
                 ['version' => 3, 'documents' => 10, 'state' => 'import'],
             ],
@@ -110,6 +118,17 @@ final class SchemaBackfillTest extends KernelTestCase
 
         self::assertSame(['voters' => [7, 9]], new ChangeVoters()->derive(['votes' => $votes]));
         self::assertSame(['voters' => []], new ChangeVoters()->derive([]));
+    }
+
+    public function testTheReviewLinesComeFromTheStoredFiles(): void
+    {
+        $files = [
+            ['path' => 'typo3/sysext/core/Classes/Cache.php', 'insertions' => 10, 'deletions' => 5],
+            ['path' => 'typo3/sysext/core/Tests/Unit/CacheTest.php', 'insertions' => 100, 'deletions' => 0],
+        ];
+
+        self::assertSame(['review_lines' => 28], new ChangeReviewLines()->derive(['file_details' => $files]));
+        self::assertSame(['review_lines' => 0], new ChangeReviewLines()->derive([]));
     }
 
     public function testTheStoredTagsAreSplitAtSpaces(): void

@@ -1607,6 +1607,17 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertStringContainsString('status-info is-plain" title="Normal: +40 −20 lines, up to 250 lines changed">Normal</span>', $html);
     }
 
+    public function testTheSizeTellsTheLinesItCounts(): void
+    {
+        $change = Change::fromDocument(self::CHANGE + ['insertions' => 600, 'deletions' => 40, 'review_lines' => 45]);
+        $html = $this->twig->render('_partials/row/change.html.twig', ['change' => $change, 'size' => 'l']);
+
+        self::assertStringContainsString(
+            'title="Easy: +600 −40 lines, counted as 45 as tests count less, up to 50 lines changed">Easy</span>',
+            $html,
+        );
+    }
+
     /**
      * @param list<array<string, mixed>> $buckets
      *
