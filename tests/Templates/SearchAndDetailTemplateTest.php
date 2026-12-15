@@ -1190,8 +1190,11 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         ]);
 
         self::assertStringContainsString('class="chain-branch is-depth-1"', $html);
-        self::assertMatchesRegularExpression('/1 change branches off\s+on the older patch set\s+2 of 81234/', $html);
-        self::assertStringContainsString('On patch set 2 of 3', $html);
+        // The fork, and apart from it the newer patch set the branch has not followed
+        self::assertMatchesRegularExpression('/Fork: 1 change beside the line, based on\s+81234/', $html);
+        self::assertSame(1, substr_count($html, 'class="chain-gap"'));
+        self::assertStringContainsString('81234 is already at patch set 3.', $html);
+        self::assertMatchesRegularExpression('/81235 is based on patch set 2 and needs a rebase\./', $html);
         // The branch comes between the change and the next one on the line, its fork first
         self::assertLessThan(strpos($html, 'Change 81236'), strpos($html, 'Change 81235'));
         self::assertLessThan(strpos($html, 'Change 81235'), strpos($html, 'chain-fork'));

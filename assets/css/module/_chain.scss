@@ -188,6 +188,38 @@
     }
 }
 
+// A gap in the line: the change above has a newer patch set, at the end of its own stub, and the next change has not
+// followed. The line is dashed down to that change.
+.chain-gap {
+    --chain-gap-color: #b26a00;
+    position: relative;
+    padding: calc(var(--chain-bend) - 0.75rem) var(--space-4) calc(var(--chain-bend) - 0.75rem)
+        calc(var(--chain-indent) + var(--chain-step) + var(--chain-rail));
+    color: var(--bs-gray-700);
+    font-size: var(--text-sm);
+    line-height: 1.5rem;
+
+    &::before {
+        @include chain-line(var(--chain-indent));
+        border-left: 2px dashed var(--chain-gap-color);
+    }
+
+    // The stub and the newer patch set at its end
+    &::after {
+        position: absolute;
+        top: calc(var(--chain-bend) - var(--chain-dot) / 2);
+        left: calc(var(--chain-indent) + var(--chain-rail) / 2 + 1px);
+        width: calc(var(--chain-step) + var(--chain-dot) / 2);
+        height: var(--chain-dot);
+        background:
+            radial-gradient(circle closest-side, var(--chain-gap-color) 92%, transparent) right / var(--chain-dot) 100%
+                no-repeat,
+            linear-gradient(var(--chain-gap-color), var(--chain-gap-color)) left / 100% 2px no-repeat;
+        content: "";
+        pointer-events: none;
+    }
+}
+
 .chain-branch {
     position: relative;
 

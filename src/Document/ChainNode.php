@@ -37,12 +37,18 @@ final readonly class ChainNode
     }
 
     /**
-     * Whether it is based on an older patch set of its parent than the current one: it needs a rebase.
+     * Whether its parent has a newer patch set than the one it is based on.
+     */
+    public function isBehind(): bool
+    {
+        return null !== $this->parent && (int) $this->link->parentPatchSet < $this->parent->currentPatchSet;
+    }
+
+    /**
+     * Whether it has to move to the current patch set of its parent. A closed change stays where it is.
      */
     public function needsRebase(): bool
     {
-        return null !== $this->parent
-            && !$this->link->isClosed()
-            && (int) $this->link->parentPatchSet < $this->parent->currentPatchSet;
+        return $this->isBehind() && !$this->link->isClosed();
     }
 }

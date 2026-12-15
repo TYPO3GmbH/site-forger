@@ -52,7 +52,7 @@ final class ChainTreeTest extends TestCase
         self::assertSame(3, $tree->current->size());
     }
 
-    public function testAnOpenChangeOnAnOlderPatchSetGoesOnWithTheLine(): void
+    public function testANewerPatchSetOfTheParentIsNoFork(): void
     {
         $tree = ChainTree::of([self::link(2, 1, 1), self::link(1, null, null, current: 4)], 1);
 
@@ -62,16 +62,27 @@ final class ChainTreeTest extends TestCase
         self::assertSame([], $tree->current->branches);
     }
 
-    public function testAClosedChangeOnAnOlderPatchSetIsABranch(): void
+    public function testAClosedChangeOnAnOlderPatchSetStaysOnTheLine(): void
     {
         $tree = ChainTree::of([self::link(2, 1, 1, 'MERGED'), self::link(1, null, null, current: 4)], 1);
 
         self::assertNotNull($tree);
-        self::assertSame([], $tree->above);
-        $branch = $tree->current->branches[0];
-        self::assertFalse($branch->isOpen());
+        self::assertSame([2], self::numbers($tree->above));
+        self::assertSame([], $tree->current->branches);
+        self::assertTrue($tree->above[0]->isBehind());
         // A closed change needs no rebase
-        self::assertFalse($branch->first()->needsRebase());
+        self::assertFalse($tree->above[0]->needsRebase());
+    }
+
+    public function testTwoChangesOnTheSamePatchSetAreAFork(): void
+    {
+        $tree = ChainTree::of([self::link(3, 1, 4), self::link(2, 1, 4), self::link(1, null, null, current: 4)], 1);
+
+        self::assertNotNull($tree);
+        self::assertSame([2], self::numbers($tree->above));
+        self::assertSame([3], self::numbers($tree->current->branches[0]->nodes));
+        self::assertFalse($tree->above[0]->isBehind());
+        self::assertFalse($tree->current->branches[0]->first()->isBehind());
     }
 
     /**

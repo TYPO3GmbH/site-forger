@@ -2,7 +2,8 @@
  # The relation chain of a change as a stack on a line, from its base down: the changes it is based on, the change
  # itself, then those based on it. Gerrit shows them the other way round. When the chain tells the parent of each
  # change, see App\Document\ChainTree, a change with more changes based on it shows the others as a branch beside
- # the line. Only the nearest changes of the line show, the rest on a click: a chain has up to dozens.
+ # the line, and a change with a newer patch set than the next one is based on shows it as a gap in the line.
+ # Only the nearest changes of the line show, the rest on a click: a chain has up to dozens.
  # Expects: change, an App\Document\Change with a chain;
  #          chain, the changes of the chain the index has, by number.
  #}
@@ -58,7 +59,8 @@
             </div>
         {% endif %}
         <ol class="chain-group is-this">
-            {{ _self.row(change.chainLink, change, known, true, tree.current ?? null) }}
+            {{ tree is not null ? _self.gap(tree.current) }}
+            {{ _self.row(change.chainLink, change, known, true, tree is not null) }}
         </ol>
         {% if after is not empty or branches is not empty or others is not empty %}
             <div class="chain-group is-after">
@@ -102,7 +104,8 @@
  #}
 {% macro item(item, chain, known) %}
     {% if item.link is defined %}
-        {{ _self.row(item.link, chain[item.link.number] ?? null, known, false, item) }}
+        {{ _self.gap(item) }}
+        {{ _self.row(item.link, chain[item.link.number] ?? null, known, false, true) }}
         {% for branch in item.branches %}
             {{ _self.branch(branch, item.link, chain, known, 1) }}
         {% endfor %}
@@ -112,30 +115,41 @@
 {% endmacro %}
 
 {#
+ # The gap in the line above a change whose parent has a newer patch set than the one it is based on: the parent has
+ # moved on, the change has not followed. That is no fork, see App\Document\ChainTree.
+ #}
+{% macro gap(node) %}
+    {% if node.isBehind %}
+        <li class="chain-gap">
+            <strong>{{ node.parent.number }} is already at patch set {{ node.parent.currentPatchSet }}.</strong>
+            {{ node.link.number }} is based on patch set {{ node.link.parentPatchSet }}
+            {{- node.needsRebase ? ' and needs a rebase' }}.
+        </li>
+    {% endif %}
+{% endmacro %}
+
+{#
  # A branch of the tree: the fork from the change it starts on, below it its changes. A branch of up to two changes
  # shows them when one is open. A longer or a closed one shows them on a click.
  # base, the change the branch starts on, null when the chain does not name it.
  #}
 {% macro branch(branch, base, chain, known, depth) %}
-    {% set first = branch.first.link %}
     {% set size = branch.size %}
     <li class="chain-branch is-depth-{{ min(depth, 4) }}{{ branch.isOpen ? '' : ' is-closed' }}">
         <details class="show-more is-row chain-fork"{% if branch.isOpen and size <= 2 %} open{% endif %}>
             <summary>
                 {{ icon('actions-code-fork') }}
                 <span>
-                    {{ size }} {{ size == 1 ? 'change branches' : 'changes branch' }} off
-                    {%- if base is not null %}
-                        {{ first.parentPatchSet == base.currentPatchSet ? 'on' : 'on the older' }} patch set
-                        {{ first.parentPatchSet }} of {{ base.number }}
-                    {%- else %} another commit{% endif %}
+                    Fork: {{ size }} {{ size == 1 ? 'change' : 'changes' }} beside the line, based on
+                    {{ base is not null ? base.number : 'another commit' }}
                 </span>
                 {{ icon('actions-chevron-down') }}
             </summary>
         </details>
         <ol>
             {% for node in branch.nodes|reverse %}
-                {{ _self.row(node.link, chain[node.link.number] ?? null, known, false, node) }}
+                {{ _self.gap(node) }}
+                {{ _self.row(node.link, chain[node.link.number] ?? null, known, false, true) }}
                 {% for inner in node.branches %}
                     {{ _self.branch(inner, node.link, chain, known, depth + 1) }}
                 {% endfor %}
@@ -146,23 +160,13 @@
 
 {#
  # A change on the line: the row of the lists when Forger has it, with its votes, else its number and subject
- # leading to Gerrit. The dot on the line tells its state. A pill tells when it needs a rebase: in the tree when it
- # is based on an older patch set of its parent, without the tree when the chain has an older patch set of it.
+ # leading to Gerrit. The dot on the line tells its state. Without the tree there is no gap(): a pill tells when the
+ # chain has an older patch set of the change.
  #}
-{% macro row(link, indexed, known, current, node = null) %}
+{% macro row(link, indexed, known, current, inTree = false) %}
     {% set state = (indexed.state.status ?? link.status ?? null) %}
     {% set rebase %}
-        {% if node is not null and node.needsRebase %}
-            {% set base = node.parent %}
-            <span
-                class="status status-warning"
-                title="Based on patch set {{ link.parentPatchSet }} of {{ base.number }}, which has
-                    {{- ' ' ~ base.currentPatchSet }}: it needs a rebase"
-            >
-                {{- icon('actions-exclamation-triangle') }}On patch set {{ link.parentPatchSet }} of
-                {{- ' ' ~ base.currentPatchSet -}}
-            </span>
-        {% elseif node is null and link.isOutdated(indexed) %}
+        {% if not inTree and link.isOutdated(indexed) %}
             {% set newest = max(link.currentPatchSet, indexed.patchsets ?? 0) %}
             <span
                 class="status status-warning"
