@@ -2438,16 +2438,16 @@
         },
         {
             "name": "netcarver/textile",
-            "version": "v4.1.12",
+            "version": "v4.1.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/textile/php-textile.git",
-                "reference": "771d5b2635de99a0aec762c252f02815565e8f2a"
+                "reference": "9afc297da60577c8215f2e1d90676dc16d3c5fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/textile/php-textile/zipball/771d5b2635de99a0aec762c252f02815565e8f2a",
-                "reference": "771d5b2635de99a0aec762c252f02815565e8f2a",
+                "url": "https://api.github.com/repos/textile/php-textile/zipball/9afc297da60577c8215f2e1d90676dc16d3c5fa7",
+                "reference": "9afc297da60577c8215f2e1d90676dc16d3c5fa7",
                 "shasum": ""
             },
             "require": {
@@ -2493,7 +2493,7 @@
                 "source": "https://github.com/textile/php-textile",
                 "wiki": "https://github.com/textile/php-textile/wiki"
             },
-            "time": "2026-11-28T19:18:16+00:00"
+            "time": "2026-12-04T14:09:14+00:00"
         },
         {
             "name": "nikic/php-parser",
