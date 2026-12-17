@@ -46,4 +46,11 @@ final class PathTwigExtensionTest extends TestCase
     {
         self::assertSame(['Migrations/Version2.php', 'Migrations/Version10.php'], PathTwigExtension::sortPaths(['Migrations/Version10.php', 'Migrations/Version2.php']));
     }
+
+    public function testTellsTheFilesOfTestsAsReviewLinesCountsThem(): void
+    {
+        self::assertTrue(PathTwigExtension::isTestPath('typo3/sysext/core/Tests/Unit/CacheTest.php'));
+        self::assertTrue(PathTwigExtension::isTestPath('Build/tests/playwright/e2e/login.spec.ts'));
+        self::assertFalse(PathTwigExtension::isTestPath('typo3/sysext/core/Classes/Testing/TestRunner.php'));
+    }
 }

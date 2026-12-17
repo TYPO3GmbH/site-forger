@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use App\Import\ReviewLines;
 use App\Search\ReviewLists;
 use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigTest;
 
 /**
- * Sorts the files of a change as a file tree shows them, and splits the paths of the filter "File".
+ * Sorts the files of a change as a file tree shows them, splits the paths of the filter "File" and tells the files of
+ * tests.
  */
 final class PathTwigExtension
 {
@@ -26,6 +29,15 @@ final class PathTwigExtension
     public static function filePaths(string $paths): array
     {
         return ReviewLists::filePaths($paths);
+    }
+
+    /**
+     * Whether the file is one of tests, as ReviewLines counts it: `path is test_path`.
+     */
+    #[AsTwigTest(name: 'test_path')]
+    public static function isTestPath(string $path): bool
+    {
+        return ReviewLines::isTest($path);
     }
 
     /**

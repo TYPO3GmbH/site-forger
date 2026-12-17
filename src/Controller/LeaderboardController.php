@@ -52,10 +52,11 @@ class LeaderboardController extends AbstractController
     {
         $now = StreamWindow::now(new \DateTimeZone(date_default_timezone_get()));
         $window = $this->days($request, $now);
-        $range = null === $window
-            ? StreamRangeEnum::tryFrom($request->query->getString('range')) ?? StreamRangeEnum::WEEK
-            : null;
-        $window ??= StreamWindow::ofRange($range ?? StreamRangeEnum::WEEK, $now);
+        $range = null;
+        if (null === $window) {
+            $range = StreamRangeEnum::tryFrom($request->query->getString('range')) ?? StreamRangeEnum::WEEK;
+            $window = StreamWindow::ofRange($range, $now);
+        }
         $source = StreamSourceEnum::tryFrom($request->query->getString('source'));
         $sort = LeaderboardSort::fromValue($request->query->getString('sort'))->forSource($source);
         $rows = $this->statistics->leaderboard($window, $sort, $source);

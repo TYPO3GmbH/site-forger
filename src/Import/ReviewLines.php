@@ -47,7 +47,10 @@ final class ReviewLines
         return $code + (int) ceil($tests / self::TEST_LINES_PER_LINE);
     }
 
-    private static function isTest(string $path): bool
+    /**
+     * Whether the file lies in a folder of tests. The change page hides these files until asked.
+     */
+    public static function isTest(string $path): bool
     {
         return 1 === preg_match(self::TEST_FOLDER, $path);
     }

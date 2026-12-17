@@ -19,6 +19,7 @@ use App\Enum\ReviewStateEnum;
 use App\Enum\ReviewStatusEnum;
 use App\Enum\ReviewTypeEnum;
 use App\Enum\ReviewVoteEnum;
+use App\Import\ReviewLines;
 use App\People\Person;
 
 /**
@@ -448,6 +449,36 @@ final readonly class Change
     public function hasReducedTests(): bool
     {
         return null !== $this->reviewLines && $this->reviewLines < (int) $this->insertions + (int) $this->deletions;
+    }
+
+    /**
+     * The lines the change adds and removes in the files of tests, see ReviewLines::isTest(). Null when the change
+     * has no files of tests, or no lines per file as it was imported before them.
+     *
+     * @return array{insertions: int, deletions: int}|null
+     */
+    public function testLines(): ?array
+    {
+        $tests = array_filter(
+            $this->fileDetails,
+            static fn (ChangedFile $file): bool => ReviewLines::isTest($file->path),
+        );
+        if ([] === $tests || null === $this->insertions || null === $this->deletions) {
+            return null;
+        }
+        $lines = ['insertions' => 0, 'deletions' => 0];
+        foreach ($tests as $file) {
+            if (true === $file->binary) {
+                continue;
+            }
+            if (null === $file->insertions || null === $file->deletions) {
+                return null;
+            }
+            $lines['insertions'] += $file->insertions;
+            $lines['deletions'] += $file->deletions;
+        }
+
+        return $lines;
     }
 
     /**

@@ -33,9 +33,11 @@ final class CategoryOrder
     public static function move(array $categories, SprintBoardCategory $category, string $direction): array
     {
         $from = array_search($category, $categories, true);
-        $to = false === $from ? false : $from + (self::UP === $direction ? -1 : 1);
-        if (false !== $from && false !== $to && isset($categories[$to])) {
-            [$categories[$from], $categories[$to]] = [$categories[$to], $categories[$from]];
+        if (false !== $from) {
+            $to = $from + (self::UP === $direction ? -1 : 1);
+            if (isset($categories[$to])) {
+                [$categories[$from], $categories[$to]] = [$categories[$to], $categories[$from]];
+            }
         }
         foreach ($categories as $place => $each) {
             $each->setSorting($place + 1);

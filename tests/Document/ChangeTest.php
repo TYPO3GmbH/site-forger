@@ -162,4 +162,34 @@ final class ChangeTest extends TestCase
         self::assertSame(0, Change::fromDocument(['reviewstatus' => 'MERGED'] + $document)->unresolvedComments());
         self::assertSame(0, Change::fromDocument(['id' => 1, 'subject' => 'Change'])->unresolvedComments());
     }
+
+    public function testCountsTheLinesOfTests(): void
+    {
+        $change = Change::fromDocument([
+            'insertions' => 130,
+            'deletions' => 22,
+            'file_details' => [
+                ['path' => 'typo3/sysext/core/Classes/Cache.php', 'insertions' => 30, 'deletions' => 10],
+                ['path' => 'typo3/sysext/core/Tests/Unit/CacheTest.php', 'insertions' => 90, 'deletions' => 2],
+                ['path' => 'Build/tests/playwright/e2e/cache.spec.ts', 'insertions' => 10, 'deletions' => 10],
+                ['path' => 'typo3/sysext/core/Tests/Fixtures/logo.png', 'binary' => true],
+            ],
+        ]);
+
+        self::assertSame(['insertions' => 100, 'deletions' => 12], $change->testLines());
+    }
+
+    public function testHasNoLinesOfTestsWithoutTestsOrLinesPerFile(): void
+    {
+        self::assertNull(Change::fromDocument([
+            'insertions' => 30,
+            'deletions' => 10,
+            'file_details' => [['path' => 'typo3/sysext/core/Classes/Cache.php', 'insertions' => 30, 'deletions' => 10]],
+        ])->testLines());
+        self::assertNull(Change::fromDocument([
+            'insertions' => 30,
+            'deletions' => 10,
+            'files' => ['typo3/sysext/core/Tests/Unit/CacheTest.php'],
+        ])->testLines());
+    }
 }
