@@ -16,3 +16,17 @@
         margin-inline: calc(var(--space-4) * -1);
     }
 }
+
+// The files of tests on the change page: hidden until the switch in the header shows them, the numbers follow it
+.file-list.is-folded:has(.timeline-toggle input:not(:checked)) {
+    .is-test,
+    .is-tests-only,
+    .is-tests-only + .show-more,
+    .file-list-with-tests {
+        display: none;
+    }
+}
+
+.file-list.is-folded:has(.timeline-toggle input:checked) .file-list-without-tests {
+    display: none;
+}
