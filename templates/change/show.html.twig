@@ -265,54 +265,62 @@
                             </section>
                         {% endif %}
 
-                        {# The files of tests stay hidden until asked, unless the change has nothing else #}
+                        {#
+                         # The files of code, of tests or all of them, chosen in the header. Each view shows its first
+                         # files and the rest on a click. See ".file-list" in assets/css/module/_detail-lists.scss.
+                         #}
                         {% set testCount = files|filter(file => file is test_path)|length %}
-                        {% set folded = testCount > 0 and testCount < files|length %}
+                        {% set split = testCount > 0 and testCount < files|length %}
                         {% set total = change.affectedFiles ?? files|length %}
+                        {% set totals = {'code': total - testCount, 'tests': testCount, 'all': total} %}
+                        {% set listed = {'code': files|length - testCount, 'tests': testCount, 'all': files|length} %}
                         <section
-                            class="detail-section file-list{{ folded ? ' is-folded' }}"
+                            class="detail-section file-list{{ split ? ' is-split' }}"
                             aria-labelledby="files-title"
                         >
                             <header class="timeline-header">
                                 <h2 id="files-title" class="detail-section-title">
                                     Files
-                                    {% if folded %}
-                                        <span class="detail-count file-list-without-tests">
-                                            {{- total - testCount -}}
-                                        </span>
-                                        {#- -#}<span class="detail-count file-list-with-tests">{{ total }}</span>
+                                    {% if split %}
+                                        {% for view, count in totals %}
+                                            <span class="detail-count file-list-for-{{ view }}">{{ count }}</span>
+                                        {%- endfor %}
                                     {% else %}
                                         <span class="detail-count">{{ total }}</span>
                                     {% endif %}
                                 </h2>
-                                {% if folded %}
-                                    <label class="timeline-toggle">
-                                        <input type="checkbox">
-                                        <span>
-                                            Show the {{ testCount }} {{ testCount == 1 ? 'test file' : 'test files' -}}
-                                        </span>
-                                    </label>
+                                {% if split %}
+                                    <div class="toggle-group toggle-group-sm" role="radiogroup" aria-label="Files">
+                                        {% for view, label in {'code': 'Code', 'tests': 'Tests', 'all': 'All'} %}
+                                            <label class="toggle-item">
+                                                <input
+                                                    class="visually-hidden file-list-view-{{ view }}"
+                                                    type="radio"
+                                                    name="file-list-view"
+                                                    value="{{ view }}"
+                                                    {{ view == 'code' ? 'checked' }}
+                                                >
+                                                {{ label }}
+                                            </label>
+                                        {% endfor %}
+                                    </div>
                                 {% endif %}
                             </header>
                             {% if files is not empty %}
                                 {# The first ones, the rest on a click: a big change has hundreds #}
                                 {% set shown = 20 %}
-                                {# The cut follows the files without tests, so the switch keeps the first ones #}
-                                {% set cut = files|length %}
-                                {% set seen = 0 %}
-                                {% for file in files %}
-                                    {% if folded and file is test_path %}
-                                        {# Tests do not count #}
-                                    {% elseif seen == shown and cut == files|length %}
-                                        {% set cut = loop.index0 %}
-                                    {% else %}
-                                        {% set seen = seen + 1 %}
-                                    {% endif %}
-                                {% endfor %}
+                                {% set seen = {'code': 0, 'tests': 0} %}
                                 <div class="row-list">
                                     <ul>
-                                        {% for file in files|slice(0, cut) %}
-                                            <li{{ folded and file is test_path ? ' class="is-test"' }}>
+                                        {% for file in files %}
+                                            {% set kind = split and file is test_path ? 'tests' : 'code' %}
+                                            {% set seen = seen|merge({(kind): seen[kind] + 1}) %}
+                                            {% set classes = [
+                                                split ? 'is-' ~ kind,
+                                                seen[kind] > shown ? 'is-more-' ~ kind,
+                                                loop.index > shown ? 'is-more-all',
+                                            ]|filter(class => class) %}
+                                            <li{% if classes is not empty %} class="{{ classes|join(' ') }}"{% endif %}>
                                                 {{- _self.file(
                                                     file,
                                                     closed,
@@ -325,42 +333,16 @@
                                             </li>
                                         {% endfor %}
                                     </ul>
-                                    {% if files|length > cut %}
-                                        {% set rest = files|slice(cut) %}
-                                        {% set more = rest|length %}
-                                        {% set moreCode = folded
-                                            ? rest|filter(file => file is not test_path)|length
-                                            : more %}
-                                        <ul class="show-more-rows{{ moreCode == 0 ? ' is-tests-only' }}">
-                                            {% for file in rest %}
-                                                <li{{ folded and file is test_path ? ' class="is-test"' }}>
-                                                    {{- _self.file(
-                                                        file,
-                                                        closed,
-                                                        fileDetails[file] ?? null,
-                                                        change.hasConflict(file),
-                                                        change.commentCountOf(file),
-                                                        change.unresolvedCountOf(file),
-                                                        change,
-                                                    ) -}}
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                        {# The number follows the switch of the tests #}
-                                        {% set label %}
-                                            {%- if moreCode == more -%}
-                                                Show {{ more }} more {{ more == 1 ? 'file' : 'files' }}
-                                            {%- else -%}
-                                                <span class="file-list-without-tests">
-                                                    Show {{ moreCode }} more {{ moreCode == 1 ? 'file' : 'files' -}}
-                                                </span>
-                                                {#- -#}<span class="file-list-with-tests">
-                                                    {{- 'Show ' ~ more ~ ' more files' -}}
-                                                </span>
-                                            {%- endif -%}
-                                        {% endset %}
-                                        {{ toggles.toggle(label, true) }}
-                                    {% endif %}
+                                    {% for view, count in listed %}
+                                        {% if (split or view == 'all') and count > shown %}
+                                            {% set more = count - shown %}
+                                            {{ toggles.toggle(
+                                                'Show ' ~ more ~ ' more ' ~ (more == 1 ? 'file' : 'files'),
+                                                true,
+                                                'file-list-for-' ~ view ~ ' file-list-more-' ~ view,
+                                            ) }}
+                                        {% endif %}
+                                    {% endfor %}
                                 </div>
                             {% else %}
                                 <p class="detail-empty">No files imported.</p>
@@ -453,19 +435,29 @@
 
 {#
  # A file in one line: the folder cut with an ellipsis when it is too long, the name always whole, then the lines it
- # adds and removes. It leads to the changes touching it, with the filter "File"; from a closed change the closed
- # ones, too. A file with a conflict in the current patch set is marked, and one with unresolved comments.
+ # adds and removes. It opens the diff of the file in Gerrit; the search icon leads to the changes touching it, with
+ # the filter "File", from a closed change the closed ones, too. Without a patch set the row leads to the search.
+ # A file with a conflict in the current patch set is marked, and one with unresolved comments.
  #}
 {% macro file(path, closed = false, details = null, conflict = false, comments = 0, unresolved = 0, change = null) %}
     {%- set name = path|split('/')|last -%}
     {%- set status = {'added': 'new', 'deleted': 'deleted', 'renamed': 'renamed', 'copied': 'copied'}[details.status ?? ''] ?? null -%}
+    {%- set search = path(
+        'search_changes',
+        {'filters': {'file': {'path': path}}}|merge(closed ? {'searchClosed': '1'} : {})
+    ) -%}
+    {%- set gerrit = change is not null and change.patchsets is not null -%}
+    {%- set was = details.oldPath ?? null ? ', was ' ~ details.oldPath -%}
     <a
         class="row-list-item row-list-path"
-        href="{{ path(
-            'search_changes',
-            {'filters': {'file': {'path': path}}}|merge(closed ? {'searchClosed': '1'} : {})
-        ) }}"
-        title="{{ path }}{{ details.oldPath ?? null ? ', was ' ~ details.oldPath }}: the changes touching this file"
+        {% if gerrit %}
+            href="{{ gerrit_patch_set_url(change.id, change.patchsets, path) }}"
+            target="gerrit{{ change.id }}"
+            title="{{ path }}{{ was }}: the diff in Gerrit"
+        {% else %}
+            href="{{ search }}"
+            title="{{ path }}{{ was }}: the changes touching this file"
+        {% endif %}
     >
         {#- -#}<span class="row-list-path-folder">{{ path|slice(0, path|length - name|length) }}</span>
         {#- -#}<span class="row-list-path-name">{{ name }}</span>
@@ -490,15 +482,14 @@
             {%- endif -%}
         </span>
     {#- -#}</a>
-    {%- if change is not null and change.patchsets is not null -%}
+    {%- if gerrit -%}
         <a
             class="row-list-tool"
-            href="{{ gerrit_patch_set_url(change.id, change.patchsets, path) }}"
-            target="gerrit{{ change.id }}"
-            title="The diff of {{ name }} in Gerrit"
-            aria-label="The diff of {{ name }} in Gerrit"
+            href="{{ search }}"
+            title="The changes touching {{ name }}"
+            aria-label="The changes touching {{ name }}"
         >
-            {{- icon('actions-window-open') -}}
+            {{- icon('actions-search') -}}
         </a>
     {%- endif -%}
 {%- endmacro %}

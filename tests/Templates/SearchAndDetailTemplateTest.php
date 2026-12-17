@@ -880,8 +880,8 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument($change), 'message' => '', 'issues' => []]);
 
         preg_match_all(
-            '~<a\s+class="row-list-item row-list-path"\s+href="/search/changes\?filters%5Bfile%5D%5Bpath%5D=[^"]+"'
-                . '\s+title="([^"]+): the changes touching this file"\s+>~',
+            '~<a\s+class="row-list-item row-list-path"\s+href="[^"]+"\s+target="gerrit81234"'
+                . '\s+title="([^"]+): the diff in Gerrit"\s+>~',
             $html,
             $matches,
         );
@@ -915,16 +915,67 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
     public function testTheFilesOfAChangeLeadToTheChangesTouchingThem(): void
     {
+        $render = fn (array $change): string => $this->twig->load('change/show.html.twig')->renderBlock(
+            'body',
+            ['change' => Change::fromDocument($change), 'message' => '', 'issues' => []],
+        );
         $change = ['files' => ['typo3/sysext/core/Classes/Cache.php']] + self::CHANGE;
-        $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument($change), 'message' => '', 'issues' => []]);
+
+        // The search icon at the end of the row, the row itself opens the diff in Gerrit
         self::assertMatchesRegularExpression(
-            '~href="/search/changes\?filters%5Bfile%5D%5Bpath%5D=typo3/sysext/core/Classes/Cache.php"'
+            '~class="row-list-tool"\s+href="/search/changes\?filters%5Bfile%5D%5Bpath%5D='
+                . 'typo3/sysext/core/Classes/Cache.php"'
+                . '\s+title="The changes touching Cache.php"~',
+            $render($change),
+        );
+        self::assertStringContainsString(
+            'href="/search/changes?filters%5Bfile%5D%5Bpath%5D=typo3/sysext/core/Classes/Cache.php&amp;searchClosed=1"',
+            $render(['reviewstatus' => 'ABANDONED'] + $change),
+        );
+
+        // Without a patch set the row leads to the search, and there is no icon
+        $html = $render(['patchsets' => null] + $change);
+        self::assertMatchesRegularExpression(
+            '~class="row-list-item row-list-path"\s+href="/search/changes\?filters%5Bfile%5D%5Bpath%5D='
+                . 'typo3/sysext/core/Classes/Cache.php"'
                 . '\s+title="typo3/sysext/core/Classes/Cache.php: the changes touching this file"~',
             $html,
         );
+        self::assertStringNotContainsString('row-list-tool', $html);
+    }
 
-        $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(['reviewstatus' => 'ABANDONED'] + $change), 'message' => '', 'issues' => []]);
-        self::assertStringContainsString('href="/search/changes?filters%5Bfile%5D%5Bpath%5D=typo3/sysext/core/Classes/Cache.php&amp;searchClosed=1"', $html);
+    public function testTheFilesOfAChangeShowTheCodeTheTestsOrAll(): void
+    {
+        $render = fn (array $files): string => $this->twig->load('change/show.html.twig')->renderBlock(
+            'body',
+            [
+                'change' => Change::fromDocument(['files' => $files, 'affected_files' => count($files)] + self::CHANGE),
+                'message' => '',
+                'issues' => [],
+            ],
+        );
+        $code = array_map(static fn (int $number): string => sprintf('Classes/File%02d.php', $number), range(1, 21));
+        $html = $render([...$code, 'Tests/Unit/FileTest.php', 'Tests/Unit/OtherTest.php']);
+
+        self::assertStringContainsString('class="detail-section file-list is-split"', $html);
+        self::assertMatchesRegularExpression('~value="code"\s+checked~', $html);
+        foreach (['code' => 21, 'tests' => 2, 'all' => 23] as $view => $count) {
+            self::assertStringContainsString(
+                '<span class="detail-count file-list-for-' . $view . '">' . $count . '</span>',
+                $html,
+            );
+        }
+        // Each view collapses after its own first files: the code after 20, all after 20, the tests not at all.
+        // In the tree the tests come after the code.
+        self::assertSame(1, substr_count($html, '<li class="is-code is-more-code is-more-all">'));
+        self::assertSame(2, substr_count($html, '<li class="is-tests is-more-all">'));
+        self::assertStringContainsString('file-list-more-code', $html);
+        self::assertStringContainsString('file-list-more-all', $html);
+        self::assertStringNotContainsString('file-list-more-tests', $html);
+
+        // Code or tests only: no choice
+        self::assertStringNotContainsString('file-list-view', $render(['Classes/File.php']));
+        self::assertStringNotContainsString('file-list-view', $render(['Tests/Unit/FileTest.php']));
     }
 
     public function testTheTagsOfAChangeLeadToTheSearch(): void
@@ -941,13 +992,17 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         $files = array_map(static fn (int $number): string => sprintf('Classes/File%02d.php', $number), range(1, 23));
         $html = $this->twig->load('change/show.html.twig')->renderBlock('body', ['change' => Change::fromDocument(self::CHANGE + ['files' => $files]), 'message' => '', 'issues' => []]);
 
-        [$shown, $collapsed] = explode('<ul class="show-more-rows', $html);
-        self::assertSame(20, substr_count($shown, ': the changes touching this file"'));
-        self::assertStringContainsString('<span class="show-more-closed">Show 3 more files</span>', $collapsed);
-        self::assertSame(3, substr_count($collapsed, ': the changes touching this file"'));
+        self::assertSame(23, substr_count($html, ': the diff in Gerrit"'));
         // The order of the tree goes on in the collapsed ones
-        self::assertStringContainsString('Classes/File20.php', $shown);
-        self::assertStringContainsString('Classes/File21.php', $collapsed);
+        self::assertMatchesRegularExpression('~<li class="is-more-code is-more-all">\s*<a[^>]+File21\.php~', $html);
+        self::assertMatchesRegularExpression('~<li>\s*<a[^>]+File20\.php~', $html);
+        self::assertSame(3, substr_count($html, '<li class="is-more-code is-more-all">'));
+        self::assertMatchesRegularExpression(
+            '~<details class="show-more is-row file-list-for-all file-list-more-all">\s*<summary>\s*'
+                . '<span class="show-more-closed">Show 3 more files</span>~',
+            $html,
+        );
+        $shown = $html;
 
         // In one line: the folder may give way, the name not
         self::assertStringContainsString(
