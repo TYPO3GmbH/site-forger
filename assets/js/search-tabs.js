@@ -108,7 +108,5 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.js-search-tabs').forEach(init);
-    });
+    document.querySelectorAll('.js-search-tabs').forEach(init);
 })();

@@ -16,7 +16,7 @@
     {#
      # The button "Pin" in the head of the board, the first tool of its toolbar, and its dialog, the search
      # dialog of the template bundle: it suggests issues and reviews while someone types, each with a preview, and
-     # pins the one picked, see assets/ts/sprint/pin-search.ts and PinnedBoardController::search(). A number or an
+     # pins the one picked, see the search field of hottie-ui and PinnedBoardController::search(). A number or an
      # address pins as typed.
      #}
     {% if mayPin %}
@@ -34,7 +34,13 @@
                 class="pin-form"
                 action="{{ path('sprint_pin_add', {'uuid': uuid}) }}"
                 method="post"
-                data-pin-search="{{ path('sprint_pin_search', {'uuid': uuid}) }}"
+                data-search-suggest
+                data-url="{{ path('sprint_pin_search', {'uuid': uuid}) }}"
+                data-fields="{{ {'item': 'key', 'type': 'icon'}|json_encode }}"
+                data-first
+                data-free
+                data-submit
+                data-empty-hint="Paste a number or an address to pin it."
             >
                 <input
                     type="hidden"
@@ -70,8 +76,8 @@
                     hidden
                 ></ul>
                 <p class="search-dialog-message" aria-live="polite" hidden></p>
-                <template data-pin-icon="issue">{{ icon('actions-ticket') }}</template>
-                <template data-pin-icon="change">{{ icon('actions-code-pull-request') }}</template>
+                <template data-icon="issue">{{ icon('actions-ticket') }}</template>
+                <template data-icon="change">{{ icon('actions-code-pull-request') }}</template>
             </form>
             <p class="search-dialog-help" id="pin-dialog-help">
                 Words, a number, or the address of an issue or a review on Forge, Gerrit or Forger.

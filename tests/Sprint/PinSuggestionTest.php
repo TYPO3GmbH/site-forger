@@ -32,14 +32,13 @@ final class PinSuggestionTest extends TestCase
         ]);
 
         self::assertSame([
-            'type' => 'issue',
-            'label' => '#107915',
-            'number' => 107915,
-            'title' => 'Workspace switching bridged to all sessions',
-            'state' => 'open',
-            'stateLabel' => 'Open',
-            'context' => 'Bug · Workspaces',
-            'pinned' => false,
+            'name' => 'Workspace switching bridged to all sessions',
+            'key' => 107915,
+            'prefix' => '#107915',
+            'meta' => 'Open · Bug · Workspaces',
+            'swatch' => 'board-state-open',
+            'icon' => 'issue',
+            'disabled' => false,
         ], PinSuggestion::ofIssue($issue, false)->jsonSerialize());
     }
 
@@ -54,9 +53,9 @@ final class PinSuggestionTest extends TestCase
         ]);
         $json = PinSuggestion::ofChange($change, true)->jsonSerialize();
 
-        self::assertSame('Review 86991', $json['label']);
-        self::assertSame('Add workspace overview dashboard widget', $json['title']);
-        self::assertSame('FEATURE · main', $json['context']);
-        self::assertTrue($json['pinned']);
+        self::assertSame('Review 86991', $json['prefix']);
+        self::assertSame('Add workspace overview dashboard widget', $json['name']);
+        self::assertSame('Pinned already · In review · FEATURE · main', $json['meta']);
+        self::assertTrue($json['disabled']);
     }
 }

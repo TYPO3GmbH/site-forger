@@ -85,13 +85,14 @@
                               action="{{ path('management_people_link', {'key': document.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
                             <input type="hidden" name="person" value="">
-                            <forger-person-search
-                                search-url="{{ path('activity_people') }}"
-                                label="Link an account"
-                                placeholder="Link an account by name, username or number"
-                                show-keys
-                                submit
-                            ></forger-person-search>
+                            {% include '_partials/person_field.html.twig' with {
+                                'id': 'person-link',
+                                'url': path('activity_people'),
+                                'label': 'Link an account',
+                                'placeholder': 'Link an account by name, username or number',
+                                'showKeys': true,
+                                'submit': true,
+                            } only %}
                         </form>
                     </div>
                 {% else %}
@@ -100,13 +101,14 @@
                               action="{{ path('management_people_link_to', {'key': document.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
                             <input type="hidden" name="person" value="">
-                            <forger-person-search
-                                search-url="{{ path('activity_people') }}"
-                                label="Link to a person"
-                                placeholder="Find its person by name or username"
-                                show-keys
-                                submit
-                            ></forger-person-search>
+                            {% include '_partials/person_field.html.twig' with {
+                                'id': 'person-link',
+                                'url': path('activity_people'),
+                                'label': 'Link to a person',
+                                'placeholder': 'Find its person by name or username',
+                                'showKeys': true,
+                                'submit': true,
+                            } only %}
                         </form>
                     </div>
                     <p class="text-muted small">

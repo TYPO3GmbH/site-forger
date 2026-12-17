@@ -2,11 +2,8 @@ import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { formatNumber } from './format';
 import { handledByPage, LightElement } from './light-element';
-import { withTooltips } from './tooltip';
 import { pageParameters, withQuery, type ActivityState } from './state';
 import type { ActivityCalendar as Calendar } from './types';
-
-withTooltips();
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 

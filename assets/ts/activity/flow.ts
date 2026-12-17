@@ -5,10 +5,7 @@ import { icon } from './definitions';
 import { bucketDays, bucketLabel, bucketTick, formatNumber, isSoFar, soFarTip } from './format';
 import { handledByPage } from './light-element';
 import { pageParameters, withQuery, type ActivityChange } from './state';
-import { withTooltips } from './tooltip';
 import type { ActivityFigure, Interval, Source } from './types';
-
-withTooltips();
 
 /**
  * About six names along the axis, so they do not collide on a phone.

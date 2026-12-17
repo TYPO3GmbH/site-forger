@@ -7,10 +7,7 @@ import { yearColor } from './colors';
 import { formatNumber } from './format';
 import { LightElement } from './light-element';
 import { Loader } from './loader';
-import { withTooltips } from './tooltip';
 import type { ActivityClosedYear, ActivityClosedYears, Source } from './types';
-
-withTooltips();
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

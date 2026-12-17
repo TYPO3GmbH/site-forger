@@ -9,7 +9,7 @@
  #           the cards, keep has the other parameters of the address, like {focus: "open"};
  #           tools, a list of {url, title, icon, class?, confirm?}: links beside the button for the full screen;
  #           with confirm, {title, text, button, post, token}, the link asks in the dialog and sends a POST, see
- #           assets/ts/confirm/confirm-dialog.ts;
+ #           the confirm dialog of hottie-ui;
  #           rename, {url, token}: the title is edited in place and saved there, for managers;
  #           restricted, whether only the people it is shared with see the board, then members, how many they are,
  #           and access, the page that changes it, for managers
@@ -18,12 +18,13 @@
     <div class="page-intro">
         <h1 class="page-intro-title">
             {% if rename ?? null %}
-                {# The pen, or a click on the name, edits it in place, see assets/ts/sprint/inline-rename.ts #}
+                {# The pen, or a click on the name, edits it in place, see the title field of hottie-ui #}
                 <span class="title-field">
                     <span
                         class="title-field-text is-editable"
                         data-rename="{{ rename.url }}"
                         data-rename-token="{{ rename.token }}"
+                        data-rename-label="Name of the board"
                         title="Click to rename the board"
                         tabindex="0"
                         role="button"
@@ -31,7 +32,6 @@
                     <button
                         type="button"
                         class="icon-tool title-field-edit"
-                        data-rename-trigger
                         title="Rename the board"
                     >
                         {{- icon('actions-open') }}<span class="visually-hidden">Rename the board</span>
@@ -114,7 +114,7 @@
             {% endif %}
             <div class="icon-toolbar">
                 {{ menu ?? '' }}
-                {# Shown by assets/ts/fullscreen/fullscreen.ts if the browser can #}
+                {# hottie-ui shows it if the browser can #}
                 <button
                     type="button"
                     class="icon-tool"
@@ -122,7 +122,7 @@
                     title="Full screen"
                     hidden
                 >
-                    {{- icon('actions-fullscreen') }}<span class="visually-hidden" data-fullscreen-label>Full screen</span>
+                    {{- icon('actions-fullscreen') }}<span class="visually-hidden">Full screen</span>
                 </button>
                 {% for tool in tools ?? [] %}
                     <a

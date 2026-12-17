@@ -256,7 +256,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         );
         self::assertStringContainsString('/search?filters%5Bauthor%5D%5Bjdoe%5D=true', $html);
         // The people are managed on a page of their own
-        self::assertStringNotContainsString('<forger-person-search', $html);
+        self::assertStringNotContainsString('data-search-suggest="person"', $html);
         self::assertStringNotContainsString('action="/my/following/state"', $html);
     }
 
@@ -337,7 +337,7 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         // The username, and the activity in the same range
         self::assertStringContainsString('href="https://my.typo3.org/u/jdoe" target="_blank"', $html);
         self::assertStringContainsString('href="/activity?person=jdoe&amp;range=6m"', $html);
-        self::assertStringContainsString('<forger-person-search', $html);
+        self::assertStringContainsString('data-search-suggest="person"', $html);
         // The search, a form per person to stop following, and one per new contributor to follow
         self::assertSame(4, substr_count($html, 'action="/my/following/state"'));
         self::assertSame(2, substr_count($html, '<input type="hidden" name="following" value="0">'));
@@ -667,15 +667,15 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
         self::assertGreaterThan(strpos($html, 'facet-issues-tracker'), strpos($html, 'facet-issues-created'));
         // The calendar of the activity takes the days of a range of a link shared before
         self::assertMatchesRegularExpression(
-            '#<forger-days-filter\s+name="filters\[created\]"\s+from="2025-03-01"\s+to="2025-03-31"#',
+            '#data-daypicker\s+data-name="filters\[created\]"\s+data-from="2025-03-01"\s+data-to="2025-03-31"#',
             $html,
         );
         // A day alone is the first and the last day
-        self::assertMatchesRegularExpression('#from="2025-03-01"\s+to="2025-03-01"#', $render(['range' => '2025-03-01']));
+        self::assertMatchesRegularExpression('#data-from="2025-03-01"\s+data-to="2025-03-01"#', $render(['range' => '2025-03-01']));
         // From and to as the calendar sends them, an end left open
-        self::assertMatchesRegularExpression('#from="2025-03-01"\s+to=""#', $render(['from' => '2025-03-01']));
-        // The icons and the first year of the calendar
-        self::assertStringContainsString('id="forger-activity-definitions"', $html);
+        self::assertMatchesRegularExpression('#data-from="2025-03-01"\s+data-to=""#', $render(['from' => '2025-03-01']));
+        // Not before the first year of Forge
+        self::assertStringContainsString('data-min="2004-01-01"', $html);
         // Open, and to be cleared, while a month is set
         self::assertStringContainsString('id="facet-issues-created" class="collapse show"', $html);
         self::assertStringContainsString('>Clear</button>', $html);
@@ -733,8 +733,8 @@ final class SearchAndDetailTemplateTest extends KernelTestCase
 
         self::assertStringContainsString('<span class="aggregation-title-text">Updated</span>', $html);
         self::assertMatchesRegularExpression(
-            '#<forger-days-filter\s+name="filters\[updated\]"\s+from="2026-11-01"\s+to="2026-11-20"\s+'
-            . 'aria-label="Updated from and to"#',
+            '#aria-label="Updated from and to"\s+data-daypicker\s+data-name="filters\[updated\]"'
+            . '\s+data-from="2026-11-01"\s+data-to="2026-11-20"#',
             $html,
         );
         // Clear empties its own field only

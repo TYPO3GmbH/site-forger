@@ -1,0 +1,36 @@
+{#
+ # A search that picks a person, with the suggestions of StreamController::people(), see the person search of
+ # hottie-ui. With "submit" a pick puts the key into the field "person" of the form around it and sends it.
+ #
+ # Parameters: id (unique on the page), url, label. Optional: placeholder, submit, showKeys (the username or the number
+ # beside the name, to tell the accounts of one name apart), hidden (until the list of the people picked works)
+ #}
+<div
+    class="search-field is-overlay"
+    data-search-suggest="person"
+    data-url="{{ url }}"
+    data-first
+    data-clear
+    {%- if submit ?? false %} data-submit data-fields="{{ {'person': 'key'}|json_encode }}"{% endif %}
+    {%- if showKeys ?? false %} data-show-keys{% endif %}
+    {%- if hidden ?? false %} hidden{% endif %}
+>
+    <label class="visually-hidden" for="{{ id }}">{{ label }}</label>
+    <div class="search-field-box">
+        <span class="search-field-icon" aria-hidden="true">{{ icon('actions-search') }}</span>
+        <input
+            type="search"
+            id="{{ id }}"
+            class="form-control search-field-input"
+            placeholder="{{ placeholder ?? label }}"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="{{ id }}-results"
+        >
+    </div>
+    <ul class="search-field-results" id="{{ id }}-results" role="listbox" aria-label="{{ label }}" hidden></ul>
+    <p class="search-field-message" aria-live="polite" hidden></p>
+</div>

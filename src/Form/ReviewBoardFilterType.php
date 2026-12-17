@@ -65,7 +65,7 @@ class ReviewBoardFilterType extends AbstractType
             ])
             // Optional here: a board of reviews may leave the issues of its changes open
             ->add('issueQuery', SprintBoardQueryType::class, ['allow_empty' => true])
-            // The keys of the search of people or usernames, see assets/ts/sprint/board-members.ts
+            // The keys of the search of people or usernames, see the person picker of hottie-ui
             ->add('owners', TextType::class, [
                 'required' => false,
                 'label' => 'Owners',
@@ -184,7 +184,7 @@ class ReviewBoardFilterType extends AbstractType
                 'required' => false,
                 'attr' => $list['chips']
                     ? []
-                    : ['class' => 'form-control', 'size' => 8, 'data-filter-select' => ''],
+                    : ['class' => 'form-control', 'size' => 8, 'data-chip-select' => ''],
             ]);
         }
     }

@@ -5,7 +5,6 @@ import { chartColor } from './colors';
 import { bucketLabel, bucketTick, formatNumber } from './format';
 import { handledByPage, LightElement } from './light-element';
 import { applyChange, pageParameters, withQuery, type ActivityChange, type ActivityState } from './state';
-import { withTooltips } from './tooltip';
 import type {
     ActivityCrew,
     ActivityDuration,
@@ -16,8 +15,6 @@ import type {
     Better,
     Source,
 } from './types';
-
-withTooltips();
 
 /**
  * The part of the key figures an element renders, each in its place of the dashboard: the open issues and changes

@@ -1,7 +1,7 @@
 {#
  # The filters of a sprint board of reviews, in its form, see ReviewBoardFilterType: which open changes of Gerrit
  # the board shows, in which order, and the filters of the issues they name. The owners are a list with their names; the search of people adds them, see
- # assets/ts/sprint/board-members.ts. Without JavaScript the field of the usernames shows.
+ # the person picker of hottie-ui. Without JavaScript the field of the usernames shows.
  # Expects: form (the form of the board), owners (list of {key, person}, see BoardMembers::shown()), searchUrl
  #}
 {% import '_macros/user.html.twig' as user %}
@@ -21,10 +21,10 @@
     <div class="chip-choices">{{ form_row(filter.mergeable) }}</div>
     <div class="form-grid">
         {{ form_row(filter.topics) }}
-        <div class="form-group" data-board-members>
+        <div class="form-group" data-person-picker>
             <label class="form-label" for="{{ filter.owners.vars.id }}">Owners</label>
             {{ form_errors(filter.owners) }}
-            <ul class="person-picked" data-board-members-list>
+            <ul class="person-picked">
                 {% for owner in owners %}
                     <li class="person-picked-item" data-key="{{ owner.key }}">
                         {% if owner.person %}
@@ -32,27 +32,22 @@
                         {% else %}
                             <span class="user">{{ owner.key }}</span>
                         {% endif %}
-                        <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
+                        <button type="button" class="person-picked-remove" title="Remove">
                             {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
                         </button>
                     </li>
                 {% endfor %}
             </ul>
-            {# The field the form sends; the list above replaces it, see board-members.ts #}
-            {{ form_widget(filter.owners, {'attr': {'class': 'form-control', 'data-board-members-value': ''}}) }}
+            {# The field the form sends; the list above replaces it, see the person picker of hottie-ui #}
+            {{ form_widget(filter.owners, {'attr': {'class': 'form-control', 'data-person-picker-value': ''}}) }}
             {{ form_help(filter.owners) }}
-            <template data-board-members-remove-template>
-                <button type="button" class="person-picked-remove" data-board-members-remove title="Remove">
-                    {{- icon('actions-close') }}<span class="visually-hidden">Remove</span>
-                </button>
-            </template>
-            <forger-person-search
-                search-url="{{ searchUrl }}"
-                label="Add an owner"
-                placeholder="Add an owner by name or username"
-                hidden
-                data-board-members-search
-            ></forger-person-search>
+            {% include '_partials/person_field.html.twig' with {
+                'id': filter.owners.vars.id ~ '-search',
+                'url': searchUrl,
+                'label': 'Add an owner',
+                'placeholder': 'Add an owner by name or username',
+                'hidden': true,
+            } only %}
         </div>
         {% do filter.owners.setRendered() %}
     </div>

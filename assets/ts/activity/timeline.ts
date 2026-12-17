@@ -6,10 +6,7 @@ import { bucketDays, bucketLabel, bucketTick, formatNumber, isSoFar, soFarTip } 
 import { handledByPage } from './light-element';
 import { medianKey, medianLine, medianOf } from './scale';
 import { pageParameters, withQuery, type ActivityChange } from './state';
-import { withTooltips } from './tooltip';
 import type { Interval, Split } from './types';
-
-withTooltips();
 
 /**
  * About six names along the axis, so they do not collide on a phone.

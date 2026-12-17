@@ -28,21 +28,20 @@
                 {{ form_start(form) }}
                 {{ form_row(form.name) }}
                 {{ form_row(form.identifier) }}
-                <fieldset class="icon-picker" data-icon-picker>
+                <fieldset class="icon-picker">
                     <legend class="form-label">Icon</legend>
                     <div class="icon-picker-head">
                         <span class="icon-picker-preview" aria-live="polite">
-                            <span class="icon-picker-preview-icon" data-icon-picker-preview>
+                            <span class="icon-picker-preview-icon">
                                 {{- current is not empty ? icon(current) -}}
                             </span>
-                            <span data-icon-picker-name>{{ current is not empty ? current : 'No icon yet' }}</span>
+                            <span>{{ current is not empty ? current : 'No icon yet' }}</span>
                         </span>
                         <input
                             type="search"
                             class="form-control icon-picker-search"
                             placeholder="Search {{ icons|length }} icons, like “rocket” or “brand”"
                             aria-label="Search the icons"
-                            data-icon-picker-search
                             hidden
                         >
                     </div>
@@ -50,7 +49,7 @@
                     <div class="icon-picker-grid" role="radiogroup" aria-label="Icons">
                         {% for identifier in icons %}
                             {% set name = identifier|slice(8) %}
-                            <label class="icon-picker-option" title="{{ name }}" data-icon-picker-option="{{ name }}">
+                            <label class="icon-picker-option" title="{{ name }}">
                                 <input
                                     type="radio"
                                     name="{{ field.vars.full_name }}"
@@ -63,7 +62,7 @@
                             </label>
                         {% endfor %}
                     </div>
-                    <p class="icon-picker-empty" data-icon-picker-empty hidden>No icon matches.</p>
+                    <p class="icon-picker-empty" hidden>No icon matches.</p>
                 </fieldset>
                 {% do field.setRendered() %}
                 {{ form_end(form) }}
