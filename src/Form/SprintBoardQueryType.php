@@ -118,7 +118,7 @@ class SprintBoardQueryType extends AbstractType
                 'multiple' => true,
                 'expanded' => $config['expanded'],
                 'required' => false,
-                'attr' => $config['expanded'] ? [] : ['class' => 'form-control', 'size' => 8, 'data-filter-select' => ''],
+                'attr' => $config['expanded'] ? [] : ['class' => 'form-control', 'size' => 8, 'data-chip-select' => ''],
             ]);
         }
         $form->add('excludedTrackers', ChoiceType::class, [

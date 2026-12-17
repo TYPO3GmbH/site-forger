@@ -4,7 +4,6 @@ import { icon, profileUrl } from './definitions';
 import './filter';
 import { FOLLOW_EVENT } from './follow';
 import { formatNumber } from './format';
-import type { FoundPerson } from './person-search';
 import { CHANGE_EVENT, LightElement } from './light-element';
 import {
     applyChange,
@@ -17,7 +16,7 @@ import {
 import './statistics';
 import './stream';
 import { LOADED_EVENT } from './stream';
-import type { ActivityCount, ActivityPage, ActivityPerson } from './types';
+import type { ActivityCount, ActivityPage, ActivityPerson, FoundPerson } from './types';
 import { previousVisit } from './visit';
 
 /**

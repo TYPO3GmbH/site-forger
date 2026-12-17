@@ -611,11 +611,8 @@ import { loadEditor } from './editor.js';
         }
     };
 
-    window.addEventListener('DOMContentLoaded', async function() {
-        if (document.querySelector(Selectors.form) === null) {
-            return;
-        }
-        ace = await loadEditor('rst');
+    loadEditor('rst').then(function (editor) {
+        ace = editor;
         Rst.initialize();
     });
 })();

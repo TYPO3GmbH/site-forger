@@ -326,56 +326,51 @@ import { fetchHtml, fetchJson } from './request.js';
         return dialog !== null && dialog.open;
     }
 
-    window.addEventListener('DOMContentLoaded', function () {
-        if (!page()) {
+    syncToggle();
+    schedule();
+
+    document.addEventListener('click', function (event) {
+        const link = event.target.closest('[data-runs-link]');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
             return;
         }
-        syncToggle();
-        schedule();
+        event.preventDefault();
+        // Without the fragment: the page keeps its position instead of jumping to the list
+        const url = link.href.split('#')[0];
+        load(url, true, link.hasAttribute('data-runs-reveal'), true).then(schedule);
+    });
 
-        document.addEventListener('click', function (event) {
-            const link = event.target.closest('[data-runs-link]');
-            if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-                return;
+    // Every action on a job asks first in the dialog: they start, stop or drop runs
+    const dialog = document.getElementById('runs-confirm');
+    if (dialog && typeof dialog.showModal === 'function') {
+        document.addEventListener('submit', function (event) {
+            const form = event.target.closest('[data-runs-confirm]');
+            if (form) {
+                event.preventDefault();
+                confirmAction(dialog, form);
+            } else if (dialog.contains(event.target)) {
+                event.preventDefault();
+                postAction(dialog, event.target);
             }
-            event.preventDefault();
-            // Without the fragment: the page keeps its position instead of jumping to the list
-            const url = link.href.split('#')[0];
-            load(url, true, link.hasAttribute('data-runs-reveal'), true).then(schedule);
         });
-
-        // Every action on a job asks first in the dialog: they start, stop or drop runs
-        const dialog = document.getElementById('runs-confirm');
-        if (dialog && typeof dialog.showModal === 'function') {
-            document.addEventListener('submit', function (event) {
-                const form = event.target.closest('[data-runs-confirm]');
-                if (form) {
-                    event.preventDefault();
-                    confirmAction(dialog, form);
-                } else if (dialog.contains(event.target)) {
-                    event.preventDefault();
-                    postAction(dialog, event.target);
-                }
-            });
-            dialog.querySelector('[data-runs-confirm-close]').addEventListener('click', function () {
+        dialog.querySelector('[data-runs-confirm-close]').addEventListener('click', function () {
+            dialog.close();
+        });
+        // A click on the backdrop lands on the dialog element itself
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) {
                 dialog.close();
-            });
-            // A click on the backdrop lands on the dialog element itself
-            dialog.addEventListener('click', function (event) {
-                if (event.target === dialog) {
-                    dialog.close();
-                }
-            });
-        }
-
-        document.addEventListener('change', function (event) {
-            if (event.target.matches('[data-runs-refresh-toggle]')) {
-                window.localStorage.setItem(STORAGE_KEY, event.target.checked ? 'on' : 'off');
             }
         });
+    }
 
-        window.addEventListener('popstate', function () {
-            load(window.location.href, false, false, true).then(schedule);
-        });
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('[data-runs-refresh-toggle]')) {
+            window.localStorage.setItem(STORAGE_KEY, event.target.checked ? 'on' : 'off');
+        }
+    });
+
+    window.addEventListener('popstate', function () {
+        load(window.location.href, false, false, true).then(schedule);
     });
 })();

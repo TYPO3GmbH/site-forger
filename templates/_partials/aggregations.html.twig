@@ -20,13 +20,10 @@
  #          assets/ts/filter/path-filter.ts. With "match", the filter asks whether a change touches all paths or any
  #          of them, sent as filters[<key>][match] = "any";
  #          dateFilters (optional): the filters of dates, last in the list: filter key => title, and value (the
- #          parameters of the filter). Each is the calendar of <forger-days-filter>, which sends the first day as
- #          filters[<key>][from] and the last as filters[<key>][to], see assets/ts/filter/days-filter.ts and
- #          MonthOverview::days()
+ #          parameters of the filter). Each is the calendar of hottie-ui, which sends the first day as
+ #          filters[<key>][from] and the last as filters[<key>][to], see MonthOverview::days()
  #}
 {% import '_macros/user.html.twig' as user %}
-{# The icons and the first year of the calendar #}
-{% if dateFilters ?? {} is not empty %}{% include 'stream/_definitions.html.twig' %}{% endif %}
 <div class="aggregations" id="aggregations" role="tablist">
     {% for title, buckets in aggregations %}
         {% set panelId = 'facet-' ~ facetScope ~ '-' ~ (title|filterKey|lower) %}
@@ -119,12 +116,17 @@
                     {% set days = (value.range ?? '')|split(' to ', 2)|map(day => day|trim) %}
                     {% set from = (value.range ?? '') is not empty ? days[0] : (value.from ?? '') %}
                     {% set to = (value.range ?? '') is not empty ? (days[1] ?? days[0]) : (value.to ?? '') %}
-                    <forger-days-filter
-                        name="filters[{{ key }}]"
-                        from="{{ from }}"
-                        to="{{ to }}"
+                    <div
+                        class="daypicker"
+                        role="group"
                         aria-label="{{ dateFilter.title }} from and to"
-                    ></forger-days-filter>
+                        data-daypicker
+                        data-name="filters[{{ key }}]"
+                        data-from="{{ from }}"
+                        data-to="{{ to }}"
+                        data-min="{{ constant('App\\Enum\\StreamRangeEnum::FIRST_YEAR') }}-01-01"
+                        data-max="today"
+                    ></div>
                     {% if active %}
                         <div class="aggregation-range-actions">
                             <button

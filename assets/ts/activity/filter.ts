@@ -1,15 +1,11 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import './days';
 import { closeMenu, menu } from './menu';
-import type { PickedDays } from './days';
-import { icon, kinds, sources } from './definitions';
+import { firstYear, icon, kinds, sources } from './definitions';
 import { dayKey, formatNumber } from './format';
 import { handledByPage, LightElement, sendChange } from './light-element';
-import './person-search';
-import type { FoundPerson } from './person-search';
 import { applyChange, pageParameters, withQuery, type ActivityChange, type ActivityState } from './state';
-import type { ActivityCount, ActivityPerson, Kind, Range } from './types';
+import type { ActivityCount, ActivityPerson, FoundPerson, Kind, PickedDays, Range } from './types';
 
 const RANGES: { value: Range; label: string; title: string }[] = [
     { value: '7d', label: '7 d', title: 'The last 7 days' },
@@ -78,13 +74,16 @@ export class ActivityFilter extends LightElement {
                         size: 'fit',
                     },
                     html`
-                        <forger-activity-days
+                        <div
+                            class="daypicker"
+                            data-daypicker
                             data-dropdown-keep
-                            from=${from}
-                            to=${to}
-                            max=${today()}
-                            @days-picked=${this.pickDays}
-                        ></forger-activity-days>
+                            data-from=${from}
+                            data-to=${to}
+                            data-min="${firstYear()}-01-01"
+                            data-max="today"
+                            @daypicker:submit=${this.pickDays}
+                        ></div>
                     `,
                 )}
             </div>
@@ -205,16 +204,40 @@ export class ActivityFilter extends LightElement {
                 icon: picked === null ? 'actions-users' : undefined,
                 active: picked !== null || state.following,
                 size: 'wide',
-                focus: 'forger-person-search input',
+                focus: '.search-field-input',
             },
             html`
-                <forger-person-search
-                    search-url=${this.peopleUrl}
-                    label="Search people"
-                    embedded
-                    placeholder="Search by name"
-                    @person-picked=${(event: CustomEvent<FoundPerson>) => this.pickPerson(event)}
-                ></forger-person-search>
+                <div
+                    class="search-field is-embedded"
+                    data-search-suggest="person"
+                    data-url=${this.peopleUrl}
+                    data-clear
+                    @searchfield:pick=${(event: CustomEvent<FoundPerson>) => this.pickPerson(event)}
+                >
+                    <label class="visually-hidden" for="activity-people">Search people</label>
+                    <span class="search-field-box">
+                        <span class="search-field-icon" aria-hidden="true">${icon('actions-search')}</span>
+                        <input
+                            type="search"
+                            id="activity-people"
+                            class="form-control search-field-input"
+                            placeholder="Search by name"
+                            autocomplete="off"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-expanded="false"
+                            aria-controls="activity-people-results"
+                        >
+                    </span>
+                    <ul
+                        class="search-field-results"
+                        id="activity-people-results"
+                        role="listbox"
+                        aria-label="Search people"
+                        hidden
+                    ></ul>
+                    <p class="search-field-message" aria-live="polite" hidden></p>
+                </div>
                 <hr class="dropdown-divider">
                 ${this.choice(
                     html`${icon('actions-users')}Everybody`,

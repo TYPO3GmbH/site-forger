@@ -3,7 +3,7 @@
 {% block title %}{{ sprint.id ? 'Edit ' ~ sprint.name : 'New board' }}{% endblock %}
 {#
  # The title of a board there is already is its name. The pen beside it turns it into its field, see
- # assets/ts/sprint/title-field.ts. The field belongs to the form below by its id and saves with it. With an error
+ # the title field of hottie-ui. The field belongs to the form below by its id and saves with it. With an error
  # at the name the field shows at once. A new board has the field of its name in the form instead.
  #}
 {% block page_title %}
@@ -12,12 +12,11 @@
     {% else %}
         {% set field = form.name %}
         {% set open = field.vars.value is empty or field.vars.errors|length > 0 %}
-        <span class="title-field" data-title-field>
-            <span class="title-field-text" data-title-field-text{{ open ? ' hidden' }}>{{ field.vars.value }}</span>
+        <span class="title-field">
+            <span class="title-field-text"{{ open ? ' hidden' }}>{{ field.vars.value }}</span>
             <button
                 type="button"
                 class="icon-tool title-field-edit"
-                data-title-field-edit
                 title="Rename the board"
                 {{- open ? ' hidden' }}
             >
@@ -35,7 +34,6 @@
                 placeholder="Name of the board"
                 aria-label="Name of the board"
                 autocomplete="off"
-                    data-title-field-input
                 {{- open ? '' : ' hidden' }}
             >
         </span>

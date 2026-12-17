@@ -31,7 +31,7 @@ final class ReviewTypeEnumTest extends TestCase
 
     public function testEverySeverityHasAStyle(): void
     {
-        $files = glob(__DIR__ . '/../../vendor/t3g/symfony-template-bundle/src/Resources/public/app.*.css') ?: [];
+        $files = glob(__DIR__ . '/../../vendor/t3g/symfony-template-bundle/src/Resources/public/app*.css') ?: [];
         $bundle = implode('', array_map('file_get_contents', $files));
         foreach (ReviewTypeEnum::cases() as $type) {
             if ('default' !== $type->severity()) {

@@ -3,7 +3,7 @@ import { fetchHtml } from './request.js';
 /*
  * The form of a sprint board in one view, see templates/sprint/wizard.html.twig: it previews the issues or the
  * changes its filters select beside them, and loads them again a moment after a filter changes. The
- * lists of values are picked as chips, see chip-select.ts. Without JavaScript the form works and checks the filters
+ * lists of values are picked as chips, see the chip select of hottie-ui. Without JavaScript the form works and checks the filters
  * when it is saved.
  */
 
@@ -59,6 +59,4 @@ class SprintWizard {
     }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll(Selectors.wizard).forEach((form) => new SprintWizard(form));
-});
+document.querySelectorAll(Selectors.wizard).forEach((form) => new SprintWizard(form));

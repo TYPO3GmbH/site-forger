@@ -17,7 +17,8 @@ use App\Enum\PinTypeEnum;
 
 /**
  * An issue or a change the search of a pinned board suggests, as a preview: what it is, its title, the column it
- * would go to and where it belongs. See PinSuggestions and assets/ts/sprint/pin-search.ts.
+ * would go to and where it belongs. See PinSuggestions and
+ * templates/sprint/_pinned_parts.html.twig.
  */
 final readonly class PinSuggestion implements \JsonSerializable
 {
@@ -71,20 +72,26 @@ final readonly class PinSuggestion implements \JsonSerializable
     }
 
     /**
-     * @return array{type: string, label: string, number: int, title: string, state: string, stateLabel: string,
-     *               context: string, pinned: bool}
+     * A suggestion as the search field of hottie-ui shows it. A pinned one shows, but cannot be picked.
+     *
+     * @return array{name: string, key: int, prefix: string, meta: string, swatch: string, icon: string, disabled: bool}
      */
     public function jsonSerialize(): array
     {
+        $meta = array_filter([
+            $this->pinned ? 'Pinned already' : '',
+            self::stateLabel($this->column),
+            $this->context,
+        ]);
+
         return [
-            'type' => $this->type->value,
-            'label' => PinTypeEnum::ISSUE === $this->type ? '#' . $this->number : 'Review ' . $this->number,
-            'number' => $this->number,
-            'title' => $this->title,
-            'state' => strtolower($this->column->name),
-            'stateLabel' => self::stateLabel($this->column),
-            'context' => $this->context,
-            'pinned' => $this->pinned,
+            'name' => $this->title,
+            'key' => $this->number,
+            'prefix' => PinTypeEnum::ISSUE === $this->type ? '#' . $this->number : 'Review ' . $this->number,
+            'meta' => implode(' · ', $meta),
+            'swatch' => 'board-state-' . strtolower($this->column->name),
+            'icon' => $this->type->value,
+            'disabled' => $this->pinned,
         ];
     }
 

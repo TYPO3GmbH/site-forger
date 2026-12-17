@@ -1,6 +1,6 @@
 {#
  # The people the user follows, to add and to remove them, and the new contributors to follow. The search adds a
- # person, as the button "Follow" of the activity does, see assets/ts/activity/person-search.ts and follow.ts.
+ # person, as the button "Follow" of the activity does, see assets/ts/activity/follow.ts.
  # Expects: people (list of App\People\FollowedPerson, with their activity), range (StreamRangeEnum of it), newcomers
  #          (list of App\People\SuggestedPerson), limit, csrfTokenId, searchUrl
  #}
@@ -57,12 +57,13 @@
                         <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
                         <input type="hidden" name="following" value="1">
                         <input type="hidden" name="person" value="">
-                        <forger-person-search
-                            search-url="{{ searchUrl }}"
-                            label="Add a person"
-                            placeholder="Add a person by name or username"
-                            submit
-                        ></forger-person-search>
+                        {% include '_partials/person_field.html.twig' with {
+                            'id': 'person-follow',
+                            'url': searchUrl,
+                            'label': 'Add a person',
+                            'placeholder': 'Add a person by name or username',
+                            'submit': true,
+                        } only %}
                     </form>
                 {% endif %}
             </header>
@@ -137,6 +138,4 @@
             {% endif %}
         </div>
     </div>
-    {# The icons of the search #}
-    {% include 'stream/_definitions.html.twig' %}
 {% endblock %}

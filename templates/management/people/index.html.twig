@@ -138,13 +138,14 @@
             <div class="row">
                 <form class="col-md-8 col-lg-6 mb-4" method="get" action="{{ path('management_people') }}">
                     <input type="hidden" name="person" value="">
-                    <forger-person-search
-                        search-url="{{ path('activity_people') }}"
-                        label="Find a person"
-                        placeholder="Find a person by name or username"
-                        show-keys
-                        submit
-                    ></forger-person-search>
+                    {% include '_partials/person_field.html.twig' with {
+                        'id': 'person-find',
+                        'url': path('activity_people'),
+                        'label': 'Find a person',
+                        'placeholder': 'Find a person by name or username',
+                        'showKeys': true,
+                        'submit': true,
+                    } only %}
                 </form>
             </div>
 

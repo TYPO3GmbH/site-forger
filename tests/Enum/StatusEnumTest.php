@@ -88,11 +88,9 @@ final class StatusEnumTest extends TestCase
 
     public function testEverySeverityIsAToneOfTheTemplateBundle(): void
     {
-        $variables = (string) file_get_contents(
-            __DIR__ . '/../../vendor/t3g/symfony-template-bundle/assets/css/_variables.scss',
-        );
-        self::assertSame(1, preg_match('/\$tone-colors: \((.*?)\);/s', $variables, $match));
-        self::assertGreaterThan(1, preg_match_all('/"([a-z]+)":/', $match[1], $tones));
+        $files = glob(__DIR__ . '/../../vendor/t3g/symfony-template-bundle/src/Resources/public/app*.css') ?: [];
+        $bundle = implode('', array_map('file_get_contents', $files));
+        self::assertGreaterThan(1, preg_match_all('/\.history-bar-([a-z]+)\b/', $bundle, $tones));
 
         $states = [
             ...IssueStatusEnum::cases(),

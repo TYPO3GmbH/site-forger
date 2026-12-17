@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "575f19394ad75dd4f3b112bab2000b15",
+    "content-hash": "9e86812d0366d01309b432125f9ad380",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -8526,20 +8526,20 @@
         },
         {
             "name": "t3g/symfony-template-bundle",
-            "version": "8.2.1",
+            "version": "dev-task/remove-styleguide",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3GmbH/symfony-template-bundle.git",
-                "reference": "3dd29c63238620bfd0d9ef7fbc27a4b88c77602f"
+                "reference": "8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/3dd29c63238620bfd0d9ef7fbc27a4b88c77602f",
-                "reference": "3dd29c63238620bfd0d9ef7fbc27a4b88c77602f",
+                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1",
+                "reference": "8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1",
                 "shasum": ""
             },
             "require": {
-                "erusev/parsedown": "^1.7 || 2.*.*@dev",
+                "erusev/parsedown": "^1.7",
                 "knplabs/knp-menu-bundle": "^3.0",
                 "knplabs/knp-paginator-bundle": "^5.0 || ^6.0",
                 "php": "^8.4",
@@ -8561,7 +8561,8 @@
                 "symfony/console": "^6.4 || ^7.4",
                 "symfony/phpunit-bridge": "^6.4 || ^7.4 || ^8.0",
                 "symfony/validator": "^6.4 || ^7.4",
-                "symfony/webpack-encore-bundle": "^2.4"
+                "symfony/webpack-encore-bundle": "^2.4",
+                "t3g/hottie-ui": "^1.0"
             },
             "suggest": {
                 "symfony/webpack-encore-bundle": "Needed to support encore entrypoints."
@@ -8590,9 +8591,10 @@
             ],
             "support": {
                 "issues": "https://github.com/TYPO3GmbH/symfony-template-bundle/issues",
-                "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/8.2.1"
+                "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/task/remove-styleguide"
             },
-            "time": "2026-12-04T16:06:48+00:00"
+            "time": "2026-12-17T14:05:06+00:00",
+            "published-time": "2026-12-17T14:05:14+00:00"
         },
         {
             "name": "tecnickcom/tc-lib-barcode",
@@ -13355,9 +13357,18 @@
             "time": "2025-12-08T11:19:18+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "t3g/symfony-template-bundle",
+            "version": "dev-task/remove-styleguide",
+            "alias": "8.3.0",
+            "alias_normalized": "8.3.0.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "t3g/symfony-template-bundle": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
@@ -13370,5 +13381,5 @@
     "platform-overrides": {
         "php": "8.5"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

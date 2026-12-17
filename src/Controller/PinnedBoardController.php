@@ -95,7 +95,7 @@ class PinnedBoardController extends AbstractController
 
     /**
      * What the search of the board suggests to pin for "term", as JSON, see PinSuggestions and
-     * assets/ts/sprint/pin-search.ts.
+     * templates/sprint/_pinned_parts.html.twig.
      */
     #[Route(path: '/search', name: 'sprint_pin_search', methods: ['GET'])]
     public function search(Request $request, string $uuid): JsonResponse

@@ -5,10 +5,6 @@
  # Expects: query (the form of the filters). Optional: closed (false to leave out how long closed issues stay)
  #}
 {% import _self as filters %}
-{# The button that removes a value picked, for each chip, see assets/ts/sprint/chip-select.ts #}
-<template data-chip-select-remove>
-    <button type="button" class="chip-select-remove">{{ icon('actions-close') }}</button>
-</template>
 {{ filters.chipMode(
     'Trackers',
     'tracker',
@@ -34,7 +30,7 @@
 
 {#
  # A filter that either picks values or leaves them out, never both, like the trackers: one row of chips and a switch
- # between the two, see assets/ts/sprint/chip-mode.ts. Without JavaScript both rows show.
+ # between the two, see the chip filter of hottie-ui. Without JavaScript both rows show.
  # only, except: the two fields of the form; noun: one value, like "tracker"; hide: what hiding one is good for
  #}
 {% macro chipMode(label, noun, only, except, hide) %}
@@ -43,6 +39,7 @@
     <div
         class="chip-filter"
         data-chip-mode="{{ mode }}"
+        data-chip-mode-subject="The board"
         data-chip-mode-noun="{{ noun }}"
         data-chip-mode-hide="{{ hide }}"
     >
@@ -59,7 +56,7 @@
         <div class="chip-choices is-excluding" data-chip-mode-group="except">
             {{ form_row(except, {'label': 'Hide these', 'help': null}) }}
         </div>
-        {# What the chips mean together, written by chip-mode.ts #}
-        <p class="chip-filter-summary" data-chip-mode-summary aria-live="polite"></p>
+        {# What the chips mean together, written by the chip filter #}
+        <p class="chip-filter-summary" aria-live="polite"></p>
     </div>
 {% endmacro %}

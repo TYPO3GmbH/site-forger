@@ -21,7 +21,7 @@ use Symfony\Component\Form\FormEvents;
 /**
  * Who sees a sprint board, in the form that creates and edits it: everybody, or only the people it is shared with,
  * see SprintBoardVoter. A pinned board also names the people who pin to it. The people are the keys of the search
- * of people, separated by commas, see assets/ts/sprint/board-members.ts. SprintController turns them into usernames
+ * of people, separated by commas, see the person picker of hottie-ui. SprintController turns them into usernames
  * when it saves the board.
  */
 final class BoardAccessFields

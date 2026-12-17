@@ -240,3 +240,24 @@ export interface ActivityExchange {
     reviewers: ActivityPartner[];
     waits: ActivityOwnWait[];
 }
+
+/**
+ * A person the search found: the key filters and follows the person, see App\Controller\StreamController::people().
+ */
+export interface FoundPerson {
+    key: string;
+    /**
+     * Every key a link may name the person by, for the people followed.
+     */
+    keys?: string[];
+    name: string;
+    avatar: string | null;
+}
+
+/**
+ * What the calendar sends: the first and the last day as YYYY-MM-DD, empty for an end left open.
+ */
+export interface PickedDays {
+    from: string;
+    to: string;
+}
