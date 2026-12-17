@@ -8530,12 +8530,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3GmbH/symfony-template-bundle.git",
-                "reference": "482e92feb5371fe7ecd2d7c21116c55fdea18db4"
+                "reference": "8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/482e92feb5371fe7ecd2d7c21116c55fdea18db4",
-                "reference": "482e92feb5371fe7ecd2d7c21116c55fdea18db4",
+                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1",
+                "reference": "8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1",
                 "shasum": ""
             },
             "require": {
@@ -8562,7 +8562,7 @@
                 "symfony/phpunit-bridge": "^6.4 || ^7.4 || ^8.0",
                 "symfony/validator": "^6.4 || ^7.4",
                 "symfony/webpack-encore-bundle": "^2.4",
-                "t3g/hottie-ui": "^0.2.11"
+                "t3g/hottie-ui": "^1.0"
             },
             "suggest": {
                 "symfony/webpack-encore-bundle": "Needed to support encore entrypoints."
@@ -8593,8 +8593,8 @@
                 "issues": "https://github.com/TYPO3GmbH/symfony-template-bundle/issues",
                 "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/task/remove-styleguide"
             },
-            "time": "2026-12-16T06:53:24+00:00",
-            "published-time": "2026-12-16T06:53:30+00:00"
+            "time": "2026-12-17T14:05:06+00:00",
+            "published-time": "2026-12-17T14:05:14+00:00"
         },
         {
             "name": "tecnickcom/tc-lib-barcode",
