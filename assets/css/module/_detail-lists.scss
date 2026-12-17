@@ -17,16 +17,41 @@
     }
 }
 
-// The files of tests on the change page: hidden until the switch in the header shows them, the numbers follow it
-.file-list.is-folded:has(.timeline-toggle input:not(:checked)) {
-    .is-test,
-    .is-tests-only,
-    .is-tests-only + .show-more,
-    .file-list-with-tests {
-        display: none;
-    }
+// The files of a change, see templates/change/show.html.twig. With code and tests, the toggle in the header shows the
+// files of one view, the counts and the toggle "Show more" of that view. Each view hides its rest until asked.
+.file-list:not(.is-split):not(:has(.file-list-more-all[open])) .is-more-all {
+    display: none;
 }
 
-.file-list.is-folded:has(.timeline-toggle input:checked) .file-list-without-tests {
-    display: none;
+.file-list.is-split {
+    @each $view, $others in (code: (tests, all), tests: (code, all), all: (code, tests)) {
+        &:has(.file-list-view-#{$view}:checked) {
+            @each $other in $others {
+                .file-list-for-#{$other} {
+                    display: none;
+                }
+            }
+
+            &:not(:has(.file-list-more-#{$view}[open])) .is-more-#{$view} {
+                display: none;
+            }
+        }
+    }
+
+    &:has(.file-list-view-code:checked) .is-tests,
+    &:has(.file-list-view-tests:checked) .is-code {
+        display: none;
+    }
+
+    // The template bundle marks the active choice of buttons and links, here it is a radio button
+    .toggle-item:has(input:checked) {
+        background: var(--surface);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .12);
+        color: var(--text);
+    }
+
+    .toggle-item:has(input:focus-visible) {
+        outline: var(--focus-width) solid var(--focus-color);
+        outline-offset: var(--focus-offset);
+    }
 }
