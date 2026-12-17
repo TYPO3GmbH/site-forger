@@ -88,7 +88,23 @@
                             {{ status.votes(change) }}
                             {{ status.size(change) }}
                             {% if change.insertions is not null and change.deletions is not null %}
-                                <span class="change-size" title="Lines added and removed"><span class="is-added">+{{ change.insertions }}</span> <span class="is-removed">&minus;{{ change.deletions }}</span></span>
+                                {{ _self.lines(change.insertions, change.deletions, 'Lines added and removed') }}
+                                {# Apart for code and tests, when the change has both #}
+                                {% set testLines = change.testLines %}
+                                {% set codeInsertions = change.insertions - (testLines.insertions ?? 0) %}
+                                {% set codeDeletions = change.deletions - (testLines.deletions ?? 0) %}
+                                {% if testLines is not null and codeInsertions + codeDeletions > 0 %}
+                                    <span>Code {{ _self.lines(
+                                        codeInsertions,
+                                        codeDeletions,
+                                        'Lines added and removed outside of tests'
+                                    ) }}</span>
+                                    <span>Tests {{ _self.lines(
+                                        testLines.insertions,
+                                        testLines.deletions,
+                                        'Lines added and removed in tests'
+                                    ) }}</span>
+                                {% endif %}
                             {% endif %}
                             <span title="{{ change.updatedOn }}">updated {{ relativetime(to_datetime(change.updatedOn)) }}</span>
                         </p>
@@ -424,6 +440,16 @@
     </div>
 
 {% endblock %}
+
+{#
+ # The lines added and removed, as the files show them.
+ #}
+{% macro lines(insertions, deletions, title) %}
+    <span class="change-size" title="{{ title }}">
+        {#- -#}<span class="is-added">+{{ insertions }}</span>{{ ' ' }}
+        {#- -#}<span class="is-removed">&minus;{{ deletions }}</span>
+    {#- -#}</span>
+{% endmacro %}
 
 {#
  # A file in one line: the folder cut with an ellipsis when it is too long, the name always whole, then the lines it

@@ -170,7 +170,7 @@
                     </div>
                     <p id="change-sizes">
                         The size of a change tells how long its review takes, like the difficulty of a game: the lines it adds and removes together.
-                        Tests are quicker to review: {{ constant('App\\Import\\ReviewLines::TEST_LINES_PER_LINE') }} lines of them count as one. The numbers of added and removed lines beside the size include all lines of the tests.
+                        Tests are quicker to review: {{ constant('App\\Import\\ReviewLines::TEST_LINES_PER_LINE') }} lines of them count as one. The numbers of added and removed lines beside the size include all lines of the tests. When a change has code and tests, "Code" and "Tests" split them.
                         The filter "Size" of the lists shows the changes of one or more sizes, "Smallest first" in their sort field puts the quick reviews on top.
                     </p>
                     <dl class="fact-tiles">
