@@ -57,6 +57,8 @@ jobs:
   deployment:
     name: Deployment
     runs-on: ubuntu-latest
+    # holds the SSH key of the website the branch deploys to
+    environment: ${{ github.ref_name }}
     if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop') && github.event_name != 'pull_request'
     needs: ci
     steps:
